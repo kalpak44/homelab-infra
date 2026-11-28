@@ -65,15 +65,15 @@ spec:
             # Independent supervisor rollout. Set an approved full commit SHA and the two
             # checksums from its trusted release build, then unpause for selected VM IDs.
             - name: WORKSPACED_SUPERVISOR_PAUSED
-              value: "true"
+              value: "false"
             - name: WORKSPACED_SUPERVISOR_VERSION
-              value: ""
+              value: "30cd7cf0372016cdab0e111e7556eeda7a4da92d"
             - name: WORKSPACED_SUPERVISOR_AMD64_SHA256
-              value: ""
+              value: "a091c55b7e880172cc8e1f4864d6d836d93b5b8f344043cc59efb756eddd7f13"
             - name: WORKSPACED_SUPERVISOR_ARM64_SHA256
-              value: ""
+              value: "f007ae8805aa57e554ae33fa1e5b906028b9af11b1d53d331a83a05a8818686f"
             - name: WORKSPACED_SUPERVISOR_VM_IDS
-              value: ""
+              value: "596898bd-9691-4b19-8339-7eadb8111e6a"
             # What each VM's supervisor runs as the harness; bumped with the other images.
             - name: WORKSPACED_HARNESS_IMAGE
               value: ghcr.io/kalpak44/workspaced-ai-harness:30cd7cf
