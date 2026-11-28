@@ -32,7 +32,7 @@ spec:
       terminationGracePeriodSeconds: 45
       containers:
         - name: api
-          image: ghcr.io/kalpak44/workspaced-ai-api:dd91d5d
+          image: ghcr.io/kalpak44/workspaced-ai-api:7f45b3a
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
