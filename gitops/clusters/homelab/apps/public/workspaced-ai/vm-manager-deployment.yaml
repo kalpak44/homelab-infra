@@ -62,6 +62,18 @@ spec:
             # workspaced.online, where each VM is published as <vm id>.vm.workspaced.online.
             - name: WORKSPACED_CLOUDFLARE_ZONE_ID
               value: f50d5e37234c6b48f3d9522174209184
+            # Independent supervisor rollout. Set an approved full commit SHA and the two
+            # checksums from its trusted release build, then unpause for selected VM IDs.
+            - name: WORKSPACED_SUPERVISOR_PAUSED
+              value: "true"
+            - name: WORKSPACED_SUPERVISOR_VERSION
+              value: ""
+            - name: WORKSPACED_SUPERVISOR_AMD64_SHA256
+              value: ""
+            - name: WORKSPACED_SUPERVISOR_ARM64_SHA256
+              value: ""
+            - name: WORKSPACED_SUPERVISOR_VM_IDS
+              value: ""
             # What each VM's supervisor runs as the harness; bumped with the other images.
             - name: WORKSPACED_HARNESS_IMAGE
               value: ghcr.io/kalpak44/workspaced-ai-harness:493ab98

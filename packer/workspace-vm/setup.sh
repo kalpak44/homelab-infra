@@ -112,43 +112,20 @@ sudo -u workspace DOCKER_HOST=unix:///run/workspace-docker/docker.sock \
 sudo -u workspace DOCKER_HOST=unix:///run/workspace-docker/docker.sock docker image rm hello-world
 systemctl --user -M workspace@ stop workspace-docker.service
 
-# Pinned to the digest :latest resolves to now, so every VM from this snapshot runs the
-# same build until the next one.
-supervisor_image=ghcr.io/kalpak44/workspaced-ai-supervisor
-docker pull "$supervisor_image:latest"
-supervisor="$(docker inspect --format '{{index .RepoDigests 0}}' "$supervisor_image:latest")"
-install -d -m 0700 /etc/workspaced /var/lib/workspaced /var/lib/workspaced/firewall.d
-# Starts only on a VM whose cloud-config wrote its enrollment file, which the build server
-# has none of, so the snapshot carries no key and no enrollment.
-cat > /etc/systemd/system/workspaced-supervisor.service <<UNIT
-[Unit]
-Description=workspaced-ai supervisor
-Requires=docker.service
-Wants=network-online.target user@1000.service
-# cloud-init.service writes the enrollment file. Never cloud-final.service: it runs after
-# multi-user.target, which waits for this unit, so systemd drops this start job to break
-# the loop.
-After=docker.service user@1000.service cloud-init.service network-online.target
-ConditionPathExists=/etc/workspaced/agent.env
-
-[Service]
-# The harness mounts the agent's Docker socket, so it has to exist before the harness starts.
-ExecStartPre=/bin/sh -c 'until [ -S /run/workspace-docker/docker.sock ]; do sleep 1; done'
-ExecStartPre=-/usr/bin/docker rm -f workspaced-supervisor
-# The system socket lets it run the harness; nothing else on the VM gets it.
-ExecStart=/usr/bin/docker run --rm --name workspaced-supervisor --network host \
-  -v /etc/workspaced:/etc/workspaced -v /var/lib/workspaced:/var/lib/workspaced \
-  -v /var/run/docker.sock:/var/run/docker.sock \
-  --cap-drop ALL --read-only --security-opt no-new-privileges $supervisor
-ExecStop=/usr/bin/docker stop workspaced-supervisor
-Restart=always
-RestartSec=10
-TimeoutStartSec=300
-
-[Install]
-WantedBy=multi-user.target
-UNIT
-systemctl enable workspaced-supervisor.service
+# Install the stable watchdog and native supervisor from an operator-pinned image.
+# Registry content is verified by its digest; no mutable tag is accepted here.
+: "${SUPERVISOR_IMAGE:?Set a supervisor image pinned by sha256 digest}"
+[[ "$SUPERVISOR_IMAGE" =~ ^ghcr\.io/kalpak44/workspaced-ai-supervisor@sha256:[a-f0-9]{64}$ ]] || exit 1
+docker pull "$SUPERVISOR_IMAGE"
+container=$(docker create "$SUPERVISOR_IMAGE")
+docker cp "$container:/supervisor" /tmp/workspaced-supervisor
+docker cp "$container:/bootstrap.sh" /tmp/workspaced-supervisor-bootstrap.sh
+docker rm "$container"
+chmod 0700 /tmp/workspaced-supervisor
+version=$(/tmp/workspaced-supervisor --version)
+checksum=$(sha256sum /tmp/workspaced-supervisor | cut -d ' ' -f1)
+sh /tmp/workspaced-supervisor-bootstrap.sh /tmp/workspaced-supervisor "$version" "$checksum" --image
+rm /tmp/workspaced-supervisor /tmp/workspaced-supervisor-bootstrap.sh
 
 # The VM filters inbound traffic itself, with the rules the supervisor writes from each
 # heartbeat; the shared Cloud Firewall in front of it lets everything in. Loaded before

@@ -22,6 +22,15 @@ variable "location" {
   default = "nbg1"
 }
 
+variable "supervisor_image" {
+  type        = string
+  description = "Supervisor image pinned by digest, including the native watchdog bootstrap"
+  validation {
+    condition     = can(regex("^ghcr[.]io/kalpak44/workspaced-ai-supervisor@sha256:[a-f0-9]{64}$", var.supervisor_image))
+    error_message = "Use the immutable ghcr.io/kalpak44/workspaced-ai-supervisor@sha256:<digest> reference."
+  }
+}
+
 locals {
   stamp = formatdate("YYYYMMDD-hhmm", timestamp())
 }
@@ -52,6 +61,7 @@ build {
   sources = ["source.hcloud.workspace_vm"]
 
   provisioner "shell" {
-    script = "${path.root}/setup.sh"
+    script           = "${path.root}/setup.sh"
+    environment_vars = ["SUPERVISOR_IMAGE=${var.supervisor_image}"]
   }
 }
