@@ -139,7 +139,8 @@ delete table inet workspaced
 table inet workspaced {
   chain input {
     type filter hook input priority filter; policy drop;
-    ct state established,related accept
+    # Existing inbound sessions must still match the current port rules.
+    ct state established,related ct direction reply accept
     ct state invalid drop
     iif lo accept
     # IPv6 finds neither its neighbours nor its route without these.
