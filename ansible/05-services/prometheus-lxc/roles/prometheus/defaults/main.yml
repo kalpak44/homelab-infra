@@ -33,6 +33,10 @@ prometheus_extra_scrape_jobs:
   - name: traefik
     scheme: https
     targets: ["traefik.internal.pavel-usanli.online"]
+  - name: workspaced-supervisor
+    scheme: https
+    metrics_path: /api/v1/supervisor-metrics
+    targets: ["traefik.internal.pavel-usanli.online"]
   # Per-source request counters from gitops/.../infrastructure/request-metrics. One
   # target per k3s node, on its hostPort: a pod only has data on the node running Traefik.
   - name: traefik-requests

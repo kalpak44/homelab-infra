@@ -313,3 +313,153 @@ groups:
           reducer:
             type: last
             params: []
+  - uid: workspaced-supervisor-behind
+    title: Workspace supervisor behind desired release
+    condition: B
+    for: 15m
+    labels:
+      severity: warning
+    annotations:
+      summary: The selected VM has not reached its pinned supervisor version.
+    noDataState: NoData
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        editorMode: code
+        expr: workspaced_supervisor_behind
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          query:
+            params:
+            - A
+          reducer:
+            type: last
+            params: []
+  - uid: workspaced-supervisor-failed
+    title: Workspace supervisor update failed
+    condition: B
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: Supervisor installation failed or rolled back; inspect its journal before retrying.
+    noDataState: NoData
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        editorMode: code
+        expr: workspaced_supervisor_failed
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          query:
+            params:
+            - A
+          reducer:
+            type: last
+            params: []
+  - uid: workspaced-supervisor-restart-stalled
+    title: Workspace restart stalled
+    condition: B
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: The workspace has remained RESTARTING for at least 15 minutes.
+    noDataState: NoData
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        editorMode: code
+        expr: workspaced_supervisor_restart_stalled
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          query:
+            params:
+            - A
+          reducer:
+            type: last
+            params: []

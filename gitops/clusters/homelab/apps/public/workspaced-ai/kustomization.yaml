@@ -19,6 +19,7 @@ resources:
   - vm-manager-deployment.yaml
   - vm-manager-service.yaml
   - vm-manager-networkpolicy.yaml
+  - supervisor-metrics-ingressroute.yaml
   - agent-hub-rbac.yaml
   - agent-hub-externalsecret.yaml
   - agent-hub-deployment.yaml

@@ -95,8 +95,8 @@ build image:
         token="$(vault kv get -field=hcloud-token secret/workspaced-vm-manager-secrets)"
     fi
 
-    if [ '{{image}}' = workspace-vm ]; then
-        export PKR_VAR_supervisor_image="${WORKSPACED_SUPERVISOR_IMAGE:?Set the supervisor image pinned by sha256 digest}"
+    if [ '{{image}}' = workspace-vm ] && [ -n "${WORKSPACED_SUPERVISOR_IMAGE:-}" ]; then
+        export PKR_VAR_supervisor_image="$WORKSPACED_SUPERVISOR_IMAGE"
     fi
     export PKR_VAR_hcloud_token="$token"
     "$packer" init "$image"
