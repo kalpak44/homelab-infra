@@ -1,0 +1,12 @@
+---
+# The application is installed from the official create-nocobase-app package.
+# Keep this pinned so a configure run is reproducible and performs the upstream
+# database/plugin migration when the target changes.
+nocobase_app_version: "2.2.53"
+nocobase_app_dir: /data/nocobase/app
+nocobase_app_home: /data/nocobase
+nocobase_app_user: nocobase
+nocobase_app_group: nocobase
+nocobase_app_service: nocobase
+nocobase_app_backup_dir: /data/nocobase/.ai-backups
+nocobase_app_health_url: http://127.0.0.1:13000/__health_check

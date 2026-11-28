@@ -1,0 +1,192 @@
+---
+- name: Read the installed NocoBase application version
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/node
+      - -p
+      - require('./node_modules/@nocobase/app/package.json').version
+    chdir: "{{ nocobase_app_dir }}"
+  become: true
+  become_user: "{{ nocobase_app_user }}"
+  environment:
+    HOME: "{{ nocobase_app_home }}"
+  register: _nocobase_app_installed
+  changed_when: false
+  failed_when: false
+
+- name: Require an existing NocoBase application installation
+  ansible.builtin.assert:
+    that:
+      - _nocobase_app_installed.rc == 0
+      - _nocobase_app_installed.stdout is match('^[0-9]+\\.[0-9]+\\.[0-9]+')
+    fail_msg: "No readable @nocobase/app package was found in {{ nocobase_app_dir }}"
+
+- name: Refuse to downgrade the NocoBase application
+  ansible.builtin.assert:
+    that:
+      - _nocobase_app_installed.stdout is version(nocobase_app_version, '<=')
+    fail_msg: >-
+      Installed NocoBase {{ _nocobase_app_installed.stdout }} is newer than the
+      requested {{ nocobase_app_version }}; downstream migrations are not reversible.
+
+- name: Record whether the NocoBase application needs an upgrade
+  ansible.builtin.set_fact:
+    nocobase_app_upgrade_needed: "{{ _nocobase_app_installed.stdout != nocobase_app_version }}"
+    nocobase_app_upgrade_failed: false
+
+- name: Upgrade the NocoBase application
+  when: nocobase_app_upgrade_needed | bool
+  block:
+    - name: Ensure the NocoBase application backup directory exists
+      ansible.builtin.file:
+        path: "{{ nocobase_app_backup_dir }}"
+        state: directory
+        owner: "{{ nocobase_app_user }}"
+        group: "{{ nocobase_app_group }}"
+        mode: "0700"
+
+    - name: Stop NocoBase before changing its packages
+      ansible.builtin.systemd:
+        name: "{{ nocobase_app_service }}"
+        state: stopped
+
+    - name: Archive NocoBase code, configuration and storage
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --create
+          - --gzip
+          - --file
+          - "{{ nocobase_app_backup_dir }}/nocobase-app-{{ ansible_date_time.iso8601_basic_short }}Z.tar.gz"
+          - --exclude=./node_modules
+          - --exclude=./.ai-backups
+          - .
+        chdir: "{{ nocobase_app_dir }}"
+      become: true
+      become_user: "{{ nocobase_app_user }}"
+      environment:
+        HOME: "{{ nocobase_app_home }}"
+      changed_when: true
+
+    - name: Verify the NocoBase application archive
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/tar
+          - --list
+          - --gzip
+          - --file
+          - "{{ nocobase_app_backup_dir }}/nocobase-app-{{ ansible_date_time.iso8601_basic_short }}Z.tar.gz"
+      become: true
+      become_user: "{{ nocobase_app_user }}"
+      changed_when: false
+
+    - name: Protect the NocoBase application archive
+      ansible.builtin.file:
+        path: "{{ nocobase_app_backup_dir }}/nocobase-app-{{ ansible_date_time.iso8601_basic_short }}Z.tar.gz"
+        state: file
+        owner: "{{ nocobase_app_user }}"
+        group: "{{ nocobase_app_group }}"
+        mode: "0600"
+
+    - name: Pin the NocoBase application package
+      ansible.builtin.replace:
+        path: "{{ nocobase_app_dir }}/package.json"
+        regexp: '("@nocobase/app"\s*:\s*)"[^"]+"'
+        replace: '\1"{{ nocobase_app_version }}"'
+
+    - name: Install the pinned NocoBase packages
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/timeout
+          - "1800"
+          - /usr/local/bin/yarn
+          - install
+          - --non-interactive
+          - --network-timeout
+          - "600000"
+        chdir: "{{ nocobase_app_dir }}"
+      become: true
+      become_user: "{{ nocobase_app_user }}"
+      environment:
+        HOME: "{{ nocobase_app_home }}"
+        PATH: "{{ nocobase_app_dir }}/node_modules/.bin:/usr/local/bin:/usr/bin:/bin"
+        CI: "true"
+      changed_when: true
+      no_log: true
+
+    - name: Read the installed package versions after dependency installation
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/node
+          - -e
+          - >-
+            const load = (name) => require(`./node_modules/${name}/package.json`).version;
+            console.log(JSON.stringify({
+            app: load('@nocobase/app'),
+            server: load('@nocobase/server'),
+            cli: load('@nocobase/cli-v1')
+            }));
+        chdir: "{{ nocobase_app_dir }}"
+      become: true
+      become_user: "{{ nocobase_app_user }}"
+      environment:
+        HOME: "{{ nocobase_app_home }}"
+      register: _nocobase_app_versions_installed
+      changed_when: false
+
+    - name: Require the installed packages to match the requested release
+      ansible.builtin.assert:
+        that:
+          - >-
+            (_nocobase_app_versions_installed.stdout | from_json) ==
+            {'app': nocobase_app_version, 'server': nocobase_app_version, 'cli': nocobase_app_version}
+        fail_msg: "NocoBase packages did not resolve to {{ nocobase_app_version }}"
+
+    - name: Run the NocoBase database and plugin migration
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/timeout
+          - "1800"
+          - /usr/local/bin/yarn
+          - nocobase
+          - upgrade
+          - --skip-code-update
+        chdir: "{{ nocobase_app_dir }}"
+      become: true
+      become_user: "{{ nocobase_app_user }}"
+      environment:
+        HOME: "{{ nocobase_app_home }}"
+        PATH: "{{ nocobase_app_dir }}/node_modules/.bin:/usr/local/bin:/usr/bin:/bin"
+        CI: "true"
+      changed_when: true
+      no_log: true
+  rescue:
+    - name: Record the failed NocoBase upgrade
+      ansible.builtin.set_fact:
+        nocobase_app_upgrade_failed: true
+        nocobase_app_upgrade_failure: >-
+          {{ ansible_failed_task.name | default('unknown task') }}:
+          {{ ansible_failed_result.msg | default('no error message') }}
+
+  always:
+    - name: Restart NocoBase after the application package change
+      ansible.builtin.systemd:
+        name: "{{ nocobase_app_service }}"
+        state: restarted
+      when: nocobase_app_upgrade_needed | bool
+
+    - name: Wait for NocoBase to become healthy
+      ansible.builtin.uri:
+        url: "{{ nocobase_app_health_url }}"
+        status_code: 200
+      register: _nocobase_app_health
+      until: _nocobase_app_health.status == 200
+      retries: 60
+      delay: 5
+
+- name: Report a failed NocoBase application upgrade
+  ansible.builtin.fail:
+    msg: >-
+      NocoBase upgrade failed and the service was restarted. Failure:
+      {{ nocobase_app_upgrade_failure | default('unknown') }}
+  when: nocobase_app_upgrade_failed | bool

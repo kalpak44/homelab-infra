@@ -108,6 +108,10 @@ systemd hands the port back. `pct enter 207` from the node is the break-glass an
 The same component pins NocoBase's Node.js runtime (`nocobase_node_version` in
 `roles/nodejs/defaults/main.yml`), verifies the official archive checksum, switches
 `/usr/local/lib/nodejs/current` atomically and restarts NocoBase only when that runtime changes.
+It also pins the application package (`nocobase_app_version` in
+`roles/application/defaults/main.yml`). When that version changes, the component archives the app
+configuration and storage, installs the exact `@nocobase/app` release, runs NocoBase's own upgrade
+migration and verifies the health endpoint before a configure run succeeds.
 
 The same run installs an nftables ruleset: inbound on the container's `eth0` is default-deny, with **80, 443 and SSH
 (22022) open** and nothing else — notably not NocoBase's own `0.0.0.0:13000`, which every LAN and WARP client could

@@ -40,3 +40,4 @@
     - ssh-hardening
     - firewall
     - nodejs
+    - application
