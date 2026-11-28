@@ -73,7 +73,7 @@ spec:
             - name: WORKSPACED_SUPERVISOR_ARM64_SHA256
               value: "f007ae8805aa57e554ae33fa1e5b906028b9af11b1d53d331a83a05a8818686f"
             - name: WORKSPACED_SUPERVISOR_VM_IDS
-              value: "596898bd-9691-4b19-8339-7eadb8111e6a"
+              value: ""
             # What each VM's supervisor runs as the harness; bumped with the other images.
             - name: WORKSPACED_HARNESS_IMAGE
               value: ghcr.io/kalpak44/workspaced-ai-harness:587848f
