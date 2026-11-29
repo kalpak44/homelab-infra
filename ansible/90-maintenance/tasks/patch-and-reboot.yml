@@ -2,13 +2,30 @@
 # Patch one host and reboot it only if the packages asked for it. Imported by every play
 # in ../os-update.yml so the policy is written once.
 
+- name: Refresh package metadata
+  ansible.builtin.command:
+    cmd: apt-get update
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+  register: apt_update
+  changed_when: "'Get:' in apt_update.stdout"
+
 - name: Upgrade all packages
-  ansible.builtin.apt:
-    update_cache: true
-    upgrade: dist
-    autoremove: true
-    cache_valid_time: 0
+  ansible.builtin.command:
+    argv:
+      - apt-get
+      - -y
+      - -o
+      - Dpkg::Options::=--force-confdef
+      - -o
+      - Dpkg::Options::=--force-confold
+      - dist-upgrade
+      - --auto-remove
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+    NEEDRESTART_MODE: a
   register: apt_upgrade
+  changed_when: "'0 upgraded, 0 newly installed, 0 to remove' not in apt_upgrade.stdout"
 
 - name: Check whether a reboot is pending
   ansible.builtin.stat:
