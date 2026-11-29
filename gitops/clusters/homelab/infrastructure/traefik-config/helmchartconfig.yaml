@@ -5,13 +5,14 @@ metadata:
   namespace: kube-system
 spec:
   valuesContent: |
-    # k3s v1.37.2 bundles chart 41.6.1 with Traefik 3.7.15. Traefik 3.7.20 fixes
-    # GHSA-3rh5-223h-cpwr (high), GHSA-42x2-976f-ph52 and GHSA-9657-c2gv-wjpj. The
-    # Rancher mirror has not published 3.7.20, so use the official upstream image.
-    # Remove this override when k3s ships >= 3.7.20.
+    # k3s v1.37.2 bundles chart 41.6.1 with Traefik 3.7.15. Traefik 3.8.0 is the
+    # current upstream stable and retains the fixes for GHSA-3rh5-223h-cpwr (high),
+    # GHSA-42x2-976f-ph52 and GHSA-9657-c2gv-wjpj. The Rancher mirror has not published
+    # a current image, so use the official upstream image. Remove this override when
+    # k3s ships Traefik >= 3.8.0.
     image:
       repository: traefik
-      tag: "3.7.20"
+      tag: "3.8.0"
 
     api:
       dashboard: true
@@ -248,7 +249,7 @@ spec:
         # fails to load, so a stale module path here also takes the crowdsec bouncer down.
         sablier:
           moduleName: "github.com/sablierapp/sablier-traefik-plugin"
-          version: "v1.4.0"
+          version: "v1.5.1"
 
     volumes:
       - name: crowdsec-bouncer-secret
