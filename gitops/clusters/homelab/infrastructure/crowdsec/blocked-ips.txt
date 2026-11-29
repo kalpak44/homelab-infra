@@ -286,3 +286,10 @@
 195.178.110.103
 # 2026-11-29 20 WordPress and xmlrpc enumeration probes in 2s on www; all denied
 85.204.70.90
+# 2026-11-28 Joomla and Drupal artifact probes on www and planner in two bursts
+# 20 minutes apart; six CMS paths
+145.241.107.14
+# 2026-11-28 .git/HEAD probes on workspaced at 08:17 and bunker at 17:30
+45.156.87.37
+# 2026-11-28/29 .git/HEAD probes on mite-assistant at 18:16 and ai.workspaced at 02:45
+85.11.167.246
