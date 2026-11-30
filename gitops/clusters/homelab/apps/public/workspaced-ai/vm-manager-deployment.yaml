@@ -28,6 +28,8 @@ spec:
       # to the Kubernetes API.
       serviceAccountName: workspaced-ai-vm-manager
       automountServiceAccountToken: false
+      # The preStop wait plus Spring's graceful shutdown, which has 30 seconds of its own.
+      terminationGracePeriodSeconds: 45
       # One per node, counted within the current ReplicaSet so a rollout's old pods do not
       # skew it. Required: a preference lost to other scoring and put both on one node.
       topologySpreadConstraints:
@@ -107,6 +109,12 @@ spec:
               path: /api/v1/actuator/health/liveness
               port: http
             periodSeconds: 20
+          # Traefik and kube-proxy keep sending to a terminating pod until they drop the
+          # endpoint, so the pod waits that long before Tomcat stops accepting.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10
           volumeMounts:
             # readOnlyRootFilesystem is on, and Tomcat and the JVM still need somewhere
             # to write their temporary files.

@@ -1,0 +1,12 @@
+# Keeps one agent hub serving while a node is drained, so every VM's tunnel has a pod to
+# reconnect to and the API a pod to call.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: workspaced-ai-agent-hub
+  namespace: workspaced-ai
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: workspaced-ai-agent-hub

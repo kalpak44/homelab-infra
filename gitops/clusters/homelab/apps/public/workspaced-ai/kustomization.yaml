@@ -5,6 +5,7 @@ resources:
   - serviceaccounts.yaml
   - externalsecret.yaml
   - deployment.yaml
+  - api-pdb.yaml
   - service.yaml
   - middleware.yaml
   - ingressroute.yaml
@@ -24,6 +25,7 @@ resources:
   - agent-hub-rbac.yaml
   - agent-hub-externalsecret.yaml
   - agent-hub-deployment.yaml
+  - agent-hub-pdb.yaml
   - agent-hub-service.yaml
   - agent-hub-peers-service.yaml
   - agent-hub-ingressroute.yaml

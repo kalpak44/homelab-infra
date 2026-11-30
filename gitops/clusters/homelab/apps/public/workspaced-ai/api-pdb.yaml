@@ -1,0 +1,11 @@
+# Keeps one API serving while a node is drained, so the app never goes down for it.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: workspaced-ai-api
+  namespace: workspaced-ai
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: workspaced-ai-api

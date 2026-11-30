@@ -1,20 +1,21 @@
 # The one service a workspace VM talks to: it enrolls each VM's supervisor and takes its
 # signed ready and heartbeat reports to the VM manager. Public only under /api/v1/agent.
-# One replica, replaced rather than rolled: each VM's tunnel sockets are held in its memory,
-# so a second pod would answer the API for VMs connected to the first.
+# Each VM's tunnel sockets land on whichever pod Traefik picked, so a pod without one carries
+# the API's call through the peer that has it; two keep chats and terminals up while one is
+# replaced or its node is down.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: workspaced-ai-agent-hub
   namespace: workspaced-ai
-  annotations:
-    # Recreates the Deployment when an apply is refused, as it was when the live object still
-    # held the rolling-update defaults Recreate forbids.
-    kustomize.toolkit.fluxcd.io/force: enabled
 spec:
-  replicas: 1
+  replicas: 2
+  # A new pod is ready before an old one goes, so a rollout never leaves none serving.
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   revisionHistoryLimit: 2
   selector:
     matchLabels:
@@ -27,6 +28,19 @@ spec:
       # Its own token, for the TokenReviews that identify its internal callers.
       serviceAccountName: workspaced-ai-agent-hub
       automountServiceAccountToken: true
+      # The preStop wait plus Spring's graceful shutdown, which has 30 seconds of its own.
+      terminationGracePeriodSeconds: 45
+      # One per node, counted within the current ReplicaSet so a rollout's old pods do not
+      # skew it.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: workspaced-ai-agent-hub
+          matchLabelKeys:
+            - pod-template-hash
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -49,6 +63,14 @@ spec:
           env:
             - name: WORKSPACED_VM_MANAGER_URL
               value: http://workspaced-ai-vm-manager:8080/api/v1
+            # The other ready instances, which carry a call when the VM's tunnel workers
+            # connected to one of them; this pod's own address is left out.
+            - name: WORKSPACED_AGENT_HUB_PEERS
+              value: workspaced-ai-agent-hub-peers.workspaced-ai.svc.cluster.local
+            - name: WORKSPACED_AGENT_HUB_SELF
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
           ports:
             - name: http
               containerPort: 8080
@@ -68,6 +90,12 @@ spec:
               path: /api/v1/actuator/health/liveness
               port: http
             periodSeconds: 20
+          # Traefik and kube-proxy keep sending to a terminating pod until they drop the
+          # endpoint, so the pod waits that long before Tomcat stops accepting.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10
           volumeMounts:
             # readOnlyRootFilesystem is on, and Tomcat and the JVM still need somewhere
             # to write their temporary files.
