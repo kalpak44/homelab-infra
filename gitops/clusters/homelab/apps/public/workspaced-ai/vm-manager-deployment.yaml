@@ -36,7 +36,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: vm-manager
-          image: ghcr.io/kalpak44/workspaced-ai-vm-manager:1b83019
+          image: ghcr.io/kalpak44/workspaced-ai-vm-manager:0363f52
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -76,7 +76,7 @@ spec:
               value: "596898bd-9691-4b19-8339-7eadb8111e6a"
             # What each VM's supervisor runs as the harness; bumped with the other images.
             - name: WORKSPACED_HARNESS_IMAGE
-              value: ghcr.io/kalpak44/workspaced-ai-harness:1b83019
+              value: ghcr.io/kalpak44/workspaced-ai-harness:0363f52
           ports:
             - name: http
               containerPort: 8080
