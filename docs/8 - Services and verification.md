@@ -85,6 +85,8 @@ just --justfile ansible/Justfile os-update
 host argument limits the operation, for example `os-update vault`.
 `dns` sets the Proxmox node's and every guest's resolvers to `1.1.1.1` and `1.0.0.1`;
 run it after adding a host.
+`cpu-power` replaces Proxmox's default performance governor on the node with `powersave`
+and the `balance_power` hint, so idle cores clock down and the fan stays quiet.
 
 ## Workspace supervisor operations
 

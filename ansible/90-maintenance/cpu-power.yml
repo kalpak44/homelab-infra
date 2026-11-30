@@ -1,0 +1,42 @@
+---
+# Lets the Proxmox node's CPU clock down when idle. Run by `just cpu-power`.
+#
+# Proxmox defaults to the performance governor, which holds every core near boost clock
+# at idle; on this mini PC that heat is what spins the fan up. With amd-pstate-epp,
+# powersave still boosts on demand, and the EPP hint decides how eagerly.
+
+- name: Set the Proxmox node's CPU power policy
+  hosts: proxmox_host
+  gather_facts: false
+  vars:
+    cpu_governor: powersave
+    # One of default, performance, balance_performance, balance_power, power.
+    cpu_epp: balance_power
+
+  tasks:
+    # The kernel resets both at every boot, so a unit reapplies them. The governor goes
+    # first: under performance, amd-pstate-epp accepts no EPP but performance.
+    - name: Install the CPU power unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/cpu-power.service
+        content: |
+          [Unit]
+          Description=CPU governor {{ cpu_governor }}, EPP {{ cpu_epp }}
+
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStart=/bin/sh -c 'for c in /sys/devices/system/cpu/cpu[0-9]*/cpufreq; do echo {{ cpu_governor }} > $c/scaling_governor; echo {{ cpu_epp }} > $c/energy_performance_preference; done'
+
+          [Install]
+          WantedBy=multi-user.target
+        mode: "0644"
+      register: unit
+
+    # Restarted, not just started, so a changed governor or EPP applies now.
+    - name: Enable and apply the CPU power unit
+      ansible.builtin.systemd_service:
+        name: cpu-power.service
+        enabled: true
+        state: "{{ 'restarted' if unit.changed else 'started' }}"
+        daemon_reload: "{{ unit.changed }}"
