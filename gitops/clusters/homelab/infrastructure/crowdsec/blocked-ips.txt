@@ -356,3 +356,14 @@
 34.98.143.162
 # 2026-11-29 VirusTotal AppEngine URL-scan UA on www.proklinator assets; unauthorized scan
 34.98.143.163
+# 2026-11-29 44 requests on planner; 43 4xx with 19 secret-file, eight PHP,
+# four diagnostic and one VCS probe
+45.115.26.203
+# 2026-11-29 107 curl/8.7.1 requests on www; all 4xx, 13 secret-file and eight VCS probes
+185.177.72.29
+# 2026-11-29 107 curl/8.7.1 requests on www; all 4xx, 13 secret-file and eight VCS probes
+185.177.72.9
+# 2026-11-29 19 requests on mite-assistant; two CMS probes and 19 4xx responses
+34.66.58.23
+# 2026-11-29 19 requests on www; two CMS probes and 17 4xx responses
+35.227.92.245
