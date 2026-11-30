@@ -57,6 +57,8 @@ configMapGenerator:
       - scenarios/http-error-burst.yaml
       - scenarios/actuator-probing.yaml
       - scenarios/http-error-threshold.yaml
+      - scenarios/scanner-user-agent.yaml
+      - scenarios/static-site-random-probe.yaml
   - name: crowdsec-src-appsec-rules
     namespace: crowdsec
     options:

@@ -1,0 +1,15 @@
+# A distributed campaign used a malformed Chrome UA (no Safari token) to request
+# a fixed set of short random paths on the static www host, followed by WordPress
+# content probes. The exact UA and paths keep this off ordinary missing assets.
+type: leaky
+name: custom/static-site-random-probe
+description: "Malformed Chrome UA probing short random paths on the static site"
+filter: "evt.Meta.service == 'http' && evt.Meta.target_fqdn == 'www.pavel-usanli.online' && evt.Meta.http_user_agent == 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0' && evt.Meta.http_status == '404' && evt.Meta.http_path in ['/aaabbbccc', '/1', '/fb', '/fwc', '/fzh']"
+groupby: evt.Meta.source_ip
+capacity: 2
+leakspeed: "5m"
+blackhole: 24h
+labels:
+  service: http
+  type: static-site-probe
+  remediation: true

@@ -1,0 +1,12 @@
+# Explicit internet-wide scanners and security vendors are not authorised to
+# enumerate these hosts. The vendor strings are specific enough that ordinary
+# crawlers and browsers cannot collide with them.
+type: trigger
+name: custom/scanner-user-agent
+description: "Unauthorized scanner or security-vendor User-Agent"
+filter: "evt.Meta.service == 'http' && (evt.Meta.http_user_agent contains 'CensysInspect' || evt.Meta.http_user_agent contains 'Palo Alto Networks' || evt.Meta.http_user_agent contains 'ModatScanner' || evt.Meta.http_user_agent contains 'virustotalcloud')"
+groupby: evt.Meta.source_ip
+labels:
+  service: http
+  type: vendor-scanner
+  remediation: true

@@ -56,6 +56,22 @@ decisions:
     duration: 720h
 on_success: break
 ---
+name: scanner_user_agent_ban
+filters:
+  - Alert.Remediation == true && Alert.GetScenario() == "custom/scanner-user-agent"
+decisions:
+  - type: ban
+    duration: 720h
+on_success: break
+---
+name: static_site_random_probe_ban
+filters:
+  - Alert.Remediation == true && Alert.GetScenario() == "custom/static-site-random-probe"
+decisions:
+  - type: ban
+    duration: 720h
+on_success: break
+---
 name: checkout_abuse_ban
 # Shorter than the other app bans: this one fires on successful requests, so a
 # shared egress IP behind a burst of real buyers is the one plausible way to

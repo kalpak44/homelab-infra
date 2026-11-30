@@ -92,6 +92,16 @@ spec:
       targetPath: 'config.scenarios.http-error-threshold\.yaml'
       literal: true
     - kind: ConfigMap
+      name: crowdsec-src-scenarios
+      valuesKey: scanner-user-agent.yaml
+      targetPath: 'config.scenarios.scanner-user-agent\.yaml'
+      literal: true
+    - kind: ConfigMap
+      name: crowdsec-src-scenarios
+      valuesKey: static-site-random-probe.yaml
+      targetPath: 'config.scenarios.static-site-random-probe\.yaml'
+      literal: true
+    - kind: ConfigMap
       name: crowdsec-src-appsec-rules
       valuesKey: block-php.yaml
       targetPath: 'appsec.rules.block-php\.yaml'
@@ -252,7 +262,7 @@ spec:
       # when only the list does — without this the DaemonSet keeps serving the old one.
       # sha256 of blocked-ips.txt; update both in the same commit.
       podAnnotations:
-        homelab.pavel-usanli.online/blocked-ips-sha256: "93786f0ce4ccd9abd4dbb59767932f9145f570f5ca77a8de1e07190163e5b023"
+        homelab.pavel-usanli.online/blocked-ips-sha256: "20e8fa38ad922e9ad2f64f584be1f041dc435baeb3e5a890db89e591cde22e7e"
 
       # subPath, so the mount adds one file instead of masking the data directory the hub
       # downloads its pattern files into.
