@@ -88,6 +88,12 @@ variable "firewall_enabled" {
   default     = false
 }
 
+variable "started" {
+  description = "Run the container and start it with the node. False stops it but keeps its disks."
+  type        = bool
+  default     = true
+}
+
 variable "startup_order" {
   description = "Boot position on the node; lower starts first. Null leaves the guest unordered."
   type        = number

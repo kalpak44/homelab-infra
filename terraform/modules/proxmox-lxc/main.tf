@@ -2,8 +2,8 @@ resource "proxmox_virtual_environment_container" "this" {
   node_name     = var.node_name
   vm_id         = var.container_id
   unprivileged  = var.unprivileged
-  started       = true
-  start_on_boot = true
+  started       = var.started
+  start_on_boot = var.started
 
   # Proxmox starts unordered guests last, by ID; an order makes dependencies boot first
   # and, in reverse, shut down last.
