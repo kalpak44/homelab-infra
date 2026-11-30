@@ -67,13 +67,13 @@ spec:
             - name: WORKSPACED_SUPERVISOR_PAUSED
               value: "false"
             - name: WORKSPACED_SUPERVISOR_VERSION
-              value: "d84ecff159cc346f800c99f771f8e5a01092acb3"
+              value: "0363f524fe593032a24f97a4c9091ed4399c3c1e"
             - name: WORKSPACED_SUPERVISOR_AMD64_SHA256
-              value: "b9ffaf148dff8c80c011f4ce47f5abdc5d4ff08ff25074a4187bd85fbd493d51"
+              value: "8a59cd628f52881ee0c86a2c24584fe4ed774ac851674f3249a355cbe7ef0aef"
             - name: WORKSPACED_SUPERVISOR_ARM64_SHA256
-              value: "f104ebb0533f5156c616996d3213e3924e4ebbdc77f6008186226369f566612f"
+              value: "f2eeae8c253bdb8e788499cc2a395c487cd8931319ab9b14edc1ad38b3de743b"
             - name: WORKSPACED_SUPERVISOR_VM_IDS
-              value: ""
+              value: "596898bd-9691-4b19-8339-7eadb8111e6a"
             # What each VM's supervisor runs as the harness; bumped with the other images.
             - name: WORKSPACED_HARNESS_IMAGE
               value: ghcr.io/kalpak44/workspaced-ai-harness:1b83019
