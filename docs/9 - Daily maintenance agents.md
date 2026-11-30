@@ -16,6 +16,8 @@ migration guidance, checkpoints affected services, edits and validates source, d
 checks actual health/versions and repairs regressions. It targets newest stable releases,
 including majors and intermediate upgrades. No human review is required. Short downtime
 for major upgrades is allowed. Application image workflows retain their ownership.
+The update agent also moves release-pinned Portainer stack images (TorrServer) and
+redeploys the stack through Portainer's API, since its git auto-update is off.
 
 ## Choose fixes using ownership and evidence
 

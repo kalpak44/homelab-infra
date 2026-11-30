@@ -141,6 +141,24 @@ remains incomplete. Report a blocked stage without a success marker.
   authentication settings. Apply it through the saved-plan guard in the shared contract. No destruction or
   replacement is permitted. Discover a non-destructive migration path instead.
 
+- Release-pinned third-party images in `portainer/stacks/*.yml`, currently TorrServer
+  (`ghcr.io/yourok/torrserver:MatriX.<n>`, the latest non-prerelease of `YouROK/TorrServer`).
+  Leave `:latest` images and own `ghcr.io/kalpak44/*` images alone; their publish workflows
+  own the latter. Confirm the new tag exists on the registry before pinning it.
+
+## Rolling out a Portainer stack
+
+Portainer deploys each stack from this repository's `main` with auto-update off, so a pushed
+pin changes nothing until the stack is redeployed. Push first, then sign in at
+`https://portainer.internal.pavel-usanli.online/api/auth` with `portainer-admin-username` and
+`portainer-admin-password` from `secret/homelab-infra-secrets`, find the stack in
+`GET /api/stacks`, and call `PUT /api/stacks/<Id>/git/redeploy?endpointId=<EndpointId>` with
+`RepositoryReferenceName: refs/heads/main`, the stack's current `Env`, `Prune: false` and
+`PullImage: false`. Pulling would also move every `:latest` image in the same stack, which turns
+one attributable update into several. Snapshot VM 302 first, within its snapshot cap. Then verify
+on 192.168.1.7 that the container runs the new image. For TorrServer, also check that
+`http://192.168.1.7:5665/echo` returns the new tag.
+
 Do not edit agent workflows/prompts/launchers, `ansible/shared/`, operator-secret helpers,
 inventory, credential files, Vault initialization material, Terraform state/backends,
 application-owned source or the security agent's RBAC. Do not grant cluster-admin or disable
