@@ -28,14 +28,17 @@ spec:
       # to the Kubernetes API.
       serviceAccountName: workspaced-ai-vm-manager
       automountServiceAccountToken: false
-      # One per node where it can be; still scheduled when a node is down.
+      # One per node, counted within the current ReplicaSet so a rollout's old pods do not
+      # skew it. Required: a preference lost to other scoring and put both on one node.
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
+          whenUnsatisfiable: DoNotSchedule
           labelSelector:
             matchLabels:
               app: workspaced-ai-vm-manager
+          matchLabelKeys:
+            - pod-template-hash
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

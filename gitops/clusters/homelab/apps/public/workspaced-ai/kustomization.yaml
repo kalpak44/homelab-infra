@@ -25,6 +25,7 @@ resources:
   - agent-hub-externalsecret.yaml
   - agent-hub-deployment.yaml
   - agent-hub-service.yaml
+  - agent-hub-peers-service.yaml
   - agent-hub-ingressroute.yaml
   - agent-hub-networkpolicy.yaml
 
