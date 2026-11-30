@@ -10,9 +10,11 @@ resources:
   - middleware.yaml
   - ingressroute.yaml
   - web-deployment.yaml
+  - web-pdb.yaml
   - web-service.yaml
   - web-ingressroute.yaml
   - site-deployment.yaml
+  - site-pdb.yaml
   - site-service.yaml
   - site-ingressroute.yaml
   - vm-manager-serviceaccount.yaml

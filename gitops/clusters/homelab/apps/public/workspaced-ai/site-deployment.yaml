@@ -4,7 +4,15 @@ metadata:
   name: workspaced-ai-site
   namespace: workspaced-ai
 spec:
-  replicas: 1
+  # Static files and no state, so two serve alike; one keeps workspaced.online up while the other is
+  # replaced or its node is down.
+  replicas: 2
+  # A new pod is ready before an old one goes, so a rollout never leaves none serving.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   # A new image tag on every bump leaves the superseded ReplicaSet behind for ever, and
   # the image scanner reports each one, burying live findings under dead revisions.
   revisionHistoryLimit: 2
@@ -17,6 +25,17 @@ spec:
         app: workspaced-ai-site
     spec:
       automountServiceAccountToken: false
+      # One per node, counted within the current ReplicaSet so a rollout's old pods do not
+      # skew it.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: workspaced-ai-site
+          matchLabelKeys:
+            - pod-template-hash
       securityContext:
         runAsNonRoot: true
         runAsUser: 101
@@ -46,6 +65,12 @@ spec:
               path: /healthz
               port: http
             periodSeconds: 20
+          # Traefik keeps sending to a terminating pod until it drops the endpoint, so the pod
+          # waits that long before nginx stops accepting.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10
           volumeMounts:
             # readOnlyRootFilesystem is on, and nginx keeps its pid file and proxy
             # buffers under /tmp in the unprivileged image.
