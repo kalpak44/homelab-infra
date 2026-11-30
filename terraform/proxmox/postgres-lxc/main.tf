@@ -10,7 +10,7 @@ module "lxc" {
   gateway    = "192.168.1.1"
 
   cpu_cores    = 1
-  memory_mb    = 512
+  memory_mb    = 2048
   disk_size_gb = 16
 
   startup_order   = 4
