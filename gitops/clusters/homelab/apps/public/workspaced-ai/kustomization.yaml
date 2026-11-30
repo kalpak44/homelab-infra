@@ -17,6 +17,7 @@ resources:
   - vm-manager-serviceaccount.yaml
   - vm-manager-externalsecret.yaml
   - vm-manager-deployment.yaml
+  - vm-manager-pdb.yaml
   - vm-manager-service.yaml
   - vm-manager-networkpolicy.yaml
   - supervisor-metrics-ingressroute.yaml

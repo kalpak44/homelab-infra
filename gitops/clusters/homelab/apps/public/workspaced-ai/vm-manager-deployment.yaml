@@ -5,16 +5,16 @@ kind: Deployment
 metadata:
   name: workspaced-ai-vm-manager
   namespace: workspaced-ai
-  annotations:
-    # Recreates the Deployment when an apply is refused, as it is while the live object still
-    # holds the rolling-update defaults Recreate forbids.
-    kustomize.toolkit.fluxcd.io/force: enabled
 spec:
-  replicas: 1
-  # Its VMs are held in memory, so an old pod still serving creates during a rollout makes
-  # servers the new one never learns of until its next scan.
+  # Its state is in PostgreSQL and its jobs take a lock there, so any number of pods serve
+  # alike; two keep creates and heartbeats answered while one is replaced or its node is down.
+  replicas: 2
+  # A new pod is ready before an old one goes, so a rollout never leaves none serving.
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   revisionHistoryLimit: 2
   selector:
     matchLabels:
@@ -28,6 +28,14 @@ spec:
       # to the Kubernetes API.
       serviceAccountName: workspaced-ai-vm-manager
       automountServiceAccountToken: false
+      # One per node where it can be; still scheduled when a node is down.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: workspaced-ai-vm-manager
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
