@@ -103,7 +103,7 @@ services:
   # through DLNA, which relies on multicast and local-network discovery.
   #
   torrserver:
-    image: ghcr.io/yourok/torrserver:latest
+    image: ghcr.io/yourok/torrserver:MatriX.152
     container_name: torrserver
 
     # Host networking is required here for reliable DLNA and multicast discovery.
