@@ -61,6 +61,10 @@ spec:
             - secretRef:
                 name: workspaced-ai-agent-hub-secrets
           env:
+            # Supervisors that announce control.v1 heartbeat over one signed connection; off falls
+            # every VM back to the signed POST heartbeat.
+            - name: WORKSPACED_FEATURES_CONTROL_V1
+              value: "true"
             - name: WORKSPACED_VM_MANAGER_URL
               value: http://workspaced-ai-vm-manager:8080/api/v1
             # The other ready instances, which carry a call when the VM's tunnel workers
