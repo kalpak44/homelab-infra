@@ -102,6 +102,11 @@ spec:
       targetPath: 'config.scenarios.static-site-random-probe\.yaml'
       literal: true
     - kind: ConfigMap
+      name: crowdsec-src-scenarios
+      valuesKey: wordpress-discovery.yaml
+      targetPath: 'config.scenarios.wordpress-discovery\.yaml'
+      literal: true
+    - kind: ConfigMap
       name: crowdsec-src-appsec-rules
       valuesKey: block-php.yaml
       targetPath: 'appsec.rules.block-php\.yaml'
@@ -262,7 +267,7 @@ spec:
       # when only the list does — without this the DaemonSet keeps serving the old one.
       # sha256 of blocked-ips.txt; update both in the same commit.
       podAnnotations:
-        homelab.pavel-usanli.online/blocked-ips-sha256: "014565047fb9c06eacfbdef2bae04e6a9f7084c755cda8387c1167b15b258df9"
+        homelab.pavel-usanli.online/blocked-ips-sha256: "d784a207b41b974199ce1c1d4e35eada92edeb7140d1141001988caf0c0c6ae4"
 
       # subPath, so the mount adds one file instead of masking the data directory the hub
       # downloads its pattern files into.

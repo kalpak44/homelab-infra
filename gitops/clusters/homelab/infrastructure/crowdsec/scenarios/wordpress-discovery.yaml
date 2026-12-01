@@ -1,0 +1,13 @@
+# None of the apps served by Traefik is a WordPress site. These core discovery paths
+# were requested across multiple candidate prefixes by repeat scanners, which otherwise
+# received only a short generic http-probing ban. Customer domains are sent straight to
+# their own backend by the Cloudflare tunnel and do not pass through this Traefik.
+type: trigger
+name: custom/wordpress-discovery
+description: "Request for WordPress core discovery paths"
+filter: "evt.Meta.service == 'http' && (evt.Meta.http_path contains '/wp-includes/wlwmanifest.xml' || evt.Meta.http_path contains '/xmlrpc.php')"
+groupby: evt.Meta.source_ip
+labels:
+  service: http
+  type: wordpress-discovery
+  remediation: true

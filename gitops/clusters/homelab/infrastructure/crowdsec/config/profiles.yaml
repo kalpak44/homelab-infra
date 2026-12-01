@@ -50,7 +50,7 @@ on_success: break
 ---
 name: app_surface_ban
 filters:
-  - Alert.Remediation == true && Alert.GetScenario() in ["custom/mcp-auth-failure", "custom/mcp-surface-probing", "custom/public-mcp-probing", "custom/proklinator-api-probing", "custom/checkout-payload-rejected"]
+  - Alert.Remediation == true && Alert.GetScenario() in ["custom/mcp-auth-failure", "custom/mcp-surface-probing", "custom/public-mcp-probing", "custom/proklinator-api-probing", "custom/checkout-payload-rejected", "custom/wordpress-discovery"]
 decisions:
   - type: ban
     duration: 720h

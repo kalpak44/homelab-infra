@@ -367,3 +367,68 @@
 34.66.58.23
 # 2026-11-29 19 requests on www; two CMS probes and 17 4xx responses
 35.227.92.245
+# 2026-12-01 1,086 requests in 80s on www; 724 secret-file, 128 backup, 96 PHP
+# and 28 CMS probes
+35.240.20.93
+# 2026-12-01 548 credential and config probes on ai.workspaced over 4.9h; all 4xx
+34.150.58.250
+# 2026-12-01 457 requests in 6s on proklinator; 208 secret-file and 72 backup probes
+35.233.37.230
+# 2026-12-01 755 requests on a credential scan; 64 AppSec alerts and 520 4xx
+34.77.4.60
+# 2026-12-01 593 requests on a credential and PHP scan; 592 4xx
+34.77.181.250
+# 2026-12-01 593 requests on a credential and PHP scan; 592 4xx
+34.78.28.241
+# 2026-12-01 501 requests on a credential and recon scan; 267 4xx
+34.78.174.47
+# 2026-12-01 69 credential, PHP and recon AppSec alerts
+34.140.55.149
+# 2026-12-01 69 credential, PHP and recon AppSec alerts
+34.140.90.131
+# 2026-12-01 62 PHP and WordPress probes; 61 4xx
+172.190.31.141
+# 2026-12-01 315 requests in 4s on workspaced; all 403, 154 secret-file probes
+195.178.110.157
+# 2026-12-01 308 requests in 4s on ai.workspaced; all 403, secret and diagnostic probes
+45.148.10.21
+# 2026-12-01 79 login/admin/Livewire probes on www in 16s; all 403
+45.138.12.32
+# 2026-12-01 81 login/admin/Livewire probes on bunker in 28s; all 403
+45.138.12.43
+# 2026-12-01 LeakIX l9scan requests on proklinator; 84 requests in 26s
+139.59.132.8
+# 2026-12-01 LeakIX l9scan requests on proklinator; 28 requests
+167.71.175.236
+# 2026-12-01 LeakIX l9scan requests on proklinator; 28 requests
+167.99.182.39
+# 2026-12-01 LeakIX l9scan requests on proklinator; 28 requests
+206.81.24.227
+# 2026-12-01 MerchantSecurityScanner UA; 34 probe requests, 33 denied
+35.160.243.66
+# 2026-12-01 20 WordPress discovery probes in 2s; received only a short ban
+138.199.19.178
+# 2026-12-01 20 WordPress discovery probes in 2s; received only a short ban
+91.199.118.59
+# 2026-12-01 16 wp-admin/wp-includes directory probes in 2s
+62.60.130.58
+# 2026-12-01 seven wp-includes/json2.js probes with rotating browser UAs
+206.189.156.111
+# 2026-12-01 Palo Alto Cortex Xpanse scanner UA
+198.235.24.36
+# 2026-12-01 Palo Alto Cortex Xpanse scanner UA
+147.185.133.204
+# 2026-12-01 Palo Alto Cortex Xpanse scanner UA
+205.210.31.174
+# 2026-12-01 LeakIX l9scan UA during coordinated scan
+2604:a880:800:10::d4e:a001
+# 2026-12-01 LeakIX l9scan UA during coordinated scan
+2a03:b0c0:2:d0::1774:b001
+# 2026-12-01 LeakIX l9scan UA during coordinated scan
+2a03:b0c0:3:d0::12bc:e001
+# 2026-12-01 LeakIX l9scan UA during coordinated scan
+2a03:b0c0:2:d0::1713:9001
+# 2026-12-01 LeakIX l9scan UA during coordinated scan
+2604:a880:cad:d0::286:4001
+# 2026-12-01 LeakIX l9scan UA during coordinated scan
+2a03:b0c0:3:d0::fe3:3001

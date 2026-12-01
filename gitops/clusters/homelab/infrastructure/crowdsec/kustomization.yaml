@@ -59,6 +59,7 @@ configMapGenerator:
       - scenarios/http-error-threshold.yaml
       - scenarios/scanner-user-agent.yaml
       - scenarios/static-site-random-probe.yaml
+      - scenarios/wordpress-discovery.yaml
   - name: crowdsec-src-appsec-rules
     namespace: crowdsec
     options:
