@@ -73,7 +73,7 @@ spec:
               value: "true"
             # Relays desired state to VMs that negotiate state.v1.
             - name: WORKSPACED_FEATURES_STATE_V1
-              value: "true"
+              value: "false"
             # API calls to a harness travel as streams over its control connection.
             - name: WORKSPACED_FEATURES_STREAMS_V1
               value: "true"
