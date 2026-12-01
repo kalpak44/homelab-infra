@@ -468,6 +468,82 @@ def rustfs_rows(b):
         16, 8, 8, newline=True)
 
 
+# --- Workspaced control plane -------------------------------------------------------------
+# The API tags its job meters `job`, which Prometheus moves to `exported_job` because `job`
+# already names the scrape job. Each scrape reaches one of two replicas behind one Service,
+# so rates use a fixed 5m window: a shorter one can hold fewer than two samples of a pod.
+
+def control_plane():
+    hub = 'job="workspaced-agent-hub"'
+    api = 'job="workspaced-api"'
+    dur = "control_plane_job_duration_seconds"
+    vis = "control_plane_job_visited"
+
+    def per_pass(metric, job):
+        return (f'sum(rate({metric}_sum{{{api},exported_job="{job}"}}[5m])) / '
+                f'sum(rate({metric}_count{{{api},exported_job="{job}"}}[5m]))')
+
+    b = Board()
+    b.row("API scheduled jobs")
+    b.add(stat("TaskRunner pass", per_pass(dur, "TaskRunner"), "s", steps(30, 60),
+               "Average time to check every workspace's tasks. Its budget is the minute: past "
+               "60 s, minutes are skipped.", decimals=1), 6, 5, 0)
+    b.add(stat("FirewallRequests pass", per_pass(dur, "FirewallRequests"), "s", steps(2.5, 5),
+               "Average time to read every opted-in workspace's firewall request. It runs "
+               "every 5 s.", decimals=2), 6, 5, 6)
+    b.add(stat("Workspaces per task pass", per_pass(vis, "TaskRunner"), "short",
+               desc="Workspaces each TaskRunner pass visits.", decimals=0), 6, 5, 12)
+    b.add(stat("Sessions per usage pass", per_pass(vis, "AiUsage"), "short",
+               desc="Sessions each AiUsage pass collects.", decimals=0), 6, 5, 18,
+          newline=True)
+    b.add(series("Average pass duration", [target(
+        f"sum by (exported_job) (rate({dur}_sum{{{api}}}[5m])) / "
+        f"sum by (exported_job) (rate({dur}_count{{{api}}}[5m]))", "A", "{{exported_job}}")],
+        "s"), 12, 8, 0)
+    b.add(series("Longest pass", [target(f"max by (exported_job) ({dur}_max{{{api}}})", "A",
+                                         "{{exported_job}}")], "s",
+                 desc="The slowest pass in each replica's recent window."), 12, 8, 12,
+          newline=True)
+    b.add(series("Visited per pass", [target(
+        f"sum by (exported_job) (rate({vis}_sum{{{api}}}[5m])) / "
+        f"sum by (exported_job) (rate({vis}_count{{{api}}}[5m]))", "A", "{{exported_job}}")],
+        "short", desc="Workspaces, or sessions for AiUsage, each pass inspects."), 24, 7,
+        newline=True)
+
+    ex = f"agent_hub_tunnel_exchanges_total{{{hub}}}"
+    nonce = f"agent_hub_nonce_claims_total{{{hub}}}"
+    writes = f"agent_hub_touch_writes_total{{{hub}}}"
+    skipped = f"agent_hub_touch_skipped_total{{{hub}}}"
+    b.row("Agent hub")
+    b.add(stat("Tunnel exchanges", f"60 * sum(rate({ex}[5m]))", "short",
+               desc="API calls to harnesses per minute, each one a fresh worker socket.",
+               decimals=0), 6, 5, 0)
+    b.add(stat("Hub DB writes", f"sum(rate({nonce}[5m])) + sum(rate({writes}[5m]))", "wps",
+               desc="Nonce claims plus last-seen writes per second.", decimals=1), 6, 5, 6)
+    b.add(stat("Last-seen writes skipped",
+               f"100 * sum(rate({skipped}[5m])) / "
+               f"(sum(rate({skipped}[5m])) + sum(rate({writes}[5m])))", "percent",
+               desc="Share of last-seen writes the throttle saved.", decimals=0), 6, 5, 12)
+    b.add(stat("Failed worker sends", f'60 * sum(rate({ex[:-1]},outcome="send_failed"}}[5m]))',
+               "short", steps(1, 10), "Exchanges per minute whose worker socket was already "
+               "dead; the hub retries on another.", decimals=1), 6, 5, 18, newline=True)
+    b.add(series("Exchanges per minute", [target(
+        f"60 * sum by (kind, outcome) (rate({ex}[5m]))", "A", "{{kind}} {{outcome}}")],
+        "short"), 12, 8, 0)
+    b.add(series("Hub DB writes", [
+        target(f"sum(rate({nonce}[5m]))", "A", "nonce claims"),
+        target(f"sum(rate({writes}[5m]))", "B", "last-seen writes"),
+        target(f"sum(rate({skipped}[5m]))", "C", "last-seen skipped")], "wps"), 12, 8, 12,
+        newline=True)
+    b.add(series("Exchanges per pod", [target(f"60 * sum by (pod) (rate({ex}[5m]))", "A",
+                                              "{{pod}}")], "short",
+                 desc="Which hub replica holds the workers the API's calls land on."),
+          24, 7, newline=True)
+    return dashboard("homelab-workspaced-control-plane", "Workspaced control plane",
+                     "The control plane redesign's baseline: API job passes and agent hub load.",
+                     b.panels, ["homelab", "workspaced"])
+
+
 def write(path, board):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(board, indent=2) + "\n")
@@ -477,6 +553,7 @@ def write(path, board):
 write(OUT / "dashboards/hosts.json", overview())
 write(OUT / "dashboards/services.json", services())
 write(OUT / "dashboards/traffic.json", traffic())
+write(OUT / "dashboards/workspaced-control-plane.json", control_plane())
 write(OUT / "host-dashboards/host-rustfs.json", host_board(proxmox=False, extra=rustfs_rows))
 write(OUT / "host-dashboards/host.json", host_board(proxmox=False))
 write(OUT / "host-dashboards/host-proxmox.json", host_board(proxmox=True))
