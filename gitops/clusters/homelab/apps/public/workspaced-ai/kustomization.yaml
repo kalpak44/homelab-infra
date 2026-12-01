@@ -9,6 +9,7 @@ resources:
   - service.yaml
   - middleware.yaml
   - ingressroute.yaml
+  - api-metrics-ingressroute.yaml
   - web-deployment.yaml
   - web-pdb.yaml
   - web-service.yaml

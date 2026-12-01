@@ -43,6 +43,11 @@ prometheus_extra_scrape_jobs:
     scheme: https
     metrics_path: /api/v1/agent-hub-metrics
     targets: ["traefik.internal.pavel-usanli.online"]
+  # Scheduled job passes; the meters' own `job` tag arrives as `exported_job`.
+  - name: workspaced-api
+    scheme: https
+    metrics_path: /api/v1/api-metrics
+    targets: ["traefik.internal.pavel-usanli.online"]
   # Per-source request counters from gitops/.../infrastructure/request-metrics. One
   # target per k3s node, on its hostPort: a pod only has data on the node running Traefik.
   - name: traefik-requests

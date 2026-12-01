@@ -65,6 +65,10 @@ spec:
             - secretRef:
                 name: workspaced-ai-secrets
           env:
+            # The only forwarded host the API serves its Prometheus endpoint to; the public route
+            # pins its own, so a visitor can never present this one.
+            - name: WORKSPACED_METRICS_SCRAPE_HOST
+              value: traefik.internal.pavel-usanli.online
             # Each workspace's VM is created and deleted through the VM manager, which only
             # this pod may reach (vm-manager-networkpolicy.yaml).
             - name: WORKSPACED_VM_MANAGER_URL
