@@ -82,6 +82,11 @@ deploy layer resource:
     terraform init -backend-config="bucket=$R2_BUCKET_NAME" -input=false
     terraform apply -auto-approve -input=false
 
+    # GitHub Free has no rule refusing a push by author email, so the local clone guards it.
+    if [ "{{layer}}" = github ]; then
+      bash "{{justfile_directory()}}/github/git-identity.sh" "{{resource}}"
+    fi
+
 # Terraform init + destroy
 destroy layer resource:
     #!/usr/bin/env bash

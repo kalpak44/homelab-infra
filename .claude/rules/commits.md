@@ -9,6 +9,15 @@
   check made every time, not a one-off: a clone carries no local identity of its own, so there
   is nothing to inherit but the wrong one.
 
+- **`terraform/github/git-identity.sh` does that check for every local clone, and a
+  pre-commit hook enforces it.** It sets the repo-local identity and installs a hook that
+  refuses a commit whose author or committer email is `pau@<anything>`, the work machine's
+  global identity; every other address, bots included, passes. `just deploy
+  github <repo>` runs it for that repo after the apply; with no arguments it covers every
+  managed repo plus this one. It is local because GitHub Free rejects the ruleset rule that
+  would refuse such a push (`commit_author_email_pattern`, 422). A clone that is missing is
+  skipped, so run it again after cloning.
+
 - **Never `git config --global`.** The machine's global identity belongs to unrelated work and
   is correct there, so a global override would silently retag those repositories too. A fresh
   clone inherits it, which is how `3a02211` in `mite-assistant-mcp` was pushed on 2026-09-09
