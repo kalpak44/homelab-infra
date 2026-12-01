@@ -63,7 +63,7 @@ spec:
           env:
             # Pushes each VM its desired state; off keeps restart and firewall on heartbeat replies.
             - name: WORKSPACED_FEATURES_STATE_V1
-              value: "false"
+              value: "true"
             # Each VM's secrets, kept under secret/workspaced-ai/vms/<vm id>.
             - name: WORKSPACED_VAULT_URL
               value: https://vault.internal.pavel-usanli.online:8200
