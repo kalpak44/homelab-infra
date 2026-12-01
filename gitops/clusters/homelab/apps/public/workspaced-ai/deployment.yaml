@@ -71,6 +71,9 @@ spec:
             # Usage and provider switches are handled on harness events; sweeps become a safety net.
             - name: WORKSPACED_FEATURES_HARNESS_EVENTS_V1
               value: "true"
+            # User secrets and the harness password live on VMs that negotiate secrets.v1.
+            - name: WORKSPACED_FEATURES_SECRETS_V1
+              value: "true"
             # The only forwarded host the API serves its Prometheus endpoint to; the public route
             # pins its own, so a visitor can never present this one.
             - name: WORKSPACED_METRICS_SCRAPE_HOST

@@ -80,6 +80,9 @@ spec:
             # Harness completions and profile changes arrive as events.
             - name: WORKSPACED_FEATURES_HARNESS_EVENTS_V1
               value: "true"
+            # User secrets and the harness password live on VMs that negotiate secrets.v1.
+            - name: WORKSPACED_FEATURES_SECRETS_V1
+              value: "true"
             - name: WORKSPACED_VM_MANAGER_URL
               value: http://workspaced-ai-vm-manager:8080/api/v1
             # The other ready instances, which carry a call when the VM's tunnel workers
