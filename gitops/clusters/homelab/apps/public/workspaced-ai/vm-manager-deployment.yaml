@@ -80,11 +80,11 @@ spec:
             - name: WORKSPACED_SUPERVISOR_PAUSED
               value: "false"
             - name: WORKSPACED_SUPERVISOR_VERSION
-              value: "7a0dd7de82af24d6299c8316248ce539496b5f1f"
+              value: "77322f248aa0f2eac64e7ee12ed7488e7d899265"
             - name: WORKSPACED_SUPERVISOR_AMD64_SHA256
-              value: "698f313bc94c4b7952cafb1531c980f5e5d645685089adaee773846dbfceab90"
+              value: "8276c1495fec0ad7e9a06d76bd33eb56585c96cb9f10c0c6045491631601df6e"
             - name: WORKSPACED_SUPERVISOR_ARM64_SHA256
-              value: "23c396955b1aef9a4d2e9c10f5f555f8698d4f492bc9aa4091274fdcea6838cb"
+              value: "51f1e1fb877feafd1c7bcfdcc3b5858211be827a74ce817ae42f00ce36f76781"
             - name: WORKSPACED_SUPERVISOR_VM_IDS
               value: ""
             # What each VM's supervisor runs as the harness; bumped with the other images.
