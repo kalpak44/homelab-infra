@@ -71,6 +71,9 @@ spec:
             # Scheduled tasks are fired by each VM as task.due events instead of polled every minute.
             - name: WORKSPACED_FEATURES_TASKS_V1
               value: "true"
+            # Relays desired state to VMs that negotiate state.v1.
+            - name: WORKSPACED_FEATURES_STATE_V1
+              value: "true"
             - name: WORKSPACED_VM_MANAGER_URL
               value: http://workspaced-ai-vm-manager:8080/api/v1
             # The other ready instances, which carry a call when the VM's tunnel workers
