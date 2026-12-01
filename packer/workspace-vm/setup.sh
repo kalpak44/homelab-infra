@@ -151,33 +151,14 @@ table inet workspaced {
   }
 }
 NFT
-# A file nft refuses changes nothing: the table is replaced in one transaction or not
-# at all.
-cat > /etc/systemd/system/workspaced-firewall.service <<'UNIT'
-[Unit]
-Description=Apply the workspace's firewall rules
-After=nftables.service
-
-[Service]
-Type=oneshot
-ExecStart=/usr/sbin/nft -f /etc/nftables.conf
-UNIT
-cat > /etc/systemd/system/workspaced-firewall.path <<'UNIT'
-[Unit]
-Description=Watch for new workspace firewall rules
-
-[Path]
-PathChanged=/var/lib/workspaced/firewall.d
-
-[Install]
-WantedBy=multi-user.target
-UNIT
+# The supervisor loads each change itself and reads the kernel table back, so no path
+# unit reloads it too. Do not add one back: it loads the same file a second time.
 # Checked rather than loaded: the drop policy would cut Packer's connection.
 echo 'ip saddr { 0.0.0.0/0 } tcp dport 443 accept' > /var/lib/workspaced/firewall.d/rules.nft
 nft -c -f /etc/nftables.conf
 rm /var/lib/workspaced/firewall.d/rules.nft
 nft -c -f /etc/nftables.conf
-systemctl enable nftables.service workspaced-firewall.path
+systemctl enable nftables.service
 
 # Off, so a firewall rule can only ever open ports the workspace itself publishes. Masked
 # rather than removed: Packer is connected through it until the build server shuts down.
