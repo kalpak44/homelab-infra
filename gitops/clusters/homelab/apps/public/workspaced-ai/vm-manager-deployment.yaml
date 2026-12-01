@@ -63,7 +63,7 @@ spec:
           env:
             # Pushes each VM its desired state; off keeps restart and firewall on heartbeat replies.
             - name: WORKSPACED_FEATURES_STATE_V1
-              value: "true"
+              value: "false"
             # Each VM's secrets, kept under secret/workspaced-ai/vms/<vm id>.
             - name: WORKSPACED_VAULT_URL
               value: https://vault.internal.pavel-usanli.online:8200
@@ -83,11 +83,11 @@ spec:
             - name: WORKSPACED_SUPERVISOR_PAUSED
               value: "false"
             - name: WORKSPACED_SUPERVISOR_VERSION
-              value: "d4826bdb2504bb3d6e3537ee5c36e1adffb070eb"
+              value: "2389e049e90b19f3c16ecdf12428794825129e1a"
             - name: WORKSPACED_SUPERVISOR_AMD64_SHA256
-              value: "c04812091f68e50fa1608ad22399b84495d3cff4a248ba1db2e9e60da1bae2e0"
+              value: "162bdefa7594f675dc2f075358e33b5c6d5b9eec3175984059ae414c79fa29c3"
             - name: WORKSPACED_SUPERVISOR_ARM64_SHA256
-              value: "b147cdd7f69d7f50ee0c8a820c70ea4ee294e22435ff7b3fd5e4aa61a32e6462"
+              value: "1bdfdc5fcf2c2104373247e078bf84006ddb24d2e5eb7bb7de3aedb053c64388"
             - name: WORKSPACED_SUPERVISOR_VM_IDS
               value: ""
             # What each VM's supervisor runs as the harness; bumped with the other images.
