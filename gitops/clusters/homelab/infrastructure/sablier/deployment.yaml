@@ -19,7 +19,7 @@ spec:
       serviceAccountName: sablier
       containers:
         - name: sablier
-          image: sablierapp/sablier:1.22.0
+          image: sablierapp/sablier:1.22.1
           args:
             - start
             - --provider.name=kubernetes
