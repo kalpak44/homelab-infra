@@ -12,6 +12,13 @@ resource "cloudflare_email_routing_address" "destination" {
   email      = "pavel.usanli@gmail.com"
 }
 
+# Forwarded to from epavlov@workspaced.online; Cloudflare forwards nothing until the
+# owner clicks the verification link it mails here.
+resource "cloudflare_email_routing_address" "epavlov" {
+  account_id = data.cloudflare_zone.this.account_id
+  email      = "epavlov.bg@gmail.com"
+}
+
 resource "cloudflare_email_routing_rule" "alias" {
   zone_id  = data.cloudflare_zone.this.id
   name     = "contact@pavel-usanli.online → pavel.usanli@gmail.com"

@@ -9,13 +9,23 @@ resource "cloudflare_email_routing_settings" "this" {
   enabled = true
 }
 
-# The destination is an account-level address, verified and managed in
-# zones/pavel-usanli.online/email; declaring it here too would put it in two states.
+# Destinations are account-level addresses, verified and managed in
+# zones/pavel-usanli.online/email; declaring one here too would put it in two states.
 resource "cloudflare_email_routing_rule" "forward" {
-  for_each = toset(["contact", "sales", "support", "investor", "pavel.usanli", "billing"])
+  for_each = {
+    contact        = "pavel.usanli@gmail.com"
+    sales          = "pavel.usanli@gmail.com"
+    support        = "pavel.usanli@gmail.com"
+    investor       = "pavel.usanli@gmail.com"
+    "pavel.usanli" = "pavel.usanli@gmail.com"
+    billing        = "pavel.usanli@gmail.com"
+    # Switch to epavlov.bg@gmail.com once that address has verified with Cloudflare; until
+    # then creating the rule fails with "Destination address is not verified".
+    epavlov = "pavel.usanli@gmail.com"
+  }
 
   zone_id  = data.cloudflare_zone.this.id
-  name     = "${each.key}@workspaced.online → pavel.usanli@gmail.com"
+  name     = "${each.key}@workspaced.online → ${each.value}"
   enabled  = true
   priority = 1
 
@@ -27,7 +37,7 @@ resource "cloudflare_email_routing_rule" "forward" {
 
   action {
     type  = "forward"
-    value = ["pavel.usanli@gmail.com"]
+    value = [each.value]
   }
 
   depends_on = [cloudflare_email_routing_settings.this]
