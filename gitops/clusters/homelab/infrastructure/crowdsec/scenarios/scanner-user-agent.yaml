@@ -4,7 +4,7 @@
 type: trigger
 name: custom/scanner-user-agent
 description: "Unauthorized scanner or security-vendor User-Agent"
-filter: "evt.Meta.service == 'http' && (evt.Meta.http_user_agent contains 'CensysInspect' || evt.Meta.http_user_agent contains 'Palo Alto Networks' || evt.Meta.http_user_agent contains 'ModatScanner' || evt.Meta.http_user_agent contains 'virustotalcloud' || evt.Meta.http_user_agent contains 'MerchantSecurityScanner' || evt.Meta.http_user_agent contains 'l9scan' || evt.Meta.http_user_agent contains 'leakix.net')"
+filter: "evt.Meta.service == 'http' && (evt.Meta.http_user_agent contains 'CensysInspect' || evt.Meta.http_user_agent contains 'Palo Alto Networks' || evt.Meta.http_user_agent contains 'InternetMeasurement' || evt.Meta.http_user_agent contains 'ModatScanner' || evt.Meta.http_user_agent contains 'virustotalcloud' || evt.Meta.http_user_agent contains 'MerchantSecurityScanner' || evt.Meta.http_user_agent contains 'l9scan' || evt.Meta.http_user_agent contains 'leakix.net')"
 groupby: evt.Meta.source_ip
 labels:
   service: http

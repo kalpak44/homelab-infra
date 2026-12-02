@@ -432,3 +432,105 @@
 2604:a880:cad:d0::286:4001
 # 2026-12-01 LeakIX l9scan UA during coordinated scan
 2a03:b0c0:3:d0::fe3:3001
+# 2026-12-02 CensysInspect scanner UA; unauthorized scan
+2602:80d:1008::f2
+# 2026-12-02 CensysInspect scanner UA; unauthorized scan
+2602:80d:1008::f8
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+87.236.176.207
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.152
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+147.185.132.219
+# 2026-12-02 CensysInspect scanner UA; unauthorized scan
+66.132.195.226
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+205.210.31.45
+# 2026-12-02 CensysInspect scanner UA; unauthorized scan
+66.132.195.61
+# 2026-12-02 CensysInspect scanner UA; unauthorized scan
+2602:80d:1008::5d
+# 2026-12-02 CensysInspect scanner UA; unauthorized scan
+66.132.195.232
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+87.236.176.252
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+195.96.139.38
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+87.236.176.155
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+167.99.234.119
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+216.25.90.4
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+195.96.139.13
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+185.247.137.20
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+64.227.110.161
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+195.96.139.21
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+128.199.8.140
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.180
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.253
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.66
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+147.185.133.231
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.112
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.75
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.55
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+205.210.31.8
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+147.185.132.135
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.13
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+205.210.31.153
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.93
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+195.96.139.165
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+195.96.139.240
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+185.247.137.57
+# 2026-12-02 InternetMeasurement scanner UA; unauthorized scan
+162.243.208.127
+# 2026-12-02 CensysInspect scanner UA; unauthorized scan
+66.132.224.242
+# 2026-12-02 CensysInspect scanner UA; unauthorized scan
+2602:80d:1007::d2
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+147.185.133.105
+# 2026-12-02 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+147.185.133.201
+# 2026-12-02 1,085 requests in 5s on www; 552 secret-file, 81 backup and 64 PHP probes
+35.241.233.243
+# 2026-12-02 711 requests in 5s on proklinator; 137 secret-file and 97 backup probes
+34.38.48.248
+# 2026-12-02 274 requests in 1m on bunker; 206 secret-file, 38 PHP probes, mostly denied
+34.174.151.174
+# 2026-12-02 274 .env and credential probes in 55s on bunker, mostly denied
+34.174.166.26
+# 2026-12-02 159 Laravel auth and admin probes over 2h44m, all denied
+45.138.12.42
+# 2026-12-02 12 VCS metadata probes in 1.4s on bunker, all denied
+45.138.12.88
+# 2026-12-02 36 requests in 10s on ai.workspaced; .git, credential and PHP probing
+45.138.12.10
+# 2026-12-02 19 WordPress discovery probes in 3.6s on www, 17 denied
+35.223.236.83
+# 2026-12-02 16 WordPress discovery probes in 4.3s on www, 14 denied
+142.93.30.170
+# 2026-12-02 Root-only 403 probes with rotating spoofed mobile UAs over 23h
+62.113.113.43
+# 2026-12-02 5 xmlrpc POST probes over 20h on non-WordPress workspaced, all denied
+49.249.229.234

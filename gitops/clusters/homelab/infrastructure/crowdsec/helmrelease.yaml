@@ -267,7 +267,7 @@ spec:
       # when only the list does — without this the DaemonSet keeps serving the old one.
       # sha256 of blocked-ips.txt; update both in the same commit.
       podAnnotations:
-        homelab.pavel-usanli.online/blocked-ips-sha256: "d784a207b41b974199ce1c1d4e35eada92edeb7140d1141001988caf0c0c6ae4"
+        homelab.pavel-usanli.online/blocked-ips-sha256: "f9c384d15cfae17e76dcb1aa3b3373f06a525ffb7df2d6c7b8e7cec9ff408fe0"
 
       # subPath, so the mount adds one file instead of masking the data directory the hub
       # downloads its pattern files into.
@@ -346,10 +346,12 @@ spec:
           value: "crowdsecurity/appsec-default"
         - name: APPSEC_RULES
           value: "crowdsecurity/crs crowdsecurity/base-config crowdsecurity/appsec-generic-test"
+      # The chart's 250Mi default is below observed AppSec memory under the
+      # out-of-band CRS rules and was OOM-killed; match LAPI's 1Gi.
       resources:
         limits:
-          memory: 250Mi
+          memory: 1Gi
           cpu: 500m
         requests:
           cpu: 50m
-          memory: 100Mi
+          memory: 256Mi
