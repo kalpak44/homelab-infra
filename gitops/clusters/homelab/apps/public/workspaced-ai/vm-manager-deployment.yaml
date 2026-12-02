@@ -63,7 +63,7 @@ spec:
           env:
             # Pushes each VM its desired state; off keeps restart and firewall on heartbeat replies.
             - name: WORKSPACED_FEATURES_STATE_V1
-              value: "false"
+              value: "true"
             # User secrets and the harness password live on VMs that negotiate secrets.v1.
             - name: WORKSPACED_FEATURES_SECRETS_V1
               value: "true"
