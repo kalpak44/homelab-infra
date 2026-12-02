@@ -49,7 +49,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: agent-hub
-          image: ghcr.io/kalpak44/workspaced-ai-agent-hub:3388c73
+          image: ghcr.io/kalpak44/workspaced-ai-agent-hub:8024f24
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
