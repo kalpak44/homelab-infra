@@ -19,9 +19,7 @@ resource "cloudflare_email_routing_rule" "forward" {
     investor       = "pavel.usanli@gmail.com"
     "pavel.usanli" = "pavel.usanli@gmail.com"
     billing        = "pavel.usanli@gmail.com"
-    # Switch to epavlov.bg@gmail.com once that address has verified with Cloudflare; until
-    # then creating the rule fails with "Destination address is not verified".
-    epavlov = "pavel.usanli@gmail.com"
+    epavlov        = "epavlov.bg@gmail.com"
   }
 
   zone_id  = data.cloudflare_zone.this.id
