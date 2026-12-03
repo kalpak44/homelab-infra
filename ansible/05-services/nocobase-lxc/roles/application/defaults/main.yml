@@ -2,7 +2,7 @@
 # The application is installed from the official create-nocobase-app package.
 # Keep this pinned so a configure run is reproducible and performs the upstream
 # database/plugin migration when the target changes.
-nocobase_app_version: "2.2.53"
+nocobase_app_version: "2.2.54"
 nocobase_app_dir: /data/nocobase/app
 nocobase_app_home: /data/nocobase
 nocobase_app_user: nocobase
