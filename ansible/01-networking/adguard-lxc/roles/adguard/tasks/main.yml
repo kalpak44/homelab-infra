@@ -189,7 +189,10 @@
     mode: "0640"
   when: adguard_password != ""
   no_log: true
-  notify: Restart adguard-exporter
+  # Both exporters read this file, so a rotated login has to restart each of them.
+  notify:
+    - Restart adguard-exporter
+    - Restart adguard-domain-exporter
 
 - name: Deploy the adguard-exporter unit
   ansible.builtin.template:
