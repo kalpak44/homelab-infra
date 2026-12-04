@@ -54,8 +54,8 @@
 # installed version report current while the service still executes vulnerable code.
 - name: Find service units still running a replaced executable
   ansible.builtin.shell: |
-    units=( {{ health_units | default([]) | join(' ') }} )
-    for unit in "${units[@]}"; do
+    set -- {{ health_units | default([]) | join(' ') }}
+    for unit in "$@"; do
       pid=$(systemctl show "$unit" -p MainPID --value)
       [ "$pid" = 0 ] && continue
       target=$(readlink -f "/proc/$pid/exe" || true)
