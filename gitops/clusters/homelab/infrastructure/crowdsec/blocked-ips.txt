@@ -590,3 +590,21 @@
 205.210.31.50
 # 2026-12-03 579 requests in 32s on www; 205 secret, VCS, PHP and backup probes, 557 denied
 34.134.193.39
+# 2026-12-03 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+205.210.31.131
+# 2026-12-03 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.203
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+216.25.90.37
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA; unauthorized scan
+198.235.24.205
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on www.proklinator; unauthorized scan
+198.235.24.143
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on proklinator; unauthorized scan
+205.210.31.222
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on mite-assistant; unauthorized scan
+147.185.133.226
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on proklinator; unauthorized scan
+198.235.24.107
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on proklinator; unauthorized scan
+147.185.132.120

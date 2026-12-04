@@ -267,7 +267,7 @@ spec:
       # when only the list does — without this the DaemonSet keeps serving the old one.
       # sha256 of blocked-ips.txt; update both in the same commit.
       podAnnotations:
-        homelab.pavel-usanli.online/blocked-ips-sha256: "0fac30127b0f8b8c0e6d216ddb4222c400cf0993d1616c31430e2b136c530e08"
+        homelab.pavel-usanli.online/blocked-ips-sha256: "cdb97664f2fa2a1a30d750c4cc4ee2c711f557671c6647bfefe9dea791433fc1"
 
       # subPath, so the mount adds one file instead of masking the data directory the hub
       # downloads its pattern files into.
