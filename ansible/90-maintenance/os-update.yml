@@ -58,7 +58,7 @@
       grafana: [grafana-server, node_exporter]
       rustfs: [rustfs, node_exporter]
       mihal: [cloudflared]
-      nocobase: [nginx]
+      nocobase: [nocobase, nginx]
       redis: [redis-server, redis-commander]
       postgres: ["postgresql@{{ postgresql_version }}-main", apache2]
       vault: [vault]

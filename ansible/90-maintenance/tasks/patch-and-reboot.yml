@@ -49,6 +49,29 @@
     test_command: /bin/true
   when: reboot_required.stat.exists
 
+# dpkg replaces a service binary under its running process, and needrestart does not
+# always restart those units in a container. Leaving the old inode active makes the
+# installed version report current while the service still executes vulnerable code.
+- name: Find service units still running a replaced executable
+  ansible.builtin.shell: |
+    units=( {{ health_units | default([]) | join(' ') }} )
+    for unit in "${units[@]}"; do
+      pid=$(systemctl show "$unit" -p MainPID --value)
+      [ "$pid" = 0 ] && continue
+      target=$(readlink -f "/proc/$pid/exe" || true)
+      case "$target" in
+        *" (deleted)") printf '%s\n' "$unit" ;;
+      esac
+    done
+  register: replaced_service_units
+  changed_when: false
+
+- name: Restart service units that are still running a replaced executable
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: restarted
+  loop: "{{ replaced_service_units.stdout_lines }}"
+
 # `is-system-running` answers `degraded` when any unit failed, which is the one signal
 # that separates "came back" from "came back broken". Both are accepted here and the
 # value is reported; the units that actually matter are asserted below.
