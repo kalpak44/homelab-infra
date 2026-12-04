@@ -15,8 +15,13 @@ adguard_anonymize_client_ip: true
 adguard_fallback_dns:
   - 8.8.8.8
   - 1.1.1.1
-adguard_query_log_interval: 7d
+# The security agent reviews one day of queries; anything older is not kept.
+adguard_query_log_interval: 24h
 adguard_max_http_size: 256MB
+
+# Reads AdGuard's API and serves it to Prometheus, which scrapes the `adguard` job.
+adguard_exporter_version: "1.2.3"
+adguard_exporter_port: 9618
 
 # Blocklist subscriptions from https://adguardteam.github.io/HostlistsRegistry/
 adguard_filters:

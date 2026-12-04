@@ -7,7 +7,7 @@ There is no custom planner, proposal schema or migration controller.
 | Workflow | Daily UTC time | Responsibility |
 |----------|----------------|----------------|
 | AI Update Agent | 06:00 | Infrastructure health, upgrades and required host/configuration/data migrations |
-| AI Security Agent | 22:00 | Traffic-based CrowdSec defenses and CrowdSec upgrades |
+| AI Security Agent | 22:00 | Traffic-based CrowdSec defenses, CrowdSec upgrades, AdGuard blocklist candidates |
 
 Both also support manual dispatch and share a concurrency group. The security prompt is
 schedule-independent: it derives its evidence interval from actual UTC runtime and the

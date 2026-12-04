@@ -61,6 +61,9 @@ prometheus_extra_scrape_jobs:
   # Traefik's log shows up here as a flat line.
   - name: crowdsec-agents
     targets: ["k3s-1.internal.pavel-usanli.online:6060", "k3s-2.internal.pavel-usanli.online:6060"]
+  # LAN DNS queries, blocks and top domains, from the exporter the adguard role installs.
+  - name: adguard
+    targets: ["adguard.internal.pavel-usanli.online:9618"]
 
 # Scraped as the `hosts` job, one target per inventory host, labeled with its name.
 # Must match the hosts ansible/90-maintenance/node-exporter.yml installs on.

@@ -416,6 +416,55 @@ def traffic():
                      b.panels, ["homelab", "traefik"])
 
 
+# --- AdGuard ------------------------------------------------------------------------------
+# The exporter reports AdGuard's own rolling 24-hour statistics as gauges, so each value is
+# already a day's total and needs no increase().
+
+AG = 'job="adguard"'
+
+
+def top_domains(title, metric, desc):
+    return table(title, [target(f"sort_desc(max by (domain) ({metric}{{{AG}}}))", "A",
+                                instant=True, fmt="table")],
+                 {"domain": "Domain", "Value": "Queries"}, {"domain": 0, "Value": 1},
+                 [unit_cell("Queries", "short", 0)], desc,
+                 [{"displayName": "Queries", "desc": True}])
+
+
+def adguard():
+    q, blk = f"max(adguard_queries{{{AG}}})", f"max(adguard_queries_blocked{{{AG}}})"
+    b = Board()
+    b.add(stat("Queries (24h)", q, "short", decimals=0), 6, 5, 0)
+    b.add(stat("Blocked (24h)", blk, "short", decimals=0), 6, 5, 6)
+    b.add(stat("Block rate", f"100 * {blk} / {q}", "percent", decimals=1,
+               desc="Share of the day's queries a filter list blocked."), 6, 5, 12)
+    b.add(stat("Avg processing time", f"max(adguard_avg_processing_time_seconds{{{AG}}})", "s",
+               steps(0.05, 0.2), "Includes the upstream round trip for uncached names.",
+               decimals=3), 6, 5, 18, newline=True)
+    b.add(series("Queries and blocks (rolling 24h)", [target(q, "A", "queries"),
+                                                     target(blk, "B", "blocked")], "short",
+                 desc="Each point is the total of the 24 hours before it."), 12, 8, 0)
+    b.add(series("Outcome of recent queries", [target(
+        f"sum by (reason) (adguard_queries_details{{{AG}}})", "A", "{{reason}}")], "short",
+                 stack=True, fill=30,
+                 desc="The last 1000 query log entries at each scrape, by filtering outcome."),
+          12, 8, 12, newline=True)
+    b.add(series("Query types", [target(f"sum by (type) (adguard_query_types{{{AG}}})", "A",
+                                        "{{type}}")], "short", stack=True, fill=30), 12, 8, 0)
+    b.add(series("Upstream response time", [target(
+        f"max by (upstream) (adguard_top_upstreams_avg_response_time_seconds{{{AG}}})", "A",
+        "{{upstream}}")], "s"), 12, 8, 12, newline=True)
+    b.add(top_domains("Top queried domains", "adguard_top_queried_domains",
+                      "Most queried names over the last 24 hours, allowed and blocked."),
+          12, 12, 0)
+    b.add(top_domains("Top blocked domains", "adguard_top_blocked_domains",
+                      "Names the filter lists blocked most over the last 24 hours."),
+          12, 12, 12, newline=True)
+    return dashboard("homelab-adguard", "AdGuard DNS",
+                     "LAN DNS queries, blocks, upstreams and top domains from AdGuard Home.",
+                     b.panels, ["homelab", "adguard", "dns"])
+
+
 # --- RustFS -------------------------------------------------------------------------------
 # Extra rows on the rustfs host board. RustFS pushes its own metrics over OTLP only, so they
 # are built from what Prometheus already pulls: the blackbox probe and node_exporter.
@@ -553,6 +602,7 @@ def write(path, board):
 write(OUT / "dashboards/hosts.json", overview())
 write(OUT / "dashboards/services.json", services())
 write(OUT / "dashboards/traffic.json", traffic())
+write(OUT / "dashboards/adguard.json", adguard())
 write(OUT / "dashboards/workspaced-control-plane.json", control_plane())
 write(OUT / "host-dashboards/host-rustfs.json", host_board(proxmox=False, extra=rustfs_rows))
 write(OUT / "host-dashboards/host.json", host_board(proxmox=False))

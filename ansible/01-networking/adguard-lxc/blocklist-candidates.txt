@@ -1,0 +1,15 @@
+! Domains the security agent found resolving on the LAN that no subscribed list blocks.
+! Written by .github/agent-prompts/ai-security-agent.md; AdGuard does not load this file yet.
+! One `||domain^` rule per line, under its category, with a dated reason comment above it.
+! This repository is public: third-party ad, analytics, tracking, telemetry and malicious
+! domains only, never a site someone visited, a client, or a query count.
+
+! === ads ===
+
+! === analytics ===
+
+! === tracking ===
+
+! === telemetry ===
+
+! === malicious ===

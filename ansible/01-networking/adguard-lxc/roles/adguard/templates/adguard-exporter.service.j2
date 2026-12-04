@@ -1,0 +1,17 @@
+[Unit]
+Description=AdGuard Home Prometheus exporter
+After=network-online.target AdGuardHome.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=adguard-exporter
+Group=adguard-exporter
+EnvironmentFile=/etc/adguard-exporter.env
+# Listens on every interface: Prometheus scrapes it from its own LXC.
+ExecStart=/usr/local/bin/adguard-exporter-{{ adguard_exporter_version }}
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

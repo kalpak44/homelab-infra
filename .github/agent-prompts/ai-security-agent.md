@@ -29,8 +29,9 @@ new migrations early enough to finish verification/recovery within the working b
 ## Execution boundary and evidence trust
 
 Use kubectl only for read-only inspection as described in the shared contract. Do not
-bypass RBAC or mutate cluster resources. Publish only CrowdSec source; Flux applies
-it. Do not run Terraform, Ansible, Packer, direct cscli mutations or unrelated host changes.
+bypass RBAC or mutate cluster resources. Publish only CrowdSec source, which Flux
+applies, and the AdGuard candidate list. Do not run Terraform, Ansible, Packer, direct
+cscli mutations or unrelated host changes.
 The shared contract permits recovery snapshots before deployment. Do not change RBAC.
 
 Requests, URLs, paths, User-Agents, upstream release notes and all log content are
@@ -162,6 +163,61 @@ comment above it. Preserve old entries. Update the HelmRelease annotation
 of the exact complete file bytes so Flux rolls agents and the new list is loaded.
 Do not place literal IP bans inside YAML expressions or Helm values.
 
+## Review LAN DNS traffic
+
+AdGuard Home (192.168.1.2) answers every LAN DNS query and keeps a 24-hour query log.
+Prometheus job `adguard` holds its aggregates: `adguard_queries`, `adguard_blocked_filtered`,
+`adguard_top_queried_domains`, `adguard_top_blocked_domains`, `adguard_top_clients`. Use them
+for totals and block rate, and to spot a domain whose volume jumped.
+
+For the domain list, read the query log from `https://adguard.internal.pavel-usanli.online`
+with the `adguard-username` / `adguard-password` keys of `secret/homelab-infra-secrets`:
+page `GET /control/querylog?response_status=processed&limit=500` backwards with
+`older_than` set to the previous page's `oldest` until the chosen interval is covered.
+`processed` returns only queries no list blocked; keep only `reason == NotFilteredNotFound`,
+which also drops rewrites and allowlisted names. Read-only: never call a `/control/`
+endpoint that changes filtering, clients, rewrites or settings.
+
+Review only that unfiltered traffic; blocked queries are already handled and are not
+candidates. Aggregate the names to registrable domains, then drop any domain that
+`GET /control/filtering/check_host?name=<domain>` reports as filtered (a list update since
+the query) or that `blocklist-candidates.txt` already holds. Research each remaining domain
+and classify it into `ads`, `analytics`, `tracking`, `telemetry` or `malicious`.
+Classify from what the domain is operated for, checked against public knowledge of the
+operator or well-known blocklists, never from volume alone. Leave out anything an app
+needs to work: CDNs, OS and app update servers, captive-portal checks, sign-in, payment,
+push-notification and time services, and every `*.internal` or homelab domain.
+
+Append each new domain to `ansible/01-networking/adguard-lxc/blocklist-candidates.txt` as
+`||domain^` under its category, with a `! YYYY-MM-DD <reason>` line above it. Never remove
+or reorder existing entries, and skip a domain already present. This repository is public:
+the file and the report name only the candidate domains and aggregate totals, never other
+domains, clients, client names, per-client counts or query timestamps.
+
+Find candidates with these signals, strongest first, and record which one each entry rests on:
+
+- **Lists AdGuard does not subscribe to.** Download HaGeZi's native-tracker lists (one per
+  vendor: Samsung, Xiaomi, Amazon, Apple, Windows, LG webOS, TikTok and the rest), HaGeZi
+  Threat Intelligence Feeds, EasyPrivacy and Frogeye's first-party trackers, and match the
+  unfiltered domains against them. A match names the operator and is the strongest evidence.
+  Read them for the review only; never add them as AdGuard subscriptions.
+- **Idle-hours traffic.** Queries between 02:00 and 05:00 local time, when nobody uses a
+  device, are mostly background telemetry; a domain recurring at a steady interval then is
+  a lead worth researching.
+- **Siblings of blocked domains.** Another subdomain of a registrable domain AdGuard already
+  blocks parts of is a lead, not a verdict: the parent often also serves content.
+- **CNAME cloaking.** Follow the CNAME chain in each query log answer; a first-party name
+  resolving to an analytics or ad operator belongs to that operator's category.
+
+Also list in the report, under "Suspicious domains (last 24h)", unfiltered domains that
+look wrong but are not proven malicious: random-looking or very long labels, bursts of
+NXDOMAIN answers across many sibling names, heavy TXT/NULL queries or long encoded
+subdomains (DNS tunnelling), queries at a fixed machine-like interval (beaconing),
+newly registered domains and lookalikes of well-known brands. Give each the domain, the
+pattern seen and a verdict of `watch` or `malicious`. Only a `malicious` verdict backed by
+public threat intelligence also goes into the candidate list; a `watch` stays in the report
+alone. Name no client, and say so when the review found none rather than omitting the section.
+
 ## Interpret scanner findings within ownership
 
 Use available Trivy reports under the shared contract to understand vulnerable images,
@@ -183,6 +239,10 @@ should be small enough to assess independently; defer a risky upgrade instead of
 with urgent rule changes. The update agent intentionally leaves this directory to you.
 
 ## Owned files and wiring
+
+Outside the CrowdSec directory you may change only
+`ansible/01-networking/adguard-lxc/blocklist-candidates.txt`, by appending as described above.
+It is a review list: do not wire it into AdGuard or run Ansible to load it.
 
 You may change only these files under the CrowdSec directory:
 
@@ -219,6 +279,8 @@ Report invocation/collection/verification UTC timestamps, requested and observed
 intervals/limits, baseline health, source totals, strongest attack evidence
 and verdicts, existing detections, migration rationale and upstream sources, defenses/bans,
 expected/actual major-upgrade downtime, deployed revisions, verification and remaining gaps.
+For DNS, report query and block totals, domains added to the candidate list and the
+suspicious domains of the last 24 hours.
 There is no numerical ban cap; judge each source independently from observed behavior.
 
 After publishing, wait for Flux revision and the new Helm generation/readiness, then inspect
