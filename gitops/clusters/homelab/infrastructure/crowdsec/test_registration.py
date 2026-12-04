@@ -10,8 +10,12 @@ import yaml
 class Registration(unittest.TestCase):
     def run_init(self, saved=False, valid=False, reject=False):
         hr = yaml.safe_load(Path(__file__).with_name('helmrelease.yaml').read_text())
-        patch = yaml.safe_load(hr['spec']['postRenderers'][0]['kustomize']['patches'][0]['patch'])
-        script = patch[0]['value'][2]
+        # Found by path, not position: another patch added ahead of it broke an index lookup.
+        ops = [op for p in hr['spec']['postRenderers'][0]['kustomize']['patches']
+               for op in yaml.safe_load(p['patch'])]
+        init = next(op for op in ops
+                    if op['path'] == '/spec/template/spec/initContainers/0/command')
+        script = init['value'][2]
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for name in ['bin', 'staging', 'config', 'etc']:
