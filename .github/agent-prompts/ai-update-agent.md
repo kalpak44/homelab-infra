@@ -168,6 +168,26 @@ remains incomplete. Report a blocked stage without a success marker.
   (`ghcr.io/yourok/torrserver:MatriX.<n>`, the latest non-prerelease of `YouROK/TorrServer`).
   Leave `:latest` images and own `ghcr.io/kalpak44/*` images alone; their publish workflows
   own the latter. Confirm the new tag exists on the registry before pinning it.
+- The syft and grype pins in `terraform/github/<repo>/workflows/`, through `bump-scanners`
+  alone (see below). It applies each repository with `just deploy github <repo>`, which needs
+  `GH_ADMIN_TOKEN`, `DEEPSEEK_APIKEY` and, for `bunker-party`, `SONAR_TOKEN`; read the last two
+  from `secret/homelab-infra-secrets` (`deepseek-apikey`, `sonar-token`).
+
+## Image scanner pins in managed repositories
+
+The syft and grype versions, with their installer checksums, are pinned in the generated
+workflows under `terraform/github/<repo>/workflows/`. No dependency updater reaches them,
+so they are yours. Compare the pins with the latest non-prerelease of `anchore/syft` and
+`anchore/grype` in every audit, and when either moved run
+`just --justfile terraform/Justfile bump-scanners` (use `DRY_RUN=1` first to see which
+repositories it touches). The recipe verifies each binary, rewrites only the pins that
+move, commits and pushes here, then applies every affected repository so the new workflow
+reaches it. Never edit the pins or checksums by hand: a version without its matching
+checksum fails every scan step at once.
+
+Verify afterwards that each affected repository's default branch carries the new pins and
+that the pipeline run the push started reached its scan step and passed it. A failed apply
+or scan is a regression to repair forward, not a reason to revert the bump silently.
 
 ## Rolling out a Portainer stack
 
@@ -182,7 +202,8 @@ one attributable update into several. Snapshot VM 302 first, within its snapshot
 on 192.168.1.7 that the container runs the new image. For TorrServer, also check that
 `http://192.168.1.7:5665/echo` returns the new tag.
 
-Do not edit agent workflows/prompts/launchers, `ansible/shared/`, operator-secret helpers,
+Do not edit agent workflows/prompts/launchers (the scanner pins `bump-scanners` rewrites are
+the one exception), `ansible/shared/`, operator-secret helpers,
 inventory, credential files, Vault initialization material, Terraform state/backends,
 application-owned source or the security agent's RBAC. Do not grant cluster-admin or disable
 isolation/security policy to bypass a failed migration. Fetch deployment credentials directly from Vault when needed; never print or commit them.
