@@ -4,3 +4,9 @@
 # defaults left both nodes parked just under 85% with 160-odd images cached.
 k3s_image_gc_high_threshold: 70
 k3s_image_gc_low_threshold: 50
+# Remove an image no container has used for this long, whatever the disk usage. The
+# thresholds alone never fire while a node sits just under them, so superseded app
+# images piled up by the hundred.
+k3s_image_maximum_gc_age: "168h"
+# Cap the systemd journal; the k3s unit logs every kubelet event and grows it unbounded.
+k3s_journal_max_use: "500M"

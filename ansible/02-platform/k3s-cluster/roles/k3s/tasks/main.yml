@@ -61,6 +61,68 @@
         - "image-gc-low-threshold={{ k3s_image_gc_low_threshold }}"
   notify: Restart k3s
 
+# kubelet-arg has no flag for the maximum age, so it goes in k3s's kubelet drop-in dir.
+- name: Ensure the kubelet drop-in directory exists
+  ansible.builtin.file:
+    path: /var/lib/rancher/k3s/agent/etc/kubelet.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Remove images unused for longer than the maximum age
+  ansible.builtin.copy:
+    dest: /var/lib/rancher/k3s/agent/etc/kubelet.conf.d/50-image-gc.conf
+    owner: root
+    group: root
+    mode: "0600"
+    content: |
+      apiVersion: kubelet.config.k8s.io/v1beta1
+      kind: KubeletConfiguration
+      imageMaximumGCAge: "{{ k3s_image_maximum_gc_age }}"
+  notify: Restart k3s
+
+- name: Ensure the journald drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Cap the journal size
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/50-size.conf
+    mode: "0644"
+    content: |
+      [Journal]
+      SystemMaxUse={{ k3s_journal_max_use }}
+  notify: Restart journald
+
+# Every k3s upgrade unpacks a new runtime under data/ and only ever drops the symlinks;
+# keep the two they name so a rollback still has its binaries.
+- name: Find unpacked k3s runtimes
+  ansible.builtin.find:
+    paths: /var/lib/rancher/k3s/data
+    file_type: directory
+    excludes: [cni]
+  register: k3s_runtime_dirs
+
+- name: Resolve the current and previous k3s runtimes
+  ansible.builtin.stat:
+    path: "/var/lib/rancher/k3s/data/{{ item }}"
+  register: k3s_runtime_links
+  loop: [current, previous]
+
+- name: Remove k3s runtimes no longer referenced
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ k3s_runtime_dirs.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  when:
+    - k3s_runtime_links.results | selectattr('stat.exists') | list | length == 2
+    - item.path not in (k3s_runtime_links.results | map(attribute='stat.lnk_source') | list)
+
 # The installer's CLI flag overrides config.yaml on existing servers.
 - name: Restrict kubeconfig permissions in the installed server unit
   ansible.builtin.replace:

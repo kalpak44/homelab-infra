@@ -76,6 +76,29 @@ cluster-version upgrade. Check server/agent versions, node readiness, networking
 DNS, ingress/TLS, plugins (including CrowdSec), Flux and representative applications after
 each stage. Wait for bundled component reconciliation and fresh health/Trivy evidence.
 
+## Verify the whole platform, not just the component you moved
+
+Run these checks in every audit and again after every stage, then compare them with the
+previous stage. A run that leaves any of them worse is not finished.
+
+- **Source matches what is running.** Compare every pinned version in this repository with
+  the one actually running: k3s server and agents, charts, images and packages. A component
+  upgraded in place and not committed in the same run is drift, and the next `just configure`
+  would downgrade it. Commit the pin together with the change that applied it.
+- **Bundled k3s components settle.** Every `HelmChart` in `kube-system` has a completed
+  install Job that stays put, and its Helm release is `deployed` with a revision that stops
+  climbing. A Job recreated every few seconds, or failed revisions piling up, is a
+  reconciliation loop even when every pod looks healthy. Read the failed install pod's log,
+  check the k3s issue tracker, and fix it through the k3s-cluster playbook
+  (`k3s_skipped_manifests` plus the matching HelmChart setting), never by an ad hoc patch.
+- **The control plane is quiet.** Compare `k3s-server` CPU and memory, the size of
+  `/var/lib/rancher/k3s/server/db`, the k3s journal's error rate and node CPU against the
+  pre-change baseline. Sustained control-plane CPU with idle workloads means something is
+  churning the datastore; find it before moving on.
+- **Nodes are not filling up.** Check root disk usage, the number of cached images against
+  those in use, journal size, and unpacked runtimes under `/var/lib/rancher/k3s/data` on
+  each node. The k3s-cluster role owns their limits; change them there.
+
 Report why the chosen layer fixes the underlying cause and why reasonable alternatives
 were less suitable. Neither the newest image tag nor a lower scanner count proves a safe
 migration. The goal is supported, secure and working infrastructure.
