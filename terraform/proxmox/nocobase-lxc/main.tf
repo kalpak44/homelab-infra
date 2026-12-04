@@ -110,15 +110,6 @@ resource "proxmox_virtual_environment_firewall_rules" "nocobase" {
 
   rule {
     type    = "out"
-    action  = "ACCEPT"
-    comment = "Redis on redis-lxc"
-    dest    = "192.168.1.6"
-    dport   = "6379"
-    proto   = "tcp"
-  }
-
-  rule {
-    type    = "out"
     action  = "DROP"
     comment = "No other LAN access"
     dest    = local.lan_cidr

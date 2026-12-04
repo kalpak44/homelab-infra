@@ -13,7 +13,7 @@ The layout is:
 - `ansible/00-bootstrap/`: Proxmox access and base images.
 - `01-networking/`: AdGuard; `02-platform/`: NFS and k3s.
 - `03-vault/`: Vault and operator secrets; `04-gitops/`: Flux bootstrap.
-- `05-services/`: PostgreSQL, Redis, monitoring, connectors and other services.
+- `05-services/`: PostgreSQL, monitoring, connectors and other services.
 - `80-runner/`, `81-proxmox-tls/`: optional components; `90-maintenance/`: host updates/exporter.
 - `gitops/clusters/homelab/infrastructure/`: third-party Kubernetes infrastructure.
 - `terraform/`: individual resources with separate R2 state; `packer/`: VM image definition.

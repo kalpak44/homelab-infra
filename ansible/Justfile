@@ -10,7 +10,6 @@
 #   CLOUDFLARE_API_TOKEN, LETSENCRYPT_EMAIL   (service TLS)
 #   ADGUARD_USERNAME/PASSWORD, VAULT_USERNAME/PASSWORD,
 #   POSTGRESQL_USER/PASSWORD/DB, PGADMIN_EMAIL/PASSWORD,
-#   REDIS_PASSWORD, REDIS_COMMANDER_USER/PASSWORD,
 #   FLUX_GITHUB_TOKEN
 #   SSH_PRIVATE_KEY (base64 of the operator key; the only way into every LXC/VM)
 
@@ -67,7 +66,6 @@ configure resource: setup
       cloudflared-lxc) playbook="05-services/cloudflared-lxc/playbook.yml" ;;
       mihal-lxc) playbook="05-services/mihal-lxc/playbook.yml" ;;
       postgres-lxc) playbook="05-services/postgres-lxc/playbook.yml" ;;
-      redis-lxc) playbook="05-services/redis-lxc/playbook.yml" ;;
       prometheus-lxc) playbook="05-services/prometheus-lxc/playbook.yml" ;;
       grafana-lxc) playbook="05-services/grafana-lxc/playbook.yml" ;;
       rustfs-lxc) playbook="05-services/rustfs-lxc/playbook.yml" ;;
@@ -98,9 +96,6 @@ configure resource: setup
       -e "postgresql_db=${POSTGRESQL_DB:-}" \
       -e "pgadmin_email=${PGADMIN_EMAIL:-}" \
       -e "pgadmin_password=${PGADMIN_PASSWORD:-}" \
-      -e "redis_password=${REDIS_PASSWORD:-}" \
-      -e "redis_commander_user=${REDIS_COMMANDER_USER:-}" \
-      -e "redis_commander_password=${REDIS_COMMANDER_PASSWORD:-}" \
       -e "flux_github_token=${FLUX_GITHUB_TOKEN:-}" \
       -e "cloudflare_tunnel_token=${CLOUDFLARE_TUNNEL_TOKEN:-}"
 
@@ -166,7 +161,6 @@ list:
     @printf "  %-24s %s\n" "adguard-lxc"      "AdGuard Home - network-wide DNS ad-blocker"
     @printf "  %-24s %s\n" "vault-lxc"        "HashiCorp Vault - secrets manager"
     @printf "  %-24s %s\n" "postgres-lxc"     "PostgreSQL + pgAdmin - database and web UI"
-    @printf "  %-24s %s\n" "redis-lxc"        "Redis + Redis Commander - cache and web UI"
     @printf "  %-24s %s\n" "prometheus-lxc"   "Prometheus + node_exporter - metrics server, TSDB on its own volume"
     @printf "  %-24s %s\n" "grafana-lxc"      "Grafana - dashboards and alerts over Prometheus, provisioned from the role"
     @printf "  %-24s %s\n" "rustfs-lxc"       "RustFS - S3-compatible object storage, API on 443 and console on 9001"

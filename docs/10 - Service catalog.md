@@ -16,7 +16,6 @@ delegated to Cloudflare. Deploy order: Terraform (creates the box + DNS record) 
 | AdGuard Home               | LXC        | 192.168.1.2   | `proxmox/adguard-lxc`                  | `01-networking/adguard-lxc`                       |
 | Vault                      | LXC        | 192.168.1.3   | `proxmox/vault-lxc`                    | `03-vault/vault-lxc`                         |
 | PostgreSQL + pgAdmin       | LXC        | 192.168.1.4   | `proxmox/postgres-lxc`                 | `05-services/postgres-lxc`                      |
-| Redis + Commander          | LXC        | 192.168.1.6   | `proxmox/redis-lxc`                    | `05-services/redis-lxc`                         |
 | Portainer                  | VM         | 192.168.1.7   | `proxmox/portainer-vm`                 | `05-services/portainer-vm`                      |
 | NocoBase                   | LXC        | 192.168.1.5   | `proxmox/nocobase-lxc`                 | `05-services/nocobase-lxc` |
 | Mihal (WARP-only SSH)      | LXC | 192.168.1.9 | `proxmox/mihal-lxc` | `05-services/mihal-lxc` |
@@ -62,10 +61,6 @@ longer needs a manual unsealing via the UI each time.
 `192.168.1.4:5432`; pgAdmin at `https://pgadmin.internal.pavel-usanli.online`. All hosts on `192.168.1.0/24` connect
 with password auth (scram-sha-256).
 
-**Redis** – Redis on `192.168.1.6:6379`, Commander UI at `http://redis.internal.pavel-usanli.online:8081`.
-Installed from `packages.redis.io`, not Ubuntu universe, which never moves off 7.0.15; `just configure
-redis-lxc` upgrades to the newest upstream release on every run.
-
 **Prometheus** – UI and API at `https://prometheus.internal.pavel-usanli.online:9090`, served with a Let's Encrypt
 certificate issued by certbot over DNS-01. The TSDB lives on a dedicated 20G volume at `/var/lib/prometheus`, capped at
 30 days or 15GB, whichever comes first. It scrapes itself and a loopback-bound `node_exporter`; add a target by
@@ -93,7 +88,7 @@ certificate. Objects live on a 100G volume at `/data`. The root keys are read fr
 `access-key` and `secret-key`) at configure time.
 
 **NocoBase** – LAN-isolated: the Proxmox firewall drops all outbound traffic to `192.168.0.0/16` on the
-container's veth, except PostgreSQL (`192.168.1.4:5432`) and Redis (`192.168.1.6:6379`). Internet access and
+container's veth, except PostgreSQL (`192.168.1.4:5432`). Internet access and
 inbound LAN access are unaffected. This is the only consumer of the cluster-wide firewall switch, which is
 declared in `terraform/proxmox/nocobase-lxc/` with ACCEPT policies — a second isolated guest must not redeclare it.
 

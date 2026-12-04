@@ -11,7 +11,7 @@
 # Narrow a run with `--limit`; never reorder these plays to make one host go first.
 
 - name: Patch application hosts
-  hosts: portainer:prometheus:grafana:rustfs:mihal:nocobase:redis:postgres:vault
+  hosts: portainer:prometheus:grafana:rustfs:mihal:nocobase:postgres:vault
   serial: 1
   become: true
   gather_facts: false
@@ -59,7 +59,6 @@
       rustfs: [rustfs, node_exporter]
       mihal: [cloudflared]
       nocobase: [nocobase, nginx]
-      redis: [redis-server, redis-commander]
       postgres: ["postgresql@{{ postgresql_version }}-main", apache2]
       vault: [vault]
 

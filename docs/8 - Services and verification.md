@@ -16,8 +16,6 @@ provision and configure it. For example:
 ```bash
 just --justfile terraform/Justfile deploy proxmox postgres-lxc
 just --justfile ansible/Justfile configure postgres-lxc
-just --justfile terraform/Justfile deploy proxmox redis-lxc
-just --justfile ansible/Justfile configure redis-lxc
 just --justfile terraform/Justfile deploy proxmox prometheus-lxc
 just --justfile ansible/Justfile configure prometheus-lxc
 just --justfile terraform/Justfile deploy proxmox grafana-lxc

@@ -11,7 +11,7 @@ from [Networking](<4 - Networking.md>).
 Read `gitops/clusters/homelab/flux-system/` and [the GitOps service catalog](../gitops/README.md).
 Flux reconciles the committed infrastructure and application manifests, so prepare
 secrets for every enabled workload before installing it. If an enabled application
-needs PostgreSQL, Redis or another backing service, provision and configure that
+needs PostgreSQL or another backing service, provision and configure that
 service using [step 8](<8 - Services and verification.md#1-add-standalone-services>)
 before enabling the dependent workload. Check private addresses,
 domains, NFS exports and Vault endpoint settings against your environment.

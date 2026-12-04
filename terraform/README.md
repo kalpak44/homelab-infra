@@ -31,7 +31,7 @@ terraform/
 │           ├── edge/        # WAF, zone settings, Domain Connect key
 │           └── email/       # contact@, sales@, support@, investor@ → Gmail forwarding
 ├── proxmox/                 # LXCs + VMs on the Proxmox node, one dir each
-│   ├── adguard-lxc/  vault-lxc/  postgres-lxc/  redis-lxc/  cloudflared-lxc/
+│   ├── adguard-lxc/  vault-lxc/  postgres-lxc/  cloudflared-lxc/
 │   ├── nocobase-lxc/  mihal-lxc/  prometheus-lxc/  grafana-lxc/  rustfs-lxc/
 │   ├── nfs-vm/  portainer-vm/
 │   └── k3s-cluster/         # two VMs (k3s-1, k3s-2)

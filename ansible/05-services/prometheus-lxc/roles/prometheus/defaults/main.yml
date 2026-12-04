@@ -67,7 +67,9 @@ prometheus_extra_scrape_jobs:
 # Each host is scraped as <inventory name>.<this>, so each needs a record under
 # terraform/cloudflare/zones/pavel-usanli.online/internal/ or its target fails to resolve.
 node_exporter_scrape_domain: internal.pavel-usanli.online
-node_exporter_scrape_hosts: "{{ (groups['proxmox_host'] + groups['lxc'] + groups['k3s'] + groups['vm']) | difference(['prometheus']) | sort }}"
+# Inventory hosts kept but not running, left out so their target is not reported down.
+node_exporter_unmonitored_hosts: [nocobase]
+node_exporter_scrape_hosts: "{{ (groups['proxmox_host'] + groups['lxc'] + groups['k3s'] + groups['vm']) | difference(['prometheus'] + node_exporter_unmonitored_hosts) | sort }}"
 
 # Probed through blackbox_exporter as the `probes` job. Entries sharing a service form one
 # timeline on the Service health dashboard, down when any of them fails. An https target
