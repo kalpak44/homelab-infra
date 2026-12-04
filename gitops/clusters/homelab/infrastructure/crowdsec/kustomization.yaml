@@ -51,9 +51,6 @@ configMapGenerator:
       - scenarios/mcp-auth-failure.yaml
       - scenarios/mcp-surface-probing.yaml
       - scenarios/public-mcp-probing.yaml
-      - scenarios/proklinator-api-probing.yaml
-      - scenarios/checkout-session-abuse.yaml
-      - scenarios/checkout-payload-rejected.yaml
       - scenarios/http-error-burst.yaml
       - scenarios/actuator-probing.yaml
       - scenarios/http-error-threshold.yaml

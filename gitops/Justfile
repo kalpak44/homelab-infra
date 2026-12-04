@@ -16,8 +16,8 @@
 # built from bunker-party.
 #
 # An app may list several comma-separated images when one repo publishes more than one —
-# proklinator ships the site and its API from the same commit. They are bumped to the same
-# tag in the same commit, so the pair can never drift apart. Which manifest holds which
+# workspaced-ai ships several from the same commit. They are bumped to the same
+# tag in the same commit, so they can never drift apart. Which manifest holds which
 # image is discovered by grep, so the file names do not matter.
 #
 # An image no container runs directly is pinned in an env `value:` instead of an `image:`
@@ -30,7 +30,6 @@ set dotenv-load := true
 apps := "public|personal-web-page|kalpak44/kalpak44|publish.yml|ghcr.io/kalpak44/kalpak44
 public|mite-assistant-mcp|kalpak44/mite-assistant-mcp|publish.yml|ghcr.io/kalpak44/mite-assistant-mcp
 public|bunker-game-app|kalpak44/bunker-party|publish.yml|ghcr.io/kalpak44/bunker-party
-public|proklinator|kalpak44/proklinator-app|publish.yml|ghcr.io/kalpak44/proklinator-app,ghcr.io/kalpak44/proklinator-api
 private|song-radar|kalpak44/song-radar|publish.yml|ghcr.io/kalpak44/song-radar
 public|workspaced-ai|kalpak44/workspaced-ai|publish.yml|ghcr.io/kalpak44/workspaced-ai-api,ghcr.io/kalpak44/workspaced-ai-web,ghcr.io/kalpak44/workspaced-ai-site,ghcr.io/kalpak44/workspaced-ai-harness,ghcr.io/kalpak44/workspaced-ai-vm-manager,ghcr.io/kalpak44/workspaced-ai-agent-hub"
 

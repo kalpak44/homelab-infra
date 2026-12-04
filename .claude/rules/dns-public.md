@@ -35,8 +35,8 @@ After editing, run `just deploy cloudflare tunnels/homelab` (or the **Cloudflare
 
 ## Multiple zones — one dir, one tunnel, one map per zone
 
-`tunnels/homelab` manages **every** public zone, not just `pavel-usanli.online`. `proklinator.online` (registered
-at GoDaddy, nameservers delegated to Cloudflare) is the second. A third zone follows the same three steps:
+`tunnels/homelab` manages **every** public zone, not just `pavel-usanli.online`. `workspaced.online` (registered
+at GoDaddy, nameservers delegated to Cloudflare) is the second. A further zone follows the same three steps:
 
 1. A `data "cloudflare_zone"` block for it.
 2. Its own `local.<zone>_apps` map and a matching `cloudflare_record` resource keyed off that zone's `zone_id`.
@@ -81,8 +81,7 @@ by Cloudflare and are often empty on the apply that created the hostname; re-rea
 
 **A customer domain that happens to sit in our own Cloudflare account must be DNS-only.** An orange-clouded record is
 served by that zone's own proxy and never reaches the custom-hostname path (orange-to-orange needs separate
-enablement). This is the case for the simulated `app.proklinator.online` customer, whose record is deliberately *not*
-managed by Terraform — it stands in for a record at a provider we don't control.
+enablement).
 
 **`always_use_https` is the half of the edge-port problem that does not need a WAF token.** It is a zone setting
 (`cloudflare_zone_settings_override` in `saas.tf`), inherited by custom hostnames, and it turns all six alternate

@@ -7,8 +7,8 @@ Commands in this reference run from the repository root unless stated otherwise.
 ## Services
 
 All services live behind `*.internal.pavel-usanli.online` (LAN only, unproxied) or `*.pavel-usanli.online` (public,
-routed through a Cloudflare Zero Trust tunnel — no open WAN ports required). `proklinator.online` and `workspaced.online` are
-further public zones on the same tunnel, managed from the same `cloudflare/tunnels/homelab` dir — registered at GoDaddy, nameservers
+routed through a Cloudflare Zero Trust tunnel — no open WAN ports required). `workspaced.online` is
+a further public zone on the same tunnel, managed from the same `cloudflare/tunnels/homelab` dir — registered at GoDaddy, nameservers
 delegated to Cloudflare. Deploy order: Terraform (creates the box + DNS record) → Ansible (configures the service).
 
 | Service                    | Where      | IP            | Terraform dir                          | Ansible dir                                 |
@@ -162,7 +162,7 @@ cd ansible && just configure cloudflared-lxc
 ```
 
 **Email** - inbound goes through Cloudflare Email Routing, one `zones/<zone>/email` dir per domain:
-`contact@pavel-usanli.online`, `contact@`, `sales@`, `support@` and `investor@workspaced.online`, and `sales@proklinator.online` all forward to Gmail. The first forwarding address on
+`contact@pavel-usanli.online`, `contact@`, `sales@`, `support@` and `investor@workspaced.online` all forward to Gmail. The first forwarding address on
 the account triggers a verification email from Cloudflare; later zones reuse it.
 
 Outbound from `contact@…` goes through Mailjet, whose senders, SPF, DKIM and DMARC records are all in

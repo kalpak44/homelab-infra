@@ -50,7 +50,7 @@ on_success: break
 ---
 name: app_surface_ban
 filters:
-  - Alert.Remediation == true && Alert.GetScenario() in ["custom/mcp-auth-failure", "custom/mcp-surface-probing", "custom/public-mcp-probing", "custom/proklinator-api-probing", "custom/checkout-payload-rejected", "custom/wordpress-discovery"]
+  - Alert.Remediation == true && Alert.GetScenario() in ["custom/mcp-auth-failure", "custom/mcp-surface-probing", "custom/public-mcp-probing", "custom/wordpress-discovery"]
 decisions:
   - type: ban
     duration: 720h
@@ -70,17 +70,6 @@ filters:
 decisions:
   - type: ban
     duration: 720h
-on_success: break
----
-name: checkout_abuse_ban
-# Shorter than the other app bans: this one fires on successful requests, so a
-# shared egress IP behind a burst of real buyers is the one plausible way to
-# reach it without being a bot.
-filters:
-  - Alert.Remediation == true && Alert.GetScenario() == "custom/checkout-session-abuse"
-decisions:
-  - type: ban
-    duration: 4h
 on_success: break
 ---
 name: custom_appsec_ban

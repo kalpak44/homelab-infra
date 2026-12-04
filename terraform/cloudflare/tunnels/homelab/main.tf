@@ -4,11 +4,6 @@ data "cloudflare_zone" "this" {
 
 # Second public zone on the same tunnel. Registered at GoDaddy, nameservers
 # delegated to Cloudflare — GoDaddy is registrar and billing only.
-data "cloudflare_zone" "proklinator" {
-  name = "proklinator.online"
-}
-
-# Third public zone, delegated from GoDaddy the same way.
 data "cloudflare_zone" "workspaced" {
   name = "workspaced.online"
 }
@@ -33,11 +28,6 @@ locals {
     "mite-assistant"      = "mite-assistant.pavel-usanli.online"
   }
 
-  proklinator_apps = {
-    "proklinator.online" = "proklinator.online"
-    "www"                = "www.proklinator.online"
-  }
-
   # agent is where every workspace VM's supervisor connects. Workspaces publish their own
   # ports on their VM's address, so no workspace name passes through here. www reaches the
   # public site only to be redirected to the apex.
@@ -54,7 +44,6 @@ locals {
   # Host header they arrive with. See saas.tf.
   all_hostnames = toset(concat(
     values(local.public_k3s_apps),
-    values(local.proklinator_apps),
     values(local.workspaced_apps),
     keys(local.saas_customers),
   ))
@@ -80,16 +69,6 @@ resource "cloudflare_record" "public" {
   for_each = local.public_k3s_apps
 
   zone_id = data.cloudflare_zone.this.id
-  name    = each.key
-  content = local.tunnel_cname
-  type    = "CNAME"
-  proxied = true
-}
-
-resource "cloudflare_record" "proklinator" {
-  for_each = local.proklinator_apps
-
-  zone_id = data.cloudflare_zone.proklinator.id
   name    = each.key
   content = local.tunnel_cname
   type    = "CNAME"
