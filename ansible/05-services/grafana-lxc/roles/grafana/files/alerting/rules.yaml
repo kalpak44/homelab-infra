@@ -463,3 +463,253 @@ groups:
           reducer:
             type: last
             params: []
+  - uid: homelab-cpu-busy
+    title: Host CPU busy
+    condition: B
+    for: 30m
+    labels:
+      severity: warning
+    annotations:
+      summary: A host has been above 80% CPU for half an hour. Runaway loops show up here before anything breaks.
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        editorMode: code
+        expr: '1 - avg by (host) (rate(node_cpu_seconds_total{mode="idle"}[10m]))'
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0.8
+          operator:
+            type: and
+          query:
+            params:
+            - A
+          reducer:
+            type: last
+            params: []
+  - uid: homelab-disk-filling
+    title: Host disk filling up
+    condition: B
+    for: 15m
+    labels:
+      severity: warning
+    annotations:
+      summary: A filesystem is more than 85% full.
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        editorMode: code
+        expr: 'max by (host, mountpoint) (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|fuse.*"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|nsfs|fuse.*"})'
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0.85
+          operator:
+            type: and
+          query:
+            params:
+            - A
+          reducer:
+            type: last
+            params: []
+  - uid: homelab-memory-low
+    title: Host memory low
+    condition: B
+    for: 15m
+    labels:
+      severity: warning
+    annotations:
+      summary: Less than 10% of a host's memory is available.
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        editorMode: code
+        expr: 'node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes'
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: lt
+            params:
+            - 0.1
+          operator:
+            type: and
+          query:
+            params:
+            - A
+          reducer:
+            type: last
+            params: []
+  - uid: proxmox-cpu-hot
+    title: Proxmox CPU running hot
+    condition: B
+    for: 15m
+    labels:
+      severity: warning
+    annotations:
+      summary: The Proxmox CPU has been above 90°C for a quarter of an hour; look for a guest that is churning.
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        editorMode: code
+        expr: 'node_hwmon_temp_celsius{host="proxmox",chip="pci0000:00_0000:00:18_3",sensor="temp1"}'
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 90
+          operator:
+            type: and
+          query:
+            params:
+            - A
+          reducer:
+            type: last
+            params: []
+  - uid: proxmox-cpu-busy
+    title: Proxmox CPU busy
+    condition: B
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: The Proxmox node has been above 70% CPU for 5 minutes; check which guest is using it.
+    noDataState: OK
+    execErrState: Error
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        editorMode: code
+        expr: '1 - avg by (host) (rate(node_cpu_seconds_total{host="proxmox",mode="idle"}[5m]))'
+        instant: true
+        range: false
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: threshold
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0.7
+          operator:
+            type: and
+          query:
+            params:
+            - A
+          reducer:
+            type: last
+            params: []

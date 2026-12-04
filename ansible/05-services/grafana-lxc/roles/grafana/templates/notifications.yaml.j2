@@ -1,0 +1,19 @@
+# Provisioned contact point and policy tree; UI edits are overwritten on the next restart.
+# Without a root receiver every rule fires into nothing.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: telegram
+    receivers:
+      - uid: telegram
+        type: telegram
+        settings:
+          bottoken: {{ grafana_telegram_bot_token | to_json }}
+          chatid: {{ grafana_telegram_chat_id | string | to_json }}
+policies:
+  - orgId: 1
+    receiver: telegram
+    group_by: [grafana_folder, alertname]
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 12h

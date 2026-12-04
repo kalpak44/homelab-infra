@@ -15,6 +15,23 @@
     grafana_admin_password: "{{ vault_secret_data['admin-password'] }}"
   no_log: true
 
+# Issued by Telegram, so never generated: the run stops and names what to store instead.
+- name: Require the Telegram alert credentials in Vault
+  ansible.builtin.assert:
+    that:
+      - vault_secret_data['telegram-bot-token'] | default('') | length > 0
+      - vault_secret_data['telegram-chat-id'] | default('') | string | length > 0
+    fail_msg: >-
+      Store them first: vault kv patch secret/{{ grafana_vault_admin_secret }}
+      telegram-bot-token=<token from @BotFather> telegram-chat-id=<your chat id>
+    quiet: true
+
+- name: Keep the Telegram alert credentials
+  ansible.builtin.set_fact:
+    grafana_telegram_bot_token: "{{ vault_secret_data['telegram-bot-token'] }}"
+    grafana_telegram_chat_id: "{{ vault_secret_data['telegram-chat-id'] }}"
+  no_log: true
+
 # --- Package --------------------------------------------------------------
 # Grafana's own apt repository: Ubuntu does not package Grafana at all.
 
@@ -158,6 +175,16 @@
     owner: root
     group: grafana
     mode: "0640"
+  notify: Restart Grafana
+
+- name: Deploy the provisioned contact point and notification policy
+  ansible.builtin.template:
+    src: notifications.yaml.j2
+    dest: /etc/grafana/provisioning/alerting/notifications.yaml
+    owner: root
+    group: grafana
+    mode: "0640"
+  no_log: true
   notify: Restart Grafana
 
 # Holds dashboards kept as JSON in files/dashboards/ once there are any. Grafana rescans
