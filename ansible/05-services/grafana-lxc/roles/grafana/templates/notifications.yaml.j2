@@ -25,7 +25,7 @@ templates:
       {{ if gt (len .Alerts.Firing) 0 -}}
       {{ if eq .CommonLabels.severity "critical" }}🚨{{ else }}⚠️{{ end }} <b>{{ .CommonLabels.alertname }}</b>
       {{- range .Alerts.Firing }}
-      • <b>{{ template "homelab.where" . }}</b>{{ with .Annotations.value }} — {{ . }}{{ end }} <i>since {{ .StartsAt.UTC.Format "15:04" }} UTC</i>
+      • <b>{{ template "homelab.where" . }}</b>{{ with .Annotations.value }} — {{ . }}{{ end }} <i>since {{ .StartsAt | tz "Europe/Sofia" | date "15:04" }}</i>
       {{- end }}
       {{ with (index .Alerts.Firing 0).Annotations.summary }}
       {{ . }}

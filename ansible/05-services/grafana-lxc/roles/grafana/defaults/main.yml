@@ -7,6 +7,9 @@ grafana_port: 443
 grafana_domain: "grafana.internal.pavel-usanli.online"
 grafana_tls_dir: /etc/grafana/tls
 
+# Dashboards show times in this zone; templates/notifications.yaml.j2 repeats it for Telegram.
+grafana_timezone: Europe/Sofia
+
 grafana_prometheus_url: "https://prometheus.internal.pavel-usanli.online:9090"
 
 # The admin login lives in this Vault secret, generated on the first run if absent.

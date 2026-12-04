@@ -6,7 +6,7 @@
     "homelab",
     "traefik"
   ],
-  "timezone": "browser",
+  "timezone": "",
   "schemaVersion": 39,
   "version": 1,
   "editable": false,

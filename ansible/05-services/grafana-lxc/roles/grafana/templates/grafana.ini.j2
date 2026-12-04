@@ -18,6 +18,10 @@ admin_password = {{ grafana_admin_password }}
 [users]
 allow_sign_up = false
 
+# Dashboards leave their time zone empty, so this is what every panel and time picker uses.
+[date_formats]
+default_timezone = {{ grafana_timezone }}
+
 [analytics]
 reporting_enabled = false
 check_for_updates = false

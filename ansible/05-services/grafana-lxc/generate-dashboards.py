@@ -141,7 +141,7 @@ def thin_pool(b):
 
 def dashboard(uid, title, desc, panels, tags, templating=None, links=None):
     return {"uid": uid, "title": title, "description": desc, "tags": tags,
-            "timezone": "browser", "schemaVersion": 39, "version": 1, "editable": False,
+            "timezone": "", "schemaVersion": 39, "version": 1, "editable": False,
             "refresh": "1m", "time": {"from": "now-24h", "to": "now"},
             "templating": {"list": templating or []}, "links": links or [], "panels": panels}
 
