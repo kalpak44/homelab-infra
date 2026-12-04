@@ -423,46 +423,61 @@ def traffic():
 AG = 'job="adguard"'
 
 
-def top_domains(title, metric, desc):
-    return table(title, [target(f"sort_desc(max by (domain) ({metric}{{{AG}}}))", "A",
-                                instant=True, fmt="table")],
+def device_domains(title, match):
+    expr = (f"topk(50, sum by (domain) (increase(adguard_client_domain_queries_total"
+            f'{{job="adguard-domains",client=~"$device"{match}}}[$__range])))')
+    return table(title, [target(expr, "A", instant=True, fmt="table")],
                  {"domain": "Domain", "Value": "Queries"}, {"domain": 0, "Value": 1},
-                 [unit_cell("Queries", "short", 0)], desc,
-                 [{"displayName": "Queries", "desc": True}])
+                 [unit_cell("Queries", "short", 0)],
+                 "Queries from the device picked above over the time range, counted since the "
+                 "per-device exporter last started.", [{"displayName": "Queries", "desc": True}])
 
 
 def adguard():
-    q, blk = f"max(adguard_queries{{{AG}}})", f"max(adguard_queries_blocked{{{AG}}})"
+    sel = 'job="adguard-domains",client=~"$device"'
+    dq = f"adguard_client_domain_queries_total{{{sel}}}"
+    db = f'adguard_client_domain_queries_total{{{sel},blocked="true"}}'
+    q, blk = f"sum(increase({dq}[$__range]))", f"sum(increase({db}[$__range]))"
     b = Board()
-    b.add(stat("Queries (24h)", q, "short", decimals=0), 6, 5, 0)
-    b.add(stat("Blocked (24h)", blk, "short", decimals=0), 6, 5, 6)
-    b.add(stat("Block rate", f"100 * {blk} / {q}", "percent", decimals=1,
-               desc="Share of the day's queries a filter list blocked."), 6, 5, 12)
+    b.add(device_domains("Top queried domains for $device", ""), 24, 16, newline=True)
+    b.row("Overview for $device")
+    b.add(stat("Queries", q, "short", decimals=0,
+               desc="Queries from the device over the time range."), 6, 5, 0)
+    b.add(stat("Blocked", f"{blk} or vector(0)", "short", decimals=0), 6, 5, 6)
+    b.add(stat("Block rate", f"100 * ({blk} or vector(0)) / {q}", "percent", decimals=1,
+               desc="Share of the device's queries a filter list blocked."), 6, 5, 12)
+    b.add(stat("Distinct domains", f"count(sum by (domain) (increase({dq}[$__range])) > 0)",
+               "short", decimals=0, desc="Different names the device looked up."), 6, 5, 18,
+          newline=True)
+    b.add(series("Queries and blocks", [
+        target(f'sum(rate({dq}[$__rate_interval])) * 60', "A", "queries"),
+        target(f"sum(rate({db}[$__rate_interval])) * 60", "B", "blocked")], "short",
+                 desc="Queries per minute from the device."), 12, 8, 0)
+    b.add(series("Outcome of recent queries", [target(
+        f'sum by (reason) (adguard_queries_details{{{AG},user=~"$device"}})', "A",
+        "{{reason}}")], "short", stack=True, fill=30,
+                 desc="The device's share of the last 1000 query log entries at each scrape, "
+                      "by filtering outcome."), 12, 8, 12, newline=True)
+    b.add(series("Query types", [target(
+        f'sum by (type) (adguard_query_types{{{AG},client=~"$device"}})', "A", "{{type}}")],
+                 "short", stack=True, fill=30, desc="The device's queries by record type over "
+                 "AdGuard's rolling 24 hours."), 24, 8, newline=True)
+    # Neither has a per-client breakdown, so they describe AdGuard itself.
+    b.row("AdGuard server")
     b.add(stat("Avg processing time", f"max(adguard_avg_processing_time_seconds{{{AG}}})", "s",
                steps(0.05, 0.2), "Includes the upstream round trip for uncached names.",
-               decimals=3), 6, 5, 18, newline=True)
-    b.add(series("Queries and blocks (rolling 24h)", [target(q, "A", "queries"),
-                                                     target(blk, "B", "blocked")], "short",
-                 desc="Each point is the total of the 24 hours before it."), 12, 8, 0)
-    b.add(series("Outcome of recent queries", [target(
-        f"sum by (reason) (adguard_queries_details{{{AG}}})", "A", "{{reason}}")], "short",
-                 stack=True, fill=30,
-                 desc="The last 1000 query log entries at each scrape, by filtering outcome."),
-          12, 8, 12, newline=True)
-    b.add(series("Query types", [target(f"sum by (type) (adguard_query_types{{{AG}}})", "A",
-                                        "{{type}}")], "short", stack=True, fill=30), 12, 8, 0)
+               decimals=3), 6, 8, 0)
     b.add(series("Upstream response time", [target(
         f"max by (upstream) (adguard_top_upstreams_avg_response_time_seconds{{{AG}}})", "A",
-        "{{upstream}}")], "s"), 12, 8, 12, newline=True)
-    b.add(top_domains("Top queried domains", "adguard_top_queried_domains",
-                      "Most queried names over the last 24 hours, allowed and blocked."),
-          12, 12, 0)
-    b.add(top_domains("Top blocked domains", "adguard_top_blocked_domains",
-                      "Names the filter lists blocked most over the last 24 hours."),
-          12, 12, 12, newline=True)
+        "{{upstream}}")], "s"), 18, 8, 6, newline=True)
+    device = {"name": "device", "label": "Device", "type": "query", "datasource": DS,
+              "query": {"query": "label_values(adguard_client_domain_queries_total, client)",
+                        "refId": "device"},
+              "refresh": 2, "sort": 3, "multi": False, "includeAll": True,
+              "current": {"text": "All", "value": "$__all"}}
     return dashboard("homelab-adguard", "AdGuard DNS",
                      "LAN DNS queries, blocks, upstreams and top domains from AdGuard Home.",
-                     b.panels, ["homelab", "adguard", "dns"])
+                     b.panels, ["homelab", "adguard", "dns"], templating=[device])
 
 
 # --- RustFS -------------------------------------------------------------------------------

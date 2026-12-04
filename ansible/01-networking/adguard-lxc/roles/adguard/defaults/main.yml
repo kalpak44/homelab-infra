@@ -11,7 +11,8 @@ letsencrypt_email: ""
 adguard_cert_path: "/etc/letsencrypt/live/adguard.internal.pavel-usanli.online/fullchain.pem"
 adguard_key_path: "/etc/letsencrypt/live/adguard.internal.pavel-usanli.online/privkey.pem"
 
-adguard_anonymize_client_ip: true
+# Off so Grafana can group traffic per device; the security agent still names no client.
+adguard_anonymize_client_ip: false
 adguard_fallback_dns:
   - 8.8.8.8
   - 1.1.1.1
@@ -22,6 +23,8 @@ adguard_max_http_size: 256MB
 # Reads AdGuard's API and serves it to Prometheus, which scrapes the `adguard` job.
 adguard_exporter_version: "1.2.3"
 adguard_exporter_port: 9618
+# Per-device domain counts, which the exporter above cannot link.
+adguard_domain_exporter_port: 9619
 
 # Blocklist subscriptions from https://adguardteam.github.io/HostlistsRegistry/
 adguard_filters:

@@ -206,3 +206,28 @@
     state: started
     enabled: true
     daemon_reload: true
+
+- name: Install the per-device domain exporter
+  ansible.builtin.copy:
+    src: adguard-domain-exporter.py
+    dest: /usr/local/bin/adguard-domain-exporter
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart adguard-domain-exporter
+
+- name: Deploy the per-device domain exporter unit
+  ansible.builtin.template:
+    src: adguard-domain-exporter.service.j2
+    dest: /etc/systemd/system/adguard-domain-exporter.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart adguard-domain-exporter
+
+- name: Ensure the per-device domain exporter is running
+  ansible.builtin.systemd:
+    name: adguard-domain-exporter
+    state: started
+    enabled: true
+    daemon_reload: true

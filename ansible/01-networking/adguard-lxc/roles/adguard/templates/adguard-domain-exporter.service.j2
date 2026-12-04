@@ -1,0 +1,18 @@
+[Unit]
+Description=AdGuard Home per-device domain exporter
+After=network-online.target AdGuardHome.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=adguard-exporter
+Group=adguard-exporter
+# Shares the AdGuard exporter's login; the counts start empty after every restart.
+EnvironmentFile=/etc/adguard-exporter.env
+Environment=DOMAIN_EXPORTER_PORT={{ adguard_domain_exporter_port }}
+ExecStart=/usr/bin/python3 /usr/local/bin/adguard-domain-exporter
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

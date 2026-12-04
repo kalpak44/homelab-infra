@@ -64,6 +64,9 @@ prometheus_extra_scrape_jobs:
   # LAN DNS queries, blocks and top domains, from the exporter the adguard role installs.
   - name: adguard
     targets: ["adguard.internal.pavel-usanli.online:9618"]
+  # Queries per device and domain, from the role's adguard-domain-exporter.
+  - name: adguard-domains
+    targets: ["adguard.internal.pavel-usanli.online:9619"]
 
 # Scraped as the `hosts` job, one target per inventory host, labeled with its name.
 # Must match the hosts ansible/90-maintenance/node-exporter.yml installs on.

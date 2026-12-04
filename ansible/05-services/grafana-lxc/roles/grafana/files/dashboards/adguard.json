@@ -17,13 +17,36 @@
     "to": "now"
   },
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "device",
+        "label": "Device",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(adguard_client_domain_queries_total, client)",
+          "refId": "device"
+        },
+        "refresh": 2,
+        "sort": 3,
+        "multi": false,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
   },
   "links": [],
   "panels": [
     {
-      "type": "stat",
-      "title": "Queries (24h)",
+      "type": "table",
+      "title": "Top queried domains for $device",
+      "description": "Queries from the device picked above over the time range, counted since the per-device exporter last started.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -34,53 +57,99 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(adguard_queries{job=\"adguard\"})",
+          "expr": "topk(50, sum by (domain) (increase(adguard_client_domain_queries_total{job=\"adguard-domains\",client=~\"$device\"}[$__range])))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
-          "range": false
+          "range": false,
+          "format": "table"
         }
       ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "domain": "Domain",
+              "Value": "Queries"
+            },
+            "indexByName": {
+              "domain": 0,
+              "Value": 1
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Queries",
+            "desc": true
+          }
+        ],
+        "footer": {
+          "show": false
+        }
+      },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Queries"
+            },
+            "properties": [
               {
-                "color": "blue",
-                "value": null
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
               }
             ]
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value",
-        "showThresholdMarkers": true
+          }
+        ]
       },
       "id": 1,
       "gridPos": {
-        "h": 5,
-        "w": 6,
+        "h": 16,
+        "w": 24,
         "x": 0,
         "y": 0
       }
     },
     {
+      "type": "row",
+      "title": "Overview for $device",
+      "collapsed": false,
+      "panels": [],
+      "id": 2,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      }
+    },
+    {
       "type": "stat",
-      "title": "Blocked (24h)",
+      "title": "Queries",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -91,7 +160,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(adguard_queries_blocked{job=\"adguard\"})",
+          "expr": "sum(increase(adguard_client_domain_queries_total{job=\"adguard-domains\",client=~\"$device\"}[$__range]))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -127,12 +196,70 @@
         "textMode": "value",
         "showThresholdMarkers": true
       },
-      "id": 2,
+      "description": "Queries from the device over the time range.",
+      "id": 3,
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 17
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Blocked",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(adguard_client_domain_queries_total{job=\"adguard-domains\",client=~\"$device\",blocked=\"true\"}[$__range])) or vector(0)",
+          "refId": "A",
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "showThresholdMarkers": true
+      },
+      "id": 4,
       "gridPos": {
         "h": 5,
         "w": 6,
         "x": 6,
-        "y": 0
+        "y": 17
       }
     },
     {
@@ -148,7 +275,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * max(adguard_queries_blocked{job=\"adguard\"}) / max(adguard_queries{job=\"adguard\"})",
+          "expr": "100 * (sum(increase(adguard_client_domain_queries_total{job=\"adguard-domains\",client=~\"$device\",blocked=\"true\"}[$__range])) or vector(0)) / sum(increase(adguard_client_domain_queries_total{job=\"adguard-domains\",client=~\"$device\"}[$__range]))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -184,13 +311,262 @@
         "textMode": "value",
         "showThresholdMarkers": true
       },
-      "description": "Share of the day's queries a filter list blocked.",
-      "id": 3,
+      "description": "Share of the device's queries a filter list blocked.",
+      "id": 5,
       "gridPos": {
         "h": 5,
         "w": 6,
         "x": 12,
-        "y": 0
+        "y": 17
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Distinct domains",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "count(sum by (domain) (increase(adguard_client_domain_queries_total{job=\"adguard-domains\",client=~\"$device\"}[$__range])) > 0)",
+          "refId": "A",
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "showThresholdMarkers": true
+      },
+      "description": "Different names the device looked up.",
+      "id": 6,
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 17
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Queries and blocks",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(adguard_client_domain_queries_total{job=\"adguard-domains\",client=~\"$device\"}[$__rate_interval])) * 60",
+          "refId": "A",
+          "editorMode": "code",
+          "legendFormat": "queries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(adguard_client_domain_queries_total{job=\"adguard-domains\",client=~\"$device\",blocked=\"true\"}[$__rate_interval])) * 60",
+          "refId": "B",
+          "editorMode": "code",
+          "legendFormat": "blocked"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Queries per minute from the device.",
+      "id": 7,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 22
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Outcome of recent queries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (reason) (adguard_queries_details{job=\"adguard\",user=~\"$device\"})",
+          "refId": "A",
+          "editorMode": "code",
+          "legendFormat": "{{reason}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 30,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "The device's share of the last 1000 query log entries at each scrape, by filtering outcome.",
+      "id": 8,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 22
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Query types",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (type) (adguard_query_types{job=\"adguard\",client=~\"$device\"})",
+          "refId": "A",
+          "editorMode": "code",
+          "legendFormat": "{{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 30,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "The device's queries by record type over AdGuard's rolling 24 hours.",
+      "id": 9,
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      }
+    },
+    {
+      "type": "row",
+      "title": "AdGuard server",
+      "collapsed": false,
+      "panels": [],
+      "id": 10,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
       }
     },
     {
@@ -251,189 +627,12 @@
         "showThresholdMarkers": true
       },
       "description": "Includes the upstream round trip for uncached names.",
-      "id": 4,
+      "id": 11,
       "gridPos": {
-        "h": 5,
+        "h": 8,
         "w": 6,
-        "x": 18,
-        "y": 0
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Queries and blocks (rolling 24h)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "max(adguard_queries{job=\"adguard\"})",
-          "refId": "A",
-          "editorMode": "code",
-          "legendFormat": "queries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "max(adguard_queries_blocked{job=\"adguard\"})",
-          "refId": "B",
-          "editorMode": "code",
-          "legendFormat": "blocked"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "stacking": {
-              "mode": "none"
-            }
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "description": "Each point is the total of the 24 hours before it.",
-      "id": 5,
-      "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 5
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Outcome of recent queries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (reason) (adguard_queries_details{job=\"adguard\"})",
-          "refId": "A",
-          "editorMode": "code",
-          "legendFormat": "{{reason}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 30,
-            "showPoints": "never",
-            "stacking": {
-              "mode": "normal"
-            }
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "description": "The last 1000 query log entries at each scrape, by filtering outcome.",
-      "id": 6,
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 5
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Query types",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum by (type) (adguard_query_types{job=\"adguard\"})",
-          "refId": "A",
-          "editorMode": "code",
-          "legendFormat": "{{type}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "lineWidth": 1,
-            "fillOpacity": 30,
-            "showPoints": "never",
-            "stacking": {
-              "mode": "normal"
-            }
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 7,
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 13
+        "y": 39
       }
     },
     {
@@ -483,194 +682,12 @@
           "sort": "desc"
         }
       },
-      "id": 8,
+      "id": 12,
       "gridPos": {
         "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 13
-      }
-    },
-    {
-      "type": "table",
-      "title": "Top queried domains",
-      "description": "Most queried names over the last 24 hours, allowed and blocked.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sort_desc(max by (domain) (adguard_top_queried_domains{job=\"adguard\"}))",
-          "refId": "A",
-          "editorMode": "code",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "domain": "Domain",
-              "Value": "Queries"
-            },
-            "indexByName": {
-              "domain": 0,
-              "Value": 1
-            }
-          }
-        }
-      ],
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "sortBy": [
-          {
-            "displayName": "Queries",
-            "desc": true
-          }
-        ],
-        "footer": {
-          "show": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "filterable": true
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Queries"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "short"
-              },
-              {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          }
-        ]
-      },
-      "id": 9,
-      "gridPos": {
-        "h": 12,
-        "w": 12,
-        "x": 0,
-        "y": 21
-      }
-    },
-    {
-      "type": "table",
-      "title": "Top blocked domains",
-      "description": "Names the filter lists blocked most over the last 24 hours.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sort_desc(max by (domain) (adguard_top_blocked_domains{job=\"adguard\"}))",
-          "refId": "A",
-          "editorMode": "code",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "domain": "Domain",
-              "Value": "Queries"
-            },
-            "indexByName": {
-              "domain": 0,
-              "Value": 1
-            }
-          }
-        }
-      ],
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "sortBy": [
-          {
-            "displayName": "Queries",
-            "desc": true
-          }
-        ],
-        "footer": {
-          "show": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "filterable": true
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Queries"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "short"
-              },
-              {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          }
-        ]
-      },
-      "id": 10,
-      "gridPos": {
-        "h": 12,
-        "w": 12,
-        "x": 12,
-        "y": 21
+        "w": 18,
+        "x": 6,
+        "y": 39
       }
     }
   ]

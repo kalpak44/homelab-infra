@@ -8,3 +8,9 @@
     name: adguard-exporter
     state: restarted
     daemon_reload: true
+
+- name: Restart adguard-domain-exporter
+  ansible.builtin.systemd:
+    name: adguard-domain-exporter
+    state: restarted
+    daemon_reload: true
