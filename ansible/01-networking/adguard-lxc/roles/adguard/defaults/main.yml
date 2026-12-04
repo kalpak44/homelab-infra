@@ -26,6 +26,10 @@ adguard_exporter_port: 9618
 # Per-device domain counts, which the exporter above cannot link.
 adguard_domain_exporter_port: 9619
 
+# Our own rules, from blocklist.txt beside the playbook. Rules added in the AdGuard UI are
+# overwritten on the next apply, so they belong in that file.
+adguard_user_rules: "{{ lookup('file', playbook_dir + '/blocklist.txt').splitlines() | select | list }}"
+
 # Blocklist subscriptions from https://adguardteam.github.io/HostlistsRegistry/
 adguard_filters:
   - id: 1

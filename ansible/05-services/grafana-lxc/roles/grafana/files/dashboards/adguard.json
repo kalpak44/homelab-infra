@@ -45,8 +45,8 @@
   "panels": [
     {
       "type": "table",
-      "title": "Top queried domains for $device",
-      "description": "Queries from the device picked above over the time range, counted since the per-device exporter last started.",
+      "title": "Top not blocked domains for $device",
+      "description": "Allowed queries from the device picked above over the time range, counted since the per-device exporter last started.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -57,7 +57,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "topk(50, sum by (domain) (increase(adguard_client_domain_queries_total{job=\"adguard-domains\",client=~\"$device\"}[$__range])))",
+          "expr": "topk(50, sum by (domain) (increase(adguard_client_domain_queries_total{job=\"adguard-domains\",client=~\"$device\",blocked=\"false\"}[$__range])))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,

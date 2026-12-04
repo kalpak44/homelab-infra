@@ -429,8 +429,8 @@ def device_domains(title, match):
     return table(title, [target(expr, "A", instant=True, fmt="table")],
                  {"domain": "Domain", "Value": "Queries"}, {"domain": 0, "Value": 1},
                  [unit_cell("Queries", "short", 0)],
-                 "Queries from the device picked above over the time range, counted since the "
-                 "per-device exporter last started.", [{"displayName": "Queries", "desc": True}])
+                 "Allowed queries from the device picked above over the time range, counted "
+                 "since the per-device exporter last started.", [{"displayName": "Queries", "desc": True}])
 
 
 def adguard():
@@ -439,7 +439,8 @@ def adguard():
     db = f'adguard_client_domain_queries_total{{{sel},blocked="true"}}'
     q, blk = f"sum(increase({dq}[$__range]))", f"sum(increase({db}[$__range]))"
     b = Board()
-    b.add(device_domains("Top queried domains for $device", ""), 24, 16, newline=True)
+    b.add(device_domains("Top not blocked domains for $device", ',blocked="false"'), 24, 16,
+          newline=True)
     b.row("Overview for $device")
     b.add(stat("Queries", q, "short", decimals=0,
                desc="Queries from the device over the time range."), 6, 5, 0)

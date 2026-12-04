@@ -1,0 +1,2 @@
+! Domains blocked on the LAN, loaded into AdGuard Home's custom rules by its role.
+! One `||domain^` rule per line; apply with `just configure adguard-lxc`.
