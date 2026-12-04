@@ -41,6 +41,40 @@
       retries: 5
       delay: 10
 
+    # A .skip file stops the deploy controller re-applying a bundled manifest, across
+    # restarts and upgrades alike; any not listed are re-enabled.
+    - name: Find bundled manifests currently skipped
+      ansible.builtin.find:
+        paths: /var/lib/rancher/k3s/server/manifests
+        patterns: "*.yaml.skip"
+      register: k3s_skip_files
+
+    - name: Re-enable bundled manifests no longer skipped
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ k3s_skip_files.files }}"
+      loop_control:
+        label: "{{ item.path | basename }}"
+      when: (item.path | basename | regex_replace('\\.yaml\\.skip$', '')) not in k3s_skipped_manifests
+
+    - name: Skip bundled manifests
+      ansible.builtin.copy:
+        content: ""
+        dest: "/var/lib/rancher/k3s/server/manifests/{{ item }}.yaml.skip"
+        mode: "0644"
+      loop: "{{ k3s_skipped_manifests }}"
+
+    # takeOwnership forces client-side apply, which Helm refuses alongside forceConflicts;
+    # the skip above keeps k3s from restoring the bundled value.
+    - name: Stop the gateway-api-crd upgrade loop
+      ansible.builtin.command: >-
+        k3s kubectl -n kube-system patch helmchart gateway-api-crd --type=merge
+        -p '{"spec":{"forceConflicts":false}}'
+      register: k3s_gateway_patch
+      changed_when: "'no change' not in k3s_gateway_patch.stdout"
+      when: "'gateway-api-crd' in k3s_skipped_manifests"
+
     - name: Read node token
       ansible.builtin.slurp:
         src: /var/lib/rancher/k3s/server/node-token

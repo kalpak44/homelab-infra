@@ -1,3 +1,8 @@
 ---
 k3s_version: "v1.37.3+k3s1"
 k3s_server_ip: "192.168.1.110"
+
+# Bundled manifests k3s must stop re-applying. gateway-api-crd in v1.37.3 retries a
+# failing helm upgrade every few seconds (k3s-io/k3s#15097); drop it once a release fixes it.
+k3s_skipped_manifests:
+  - gateway-api-crd
