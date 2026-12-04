@@ -64,6 +64,7 @@ groups:
     labels:
       severity: warning
     annotations:
+      value: '{{ humanizePercentage $values.A.Value }} free'
       summary: Less than 15% free on the volume holding the time series. Retention
         caps are in ansible/05-services/prometheus-lxc/roles/prometheus/defaults/main.yml.
     noDataState: NoData
@@ -115,6 +116,7 @@ groups:
     labels:
       severity: warning
     annotations:
+      value: '{{ humanizePercentage $values.A.Value }} free'
       summary: Less than 15% free on the RustFS object volume. Grow data_disk_size_gb
         in terraform/proxmox/rustfs-lxc/main.tf or delete objects.
     noDataState: NoData
@@ -166,6 +168,7 @@ groups:
     labels:
       severity: warning
     annotations:
+      value: '{{ humanizePercentage $values.A.Value }} used'
       summary: More than 70% of the Proxmox thin pool's data space is in use. Guests are
         overcommitted against it, so it fills while each still reports free space; prune
         old ai-* snapshots first.
@@ -218,6 +221,7 @@ groups:
     labels:
       severity: critical
     annotations:
+      value: '{{ humanizePercentage $values.A.Value }} used'
       summary: More than 85% of the Proxmox thin pool's data space is in use. When it fills,
         every guest on it fails writes at once.
     noDataState: NoData
@@ -269,6 +273,7 @@ groups:
     labels:
       severity: critical
     annotations:
+      value: '{{ humanizePercentage $values.A.Value }} used'
       summary: More than 70% of the Proxmox thin pool's metadata is in use. When it fills, LVM
         switches the pool to read-only; every snapshot adds to it.
     noDataState: NoData
@@ -470,6 +475,7 @@ groups:
     labels:
       severity: warning
     annotations:
+      value: '{{ humanizePercentage $values.A.Value }} CPU'
       summary: A host has been above 80% CPU for half an hour. Runaway loops show up here before anything breaks.
     noDataState: OK
     execErrState: Error
@@ -520,6 +526,7 @@ groups:
     labels:
       severity: warning
     annotations:
+      value: '{{ humanizePercentage $values.A.Value }} used'
       summary: A filesystem is more than 85% full.
     noDataState: OK
     execErrState: Error
@@ -570,6 +577,7 @@ groups:
     labels:
       severity: warning
     annotations:
+      value: '{{ humanizePercentage $values.A.Value }} available'
       summary: Less than 10% of a host's memory is available.
     noDataState: OK
     execErrState: Error
@@ -620,6 +628,7 @@ groups:
     labels:
       severity: warning
     annotations:
+      value: '{{ printf "%.0f" $values.A.Value }}°C'
       summary: The Proxmox CPU has been above 90°C for a quarter of an hour; look for a guest that is churning.
     noDataState: OK
     execErrState: Error
@@ -670,6 +679,7 @@ groups:
     labels:
       severity: warning
     annotations:
+      value: '{{ humanizePercentage $values.A.Value }} CPU'
       summary: The Proxmox node has been above 70% CPU for 5 minutes; check which guest is using it.
     noDataState: OK
     execErrState: Error

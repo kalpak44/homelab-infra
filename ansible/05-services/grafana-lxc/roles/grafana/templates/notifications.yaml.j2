@@ -10,6 +10,37 @@ contactPoints:
         settings:
           bottoken: {{ grafana_telegram_bot_token | to_json }}
           chatid: {{ grafana_telegram_chat_id | string | to_json }}
+          parse_mode: HTML
+          disable_web_page_preview: true
+          message: '{{ '{{' }} template "homelab.telegram" . {{ '}}' }}'
+# Raw block: Jinja would otherwise render Grafana's own template syntax.
+templates:
+  - orgId: 1
+    name: homelab-telegram
+    template: |
+{% raw %}
+      {{ define "homelab.where" }}{{ or .Labels.host .Labels.instance .Labels.job "cluster" }}{{ with .Labels.mountpoint }} {{ . }}{{ end }}{{ end }}
+
+      {{ define "homelab.telegram" -}}
+      {{ if gt (len .Alerts.Firing) 0 -}}
+      {{ if eq .CommonLabels.severity "critical" }}🚨{{ else }}⚠️{{ end }} <b>{{ .CommonLabels.alertname }}</b>
+      {{- range .Alerts.Firing }}
+      • <b>{{ template "homelab.where" . }}</b>{{ with .Annotations.value }} — {{ . }}{{ end }} <i>since {{ .StartsAt.UTC.Format "15:04" }} UTC</i>
+      {{- end }}
+      {{ with (index .Alerts.Firing 0).Annotations.summary }}
+      {{ . }}
+      {{ end -}}
+      {{ end -}}
+      {{ if gt (len .Alerts.Resolved) 0 -}}
+      ✅ <b>Resolved: {{ .CommonLabels.alertname }}</b>
+      {{- range .Alerts.Resolved }}
+      • {{ template "homelab.where" . }}
+      {{- end }}
+      {{ end -}}
+      <a href="{{ reReplaceAll "/$" "" .ExternalURL }}/alerting/list">Open in Grafana</a>
+      {{- end }}
+{% endraw %}
+
 policies:
   - orgId: 1
     receiver: telegram
