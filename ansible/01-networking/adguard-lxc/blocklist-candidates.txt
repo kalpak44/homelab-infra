@@ -10,6 +10,11 @@
 
 ! === tracking ===
 
+! 2026-12-05 LG webOS app-session upload/tracking endpoint; RPiList LG TV and strict LG lists
+||eic.tv.wiselg.com^
+! 2026-12-05 LG webOS ad/tracking endpoint; RPiList LG TV list
+||www.ueiwsp.com^
+
 ! === telemetry ===
 
 ! === malicious ===

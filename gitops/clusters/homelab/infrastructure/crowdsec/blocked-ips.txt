@@ -608,3 +608,63 @@
 198.235.24.107
 # 2026-12-04 Palo Alto Cortex Xpanse scanner UA on proklinator; unauthorized scan
 147.185.132.120
+# 2026-12-04 1,085 requests in 5s on www; 495 secret-file probes, 1,084 denied
+34.156.143.169
+# 2026-12-04 564 requests in 68s on ai.workspaced; 249 secret-file probes, all denied
+34.77.170.221
+# 2026-12-04 559 requests in 6s on bunker; 248 secret-file probes, 558 denied
+35.187.181.204
+# 2026-12-04 566 requests in 37s on www; 114 secret-file probes, 352 denied
+35.226.198.12
+# 2026-12-04 571 requests in 40s on www; 114 secret-file probes, 558 denied
+34.55.162.103
+# 2026-12-04 570 requests in 8s on www; 114 secret-file probes, 558 denied
+34.44.4.36
+# 2026-12-04 20 requests in 2s on mite-assistant; 18 CMS probes, 18 denied
+89.45.7.20
+# 2026-12-04 19 requests in 4s on www; 17 CMS probes, 17 denied
+35.254.238.109
+# 2026-12-04 7 WordPress discovery probes in 30s on www, all denied
+167.71.223.210
+# 2026-12-04 6 WordPress discovery probes in 26s on www, all denied
+165.22.111.210
+# 2026-12-04 1,101 requests on www through a malformed forwarded chain; actuator, PHPUnit CVE and secret probes, 808 denied; automatic ban active
+185.177.72.23
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on workspaced; unauthorized scan, denied
+147.185.132.49
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on proklinator; unauthorized scan, denied
+147.185.133.12
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on www; unauthorized scan, denied
+147.185.133.210
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on www; unauthorized scan, denied
+147.185.133.243
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on planner; unauthorized scan, denied
+198.235.24.12
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on workspaced; unauthorized scan, denied
+198.235.24.151
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on www; unauthorized scan, denied
+205.210.31.20
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on bunker; unauthorized scan
+205.210.31.24
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on www.proklinator; unauthorized scan, denied
+205.210.31.252
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on proklinator; unauthorized scan
+216.25.90.108
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on www.proklinator; unauthorized scan
+216.25.90.59
+# 2026-12-04 CensysInspect scanner UA on www.proklinator; unauthorized scan, denied
+2602:80d:1007::1e
+# 2026-12-04 CensysInspect scanner UA on workspaced; unauthorized scan, denied
+2602:80d:1007::71
+# 2026-12-04 CensysInspect scanner UA on mite-assistant; unauthorized scan, denied
+2602:80d:1008::11
+# 2026-12-04 CensysInspect scanner UA on planner; unauthorized scan, denied
+2602:80d:1008::66
+# 2026-12-04 CensysInspect scanner UA on workspaced; unauthorized scan, denied
+2602:80d:1008::8c
+# 2026-12-04 CensysInspect scanner UA on www.proklinator; unauthorized scan, denied
+66.132.172.46
+# 2026-12-04 CensysInspect scanner UA on mite-assistant; unauthorized scan, denied
+66.132.186.160
+# 2026-12-04 CensysInspect scanner UA on planner; unauthorized scan, denied
+66.132.195.70
