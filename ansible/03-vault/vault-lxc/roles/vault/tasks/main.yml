@@ -501,6 +501,7 @@
       vault write auth/kubernetes/role/external-secrets
       bound_service_account_names=external-secrets
       bound_service_account_namespaces=external-secrets
+      audience="{{ k3s_api_audience }}"
       policies=external-secrets
       ttl=1h
   environment:
@@ -536,6 +537,7 @@
       vault write auth/kubernetes/role/workspaced-ai-vm-manager
       bound_service_account_names=workspaced-ai-vm-manager
       bound_service_account_namespaces=workspaced-ai
+      audience="{{ k3s_api_audience }}"
       policies=workspaced-ai-vm-manager
       ttl=1h
   environment:
