@@ -3,4 +3,5 @@ kind: Kustomization
 resources:
   - private-home-page
   - headlamp
+  - materialious
 #  - song-radar

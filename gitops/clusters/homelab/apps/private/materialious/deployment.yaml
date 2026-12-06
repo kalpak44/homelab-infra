@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: materialious
+  namespace: private
+spec:
+  replicas: 1
+  # A new image tag on every bump leaves the superseded ReplicaSet behind for ever, and
+  # the image scanner reports each one, burying live findings under dead revisions.
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: materialious
+  template:
+    metadata:
+      labels:
+        app: materialious
+    spec:
+      automountServiceAccountToken: false
+      # The image defaults to root; its own `node` user runs it unchanged.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: materialious
+          image: wardpearce/materialious-full:1.19.8
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          envFrom:
+            - secretRef:
+                name: materialious-secrets
+          env:
+            # Must match the browser's URL exactly, or every form post is refused.
+            - name: ORIGIN
+              value: https://materialious.internal.pavel-usanli.online
+            - name: PUBLIC_INTERNAL_AUTH
+              value: "true"
+            - name: PUBLIC_REQUIRE_AUTH
+              value: "true"
+            # Open for the first sign-up; turn off once the admin account exists.
+            - name: PUBLIC_REGISTRATION_ALLOWED
+              value: "true"
+            - name: PUBLIC_QUICK_CONNECT
+              value: "true"
+            - name: PUBLIC_ADMIN_USERNAMES
+              value: ""
+            # Traefik appends one hop, so the rate limiter sees the client, not Traefik.
+            - name: ADDRESS_HEADER
+              value: X-Forwarded-For
+            - name: XFF_DEPTH
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+              ephemeral-storage: 256Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}
