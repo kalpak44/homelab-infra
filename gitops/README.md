@@ -109,8 +109,9 @@ The optional AudD token is exposed to the app as `SONGRADAR_AUDD_API_TOKEN` by i
 | `database-connection-uri` | `postgresql://materialious:…@postgres.internal.pavel-usanli.online:5432/materialious` |
 | `cookie-secret` | Random hex, at least 16 characters |
 
-The `materialious` database needs `CREATE DOMAIN uuidv4 AS uuid` before the app's first
-start: it declares `Users.id` as Sequelize's `UUIDV4`, a type name only SQLite accepts.
+The `materialious` database needs `CREATE DOMAIN uuidv4 AS varchar(36)` before the app's
+first start: it declares `Users.id` as Sequelize's `UUIDV4`, a type name only SQLite
+accepts. Not `AS uuid` — the app compares that column with a username, which uuid rejects.
 
 ### `secret/workspaced-secrets`
 
