@@ -112,6 +112,8 @@ The optional AudD token is exposed to the app as `SONGRADAR_AUDD_API_TOKEN` by i
 The `materialious` database needs `CREATE DOMAIN uuidv4 AS varchar(36)` before the app's
 first start: it declares `Users.id` as Sequelize's `UUIDV4`, a type name only SQLite
 accepts. Not `AS uuid` — the app compares that column with a username, which uuid rejects.
+After that first start, widen every `*Cipher` column to `text`: the app creates them as
+`varchar(255)`, which SQLite never enforces, and a long setting or title then fails to save.
 
 ### `secret/workspaced-secrets`
 
