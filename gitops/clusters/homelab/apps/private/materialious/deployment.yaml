@@ -45,13 +45,13 @@ spec:
               value: "true"
             - name: PUBLIC_REQUIRE_AUTH
               value: "true"
-            # Open for the first sign-up; turn off once the admin account exists.
+            # Accounts are created by an admin; open sign-up only to bootstrap a new one.
             - name: PUBLIC_REGISTRATION_ALLOWED
-              value: "true"
+              value: "false"
             - name: PUBLIC_QUICK_CONNECT
               value: "true"
             - name: PUBLIC_ADMIN_USERNAMES
-              value: ""
+              value: kalpak44
             # Traefik appends one hop, so the rate limiter sees the client, not Traefik.
             - name: ADDRESS_HEADER
               value: X-Forwarded-For
