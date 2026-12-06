@@ -44,7 +44,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/kalpak44/workspaced-ai-web:0179f45
+          image: ghcr.io/kalpak44/workspaced-ai-web:f47f997
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
