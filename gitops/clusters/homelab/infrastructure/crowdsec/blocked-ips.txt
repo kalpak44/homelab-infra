@@ -668,3 +668,24 @@
 66.132.186.160
 # 2026-12-04 CensysInspect scanner UA on planner; unauthorized scan, denied
 66.132.195.70
+# 2026-12-06 576 requests in 6s on www; 78 secret-file, 21 PHP, 13 VCS and 13
+# backup probes, 558 denied
+34.10.86.181
+# 2026-12-06 191 PHP-shell and web-backdoor probes on www in 79s, all denied
+172.196.43.77
+# 2026-12-06 9 Joomla administrator probes across prefixed paths on www in 2s,
+# all denied
+129.221.178.220
+# 2026-12-06 69 WordPress REST, PHP and CMS probes on ai.workspaced in 6s; 68 denied
+45.138.12.25
+# 2026-12-06 274 credential, secret-file and PHP probes on bunker in 28s, all denied
+34.17.27.226
+# 2026-12-06 74 secret-file and .env probes on workspaced in 2m19s, all but two denied
+193.47.62.32
+# 2026-12-06 566 requests in 14s on www; 78 secret-file, 21 PHP, 13 VCS and 13
+# backup probes, 558 denied
+34.44.203.174
+# 2026-12-06 20 WordPress core probes across prefixed paths on planner in 3s; 18 denied
+146.70.92.4
+# 2026-12-06 274 credential, secret-file and PHP probes on www in 67s, all denied
+35.234.56.127
