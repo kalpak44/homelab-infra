@@ -2,7 +2,7 @@
 adguard_dns_port: 53
 adguard_web_port: 80
 adguard_install_dir: /opt/AdGuardHome
-adguard_version: "1.0.1"
+adguard_version: "1.0.2"
 adguard_username: admin
 adguard_password: ""
 adguard_tls_enabled: true
@@ -19,6 +19,10 @@ adguard_fallback_dns:
 # The security agent reviews one day of queries; anything older is not kept.
 adguard_query_log_interval: 24h
 adguard_max_http_size: 256MB
+
+# Derive the raw blocklist URL from the repository that owns this checkout. Actions
+# provides GITHUB_REPOSITORY; the local root .env provides GITHUB_REPO.
+adguard_blocklist_repo: "{{ lookup('env', 'GITHUB_REPOSITORY') or lookup('env', 'GITHUB_REPO') }}"
 
 # Reads AdGuard's API and serves it to Prometheus, which scrapes the `adguard` job.
 adguard_exporter_version: "1.2.3"
@@ -60,4 +64,4 @@ adguard_filters:
   - id: 1783429379
     enabled: true
     name: "Homelab blocklist"
-    url: "https://raw.githubusercontent.com/kalpak44/homelab-infra/main/ansible/01-networking/adguard-lxc/blocklist.txt"
+    url: "https://raw.githubusercontent.com/{{ adguard_blocklist_repo }}/main/ansible/01-networking/adguard-lxc/blocklist.txt"

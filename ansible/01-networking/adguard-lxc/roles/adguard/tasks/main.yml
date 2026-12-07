@@ -17,6 +17,12 @@
     group: root
     mode: "0644"
 
+- name: Require the repository slug for the Homelab blocklist subscription
+  ansible.builtin.assert:
+    that:
+      - adguard_blocklist_repo is match('^[^/]+/[^/]+$')
+    fail_msg: "Set GITHUB_REPO=owner/repo so AdGuard can resolve the Homelab blocklist URL"
+
 - name: Install certbot and Cloudflare DNS plugin
   ansible.builtin.apt:
     name: [certbot, python3-certbot-dns-cloudflare]
