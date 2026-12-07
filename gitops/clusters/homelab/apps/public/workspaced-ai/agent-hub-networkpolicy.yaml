@@ -1,6 +1,6 @@
 # Traefik for the supervisors' routes, the VM manager for the internal ones that issue
 # and revoke enrollment tokens, the API for its tunnel to each harness, and its own peers,
-# which carry the API's calls to the pod holding a VM's tunnel; nothing else in the
+# which carry the API's calls to the pod holding a VM's connection; nothing else in the
 # namespace may reach it. All but Traefik also need a service account token, which opens
 # only that caller's own internal routes.
 apiVersion: networking.k8s.io/v1

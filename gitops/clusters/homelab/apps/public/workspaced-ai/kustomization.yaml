@@ -30,7 +30,6 @@ resources:
   - agent-hub-deployment.yaml
   - agent-hub-pdb.yaml
   - agent-hub-service.yaml
-  - agent-hub-peers-service.yaml
   - agent-hub-ingressroute.yaml
   - agent-hub-metrics-ingressroute.yaml
   - agent-hub-networkpolicy.yaml

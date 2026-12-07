@@ -1,8 +1,7 @@
-# The one service a workspace VM talks to: it enrolls each VM's supervisor and takes its
-# signed ready and heartbeat reports to the VM manager. Public only under /api/v1/agent.
-# Each VM's tunnel sockets land on whichever pod Traefik picked, so a pod without one carries
-# the API's call through the peer that has it; two keep chats and terminals up while one is
-# replaced or its node is down.
+# The one service a workspace VM talks to: it enrolls each VM's supervisor and holds its
+# control connection. Public only under /api/v1/agent. Each VM's connection lands on
+# whichever pod Traefik picked, so a pod without it carries the API's call through the pod
+# that has it; two keep chats and terminals up while one is replaced or its node is down.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -63,11 +62,8 @@ spec:
           env:
             - name: WORKSPACED_VM_MANAGER_URL
               value: http://workspaced-ai-vm-manager:8080/api/v1
-            # The other ready instances, which carry a call when the VM's tunnel workers
-            # connected to one of them; this pod's own address is left out.
-            - name: WORKSPACED_AGENT_HUB_PEERS
-              value: workspaced-ai-agent-hub-peers.workspaced-ai.svc.cluster.local
-            - name: WORKSPACED_AGENT_HUB_SELF
+            # Recorded beside each control connection, so another pod can carry a call here.
+            - name: POD_IP
               valueFrom:
                 fieldRef:
                   fieldPath: status.podIP
