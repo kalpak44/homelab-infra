@@ -27,8 +27,7 @@ gitops/clusters/homelab/
     │   └── workspaced-ai/                  # own namespace; web app at the root, API under /api/v1/ (ai.workspaced.online), public site at workspaced.online
     └── private/
         ├── private-home-page/               # Internal services dashboard
-        ├── headlamp/                        # Kubernetes dashboard (+ Trivy plugin: CVE board)
-        └── materialious/                    # YouTube front end, data in postgres-lxc
+        └── headlamp/                        # Kubernetes dashboard (+ Trivy plugin: CVE board)
 ```
 
 ## Required secrets in Vault
@@ -101,19 +100,6 @@ vault kv put secret/mite-assistant-mcp-secrets \
 
 The optional AudD token is exposed to the app as `SONGRADAR_AUDD_API_TOKEN` by its
 `ExternalSecret`.
-
-### `secret/materialious-secrets`
-
-| Property | Description |
-|---|---|
-| `database-connection-uri` | `postgresql://materialious:…@postgres.internal.pavel-usanli.online:5432/materialious` |
-| `cookie-secret` | Random hex, at least 16 characters |
-
-The `materialious` database needs `CREATE DOMAIN uuidv4 AS varchar(36)` before the app's
-first start: it declares `Users.id` as Sequelize's `UUIDV4`, a type name only SQLite
-accepts. Not `AS uuid` — the app compares that column with a username, which uuid rejects.
-After that first start, widen every `*Cipher` column to `text`: the app creates them as
-`varchar(255)`, which SQLite never enforces, and a long setting or title then fails to save.
 
 ### `secret/workspaced-secrets`
 
