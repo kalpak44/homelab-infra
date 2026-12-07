@@ -5,5 +5,10 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingressroute.yaml
+  - invidious-externalsecret.yaml
+  - invidious-deployment.yaml
+  - invidious-service.yaml
+  - invidious-companion-deployment.yaml
+  - invidious-companion-service.yaml
 
 namespace: private
