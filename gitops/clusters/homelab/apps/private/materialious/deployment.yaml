@@ -52,6 +52,10 @@ spec:
               value: "true"
             - name: PUBLIC_ADMIN_USERNAMES
               value: kalpak44
+            # In-cluster only; the built-in proxy admits a private host named here and
+            # nowhere else.
+            - name: PUBLIC_DEFAULT_INVIDIOUS_INSTANCE
+              value: http://invidious.private.svc.cluster.local:3000
             # Traefik appends one hop, so the rate limiter sees the client, not Traefik.
             - name: ADDRESS_HEADER
               value: X-Forwarded-For
