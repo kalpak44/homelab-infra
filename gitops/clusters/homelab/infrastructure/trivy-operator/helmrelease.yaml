@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: trivy-operator
-      version: "0.38.x"
+      version: "0.39.0"
       sourceRef:
         kind: HelmRepository
         name: aqua
@@ -20,7 +20,7 @@ spec:
   values:
     # The operator reads its trivy-operator ConfigMap values at startup.
     podAnnotations:
-      homelab.pavel-usanli.online/trivy-config-revision: "r5"
+      homelab.pavel-usanli.online/trivy-config-revision: "r6"
 
     # Empty = every namespace. The operator discovers images itself, so nothing
     # here needs updating when an app is added under apps/{public,private}.
@@ -35,11 +35,9 @@ spec:
       # trivy.serverURL to the in-cluster service - do not set them by hand.
       builtInTrivyServer: true
 
-      # Operator 0.36.1 reads the CycloneDX buffer before flushing its writer,
-      # so images with a small package set fail report ingestion with an empty
-      # JSON document. Keep vulnerability and secret reports working while the
-      # upstream flush fix is pending; those reports still include all packages
-      # because trivy.listAllPkgs is enabled in the chart defaults.
+      # Keep vulnerability and secret reports working while the upstream
+      # CycloneDX buffer flush fix is pending; those reports still include all
+      # packages because trivy.listAllPkgs is enabled in the chart defaults.
       sbomGenerationEnabled: false
 
       # These two are coupled - do not raise scanJobTTL without raising this.
@@ -78,14 +76,12 @@ spec:
       # schedules a report for the new workload revision. A scheduling change
       # also needs a fresh report.
       serverAdditionalAnnotations:
-        homelab.pavel-usanli.online/trivy-scanner-version: "0.76.2"
+        homelab.pavel-usanli.online/trivy-scanner-version: "0.77.0"
         homelab.pavel-usanli.online/trivy-scan-affinity: "colocated-r2"
 
     trivy:
-      # Chart 0.38.1 still pins 0.76.1. 0.76.2 is a security rebuild with the
-      # fixed Alpine and Go packages, so select it until the chart catches up.
-      image:
-        tag: "0.76.2"
+      # Chart 0.39.0 pins the operator's tested Trivy 0.77.0 release; leave the
+      # image at the chart default rather than carrying a separate pin.
 
       # emptyDir instead of the nfs StorageClass on purpose: trivy-db is a
       # bbolt file that gets mmap'd, which is the one access pattern NFS
