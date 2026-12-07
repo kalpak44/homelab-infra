@@ -24,8 +24,8 @@ spec:
       labels:
         app: workspaced-ai-vm-manager
     spec:
-      # Its token reaches Vault only, through the projected volume below; it never talks
-      # to the Kubernetes API.
+      # Its token reaches the agent hub only, through the projected volume below; it never
+      # talks to the Kubernetes API.
       serviceAccountName: workspaced-ai-vm-manager
       automountServiceAccountToken: false
       # The preStop wait plus Spring's graceful shutdown, which has 30 seconds of its own.
@@ -61,11 +61,6 @@ spec:
             - secretRef:
                 name: workspaced-ai-vm-manager-secrets
           env:
-            # Each VM's secrets, kept under secret/workspaced-ai/vms/<vm id>.
-            - name: WORKSPACED_VAULT_URL
-              value: https://vault.internal.pavel-usanli.online:8200
-            - name: WORKSPACED_VAULT_JWT_PATH
-              value: /var/run/secrets/vault/token
             # Issues each new VM's enrollment token, which goes into its cloud-config.
             - name: WORKSPACED_AGENT_HUB_URL
               value: http://workspaced-ai-agent-hub:8080/api/v1
@@ -120,9 +115,6 @@ spec:
             # to write their temporary files.
             - name: tmp
               mountPath: /tmp
-            - name: vault-token
-              mountPath: /var/run/secrets/vault
-              readOnly: true
             - name: agent-hub-token
               mountPath: /var/run/secrets/workspaced-ai/agent-hub
               readOnly: true
@@ -140,13 +132,6 @@ spec:
       volumes:
         - name: tmp
           emptyDir: {}
-        # Short-lived and rotated by the kubelet; the app reads it afresh at each sign-in.
-        - name: vault-token
-          projected:
-            sources:
-              - serviceAccountToken:
-                  path: token
-                  expirationSeconds: 3600
         # Proves this pod to the agent hub. Issued for the hub's audience alone, so it is
         # no use against the Kubernetes API; rotated by the kubelet and read on every call.
         - name: agent-hub-token
