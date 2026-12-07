@@ -24,7 +24,8 @@ spec:
       labels:
         app: workspaced-ai-api
     spec:
-      # The API never calls the Kubernetes API; its only token is the agent hub's below.
+      # The API never calls the Kubernetes API; its tokens below reach the agent hub and Vault
+      # only.
       automountServiceAccountToken: false
       serviceAccountName: workspaced-ai-api
       # One per node, counted within the current ReplicaSet so a rollout's old pods do not
@@ -73,6 +74,11 @@ spec:
             # this pod may reach (vm-manager-networkpolicy.yaml).
             - name: WORKSPACED_VM_MANAGER_URL
               value: http://workspaced-ai-vm-manager:8080/api/v1
+            # Users' AI credentials, kept under secret/workspaced-ai/users/<user id>.
+            - name: WORKSPACED_VAULT_URL
+              value: https://vault.internal.pavel-usanli.online:8200
+            - name: WORKSPACED_VAULT_JWT_PATH
+              value: /var/run/secrets/vault/token
             # Every call to a workspace's harness goes through the agent hub's tunnel to its VM.
             - name: WORKSPACED_AGENT_HUB_URL
               value: http://workspaced-ai-agent-hub:8080/api/v1
@@ -125,6 +131,9 @@ spec:
             - name: agent-hub-token
               mountPath: /var/run/secrets/workspaced-ai/agent-hub
               readOnly: true
+            - name: vault-token
+              mountPath: /var/run/secrets/vault
+              readOnly: true
           resources:
             requests:
               cpu: 50m
@@ -147,4 +156,12 @@ spec:
               - serviceAccountToken:
                   path: token
                   audience: workspaced-ai-agent-hub
+                  expirationSeconds: 3600
+        # Signs in to Vault's Kubernetes auth; short-lived and rotated by the kubelet, and the
+        # app reads it afresh at each sign-in.
+        - name: vault-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
                   expirationSeconds: 3600
