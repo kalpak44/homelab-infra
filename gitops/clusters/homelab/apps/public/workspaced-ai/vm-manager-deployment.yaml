@@ -61,16 +61,6 @@ spec:
             - secretRef:
                 name: workspaced-ai-vm-manager-secrets
           env:
-            # Pushes each VM its desired state; off keeps restart and firewall on heartbeat replies.
-            - name: WORKSPACED_FEATURES_STATE_V1
-              value: "true"
-            # User secrets and the harness password live on VMs that negotiate secrets.v1.
-            - name: WORKSPACED_FEATURES_SECRETS_V1
-              value: "true"
-            # Moves user secrets and the harness password from Vault to each secrets.v1 VM, deleting
-            # Vault's copy only after the VM's hashes match.
-            - name: WORKSPACED_SECRETS_MIGRATE
-              value: "true"
             # Each VM's secrets, kept under secret/workspaced-ai/vms/<vm id>.
             - name: WORKSPACED_VAULT_URL
               value: https://vault.internal.pavel-usanli.online:8200
