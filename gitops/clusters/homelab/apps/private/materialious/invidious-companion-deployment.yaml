@@ -17,6 +17,7 @@ spec:
         app: invidious-companion
     spec:
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

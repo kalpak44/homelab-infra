@@ -16,6 +16,9 @@ spec:
         app: invidious
     spec:
       automountServiceAccountToken: false
+      # The Service named `invidious` would inject INVIDIOUS_PORT=tcp://..., and Invidious
+      # reads every INVIDIOUS_* variable as a config override.
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
