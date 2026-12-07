@@ -689,3 +689,27 @@
 146.70.92.4
 # 2026-12-06 274 credential, secret-file and PHP probes on www in 67s, all denied
 35.234.56.127
+# 2026-12-07 1,086 requests in 86s on www; 476 secret-file, 102 backup, 108
+# diagnostic and 58 PHP probes, 753 denied
+34.156.189.95
+# 2026-12-07 559 requests in 4s on planner; 238 secret-file, 59 backup, 57
+# diagnostic and 29 PHP probes, 487 4xx responses
+35.187.2.34
+# 2026-12-07 366 repeated probes across www and planner over 3h46m; 156
+# secret-file, 50 diagnostic and 22 PHP probes, 315 denied
+185.177.72.41
+# 2026-12-07 167 requests in 23s on bunker; 133 secret-file and 29 PHP probes,
+# 163 denied
+3.91.76.2
+# 2026-12-07 20 WordPress discovery probes across prefixed paths on bunker in
+# 4s; 18 denied
+45.94.31.73
+# 2026-12-07 78 Laravel, authentication and secret-file probes on
+# ai.workspaced in 36s; all denied
+45.138.12.40
+# 2026-12-07 CensysInspect/1.1 on workspaced; unauthorized scanner, denied
+66.132.186.194
+# 2026-12-07 CensysInspect/1.1 on workspaced; unauthorized scanner, denied
+2602:80d:1007::b7
+# 2026-12-07 CensysInspect/1.1 on workspaced; unauthorized scanner, denied
+2602:80d:1008::32

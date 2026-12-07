@@ -8,6 +8,9 @@
 
 ! === analytics ===
 
+! 2026-12-07 Adobe Experience Cloud tag-management endpoint; EasyPrivacy exact-host match
+||assets.adobedtm.com^
+
 ! === tracking ===
 
 ! 2026-12-05 LG webOS app-session upload/tracking endpoint; RPiList LG TV and strict LG lists
@@ -16,5 +19,14 @@
 ||www.ueiwsp.com^
 
 ! === telemetry ===
+
+! 2026-12-07 Apple analytics endpoint; HaGeZi native.apple exact-host match
+||cstat.cdn-apple.com^
+! 2026-12-07 Apple analytics CNAME target; HaGeZi native.apple exact-host match
+||cstat.g.aaplimg.com^
+! 2026-12-07 Apple diagnostics upload target; HaGeZi native.apple exact-host match
+||iphonesubmissions.v.aaplimg.com^
+! 2026-12-07 Apple diagnostics submission endpoint; HaGeZi native.apple exact-host match
+||radarsubmissions.apple.com.akadns.net^
 
 ! === malicious ===
