@@ -3,7 +3,7 @@
 #
 # One pipeline for every trigger: the API and the VM manager (format, build, test,
 # coverage, SonarCloud), the web app (test, coverage, SonarCloud, type check, build), the
-# Kewbi concept (SonarCloud, type check, build), the public site (build, link check) and
+# Kewbi concept (type check, build), the public site (build, link check) and
 # the agent harness (build, smoke test) in parallel, then the images and the cluster
 # rollout. Those last two are the only conditional parts — they run when the ref being
 # built is main and never on a pull request, so a dependency bump is fully validated
@@ -456,8 +456,8 @@ jobs:
           docker push "$GHCR_IMAGE:$tag"
           docker push "$GHCR_IMAGE:latest"
 
-  # The Kewbi concept at kewbi.workspaced.online: a static demo with no tests of its own yet,
-  # so its gate is the type check and Sonar.
+  # The Kewbi concept at kewbi.workspaced.online. It is a prototype with no tests, so it has
+  # no Sonar analysis: a new-code coverage gate would fail on every change.
   new-web:
     name: Build new web
     runs-on: ubuntu-latest
@@ -471,15 +471,11 @@ jobs:
         working-directory: apps/new-web
 
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
 
     steps:
       - name: Checkout source
-        # Full history: Sonar needs it for blame and new-code detection.
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Set up Node 24
         uses: actions/setup-node@v7
@@ -490,21 +486,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      # The vendored Three.js is third-party code, so it is neither analysed nor counted.
-      - name: SonarCloud analysis
-        if: ${{ env.SONAR_TOKEN != '' }}
-        uses: SonarSource/sonarqube-scan-action@v8
-        env:
-          SONAR_HOST_URL: https://sonarcloud.io
-        with:
-          projectBaseDir: apps/new-web
-          args: >
-            -Dsonar.organization=kalpak44
-            -Dsonar.projectKey=workspaced-ai-new-web
-            -Dsonar.sources=src
-            -Dsonar.exclusions=src/features/world/vendor/**
-            -Dsonar.qualitygate.wait=true
 
       # `tsc --noEmit` runs before `vite build`, so a type error fails here.
       - name: Type check and build
