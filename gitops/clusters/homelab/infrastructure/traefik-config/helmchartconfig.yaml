@@ -5,14 +5,14 @@ metadata:
   namespace: kube-system
 spec:
   valuesContent: |
-    # k3s v1.37.3 bundles chart 42.4.1 with Traefik 3.7.19. Traefik 3.8.0 is the
+    # k3s v1.37.3 bundles chart 42.4.1 with Traefik 3.7.19. Traefik 3.8.1 is the
     # current upstream stable and retains the fixes for GHSA-3rh5-223h-cpwr (high),
     # GHSA-42x2-976f-ph52 and GHSA-9657-c2gv-wjpj. The Rancher mirror has not published
     # a current image, so use the official upstream image. Remove this override when
-    # k3s ships Traefik >= 3.8.0.
+    # k3s ships Traefik >= 3.8.1.
     image:
       repository: traefik
-      tag: "3.8.0"
+      tag: "3.8.1"
 
     api:
       dashboard: true
