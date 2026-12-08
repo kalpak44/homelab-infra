@@ -19,11 +19,11 @@
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set dotenv-load := true
 
-packer_version := "1.16.2"
+packer_version := "1.16.3"
 # From releases.hashicorp.com/packer/<version>/packer_<version>_SHA256SUMS. Pinned here
 # rather than fetched beside the zip, so a compromised mirror cannot vouch for itself.
-packer_sha256_linux_amd64 := "abbfe0cf74985084112659b53e3565f264f70a20914c3b7c4f789f54f61c2414"
-packer_sha256_darwin_arm64 := "3d7e4df8e7e8c21bdf495c4f63ad9189e22540dc8126dee6db791aa8519e8b3a"
+packer_sha256_linux_amd64 := "9d625866a239583652e6ea210234abfd6416a27459cd482e5a03a845b9726d6c"
+packer_sha256_darwin_arm64 := "ff6184d8c9c633c177d6b6e96965cf735fdfb797d9401d14ab0d7644850a2e08"
 
 # Snapshots kept per image; older ones only cost storage, and two spare allow a rollback.
 keep := "3"
