@@ -64,11 +64,42 @@
     path: /etc/apt/sources.list.d/grafana.list
     state: absent
 
-- name: Install Grafana
+- name: Read the Grafana apt candidate
+  ansible.builtin.command:
+    cmd: apt-cache policy grafana
+  register: grafana_apt_policy
+  changed_when: false
+
+- name: Record whether apt publishes the requested Grafana version
+  ansible.builtin.set_fact:
+    grafana_apt_has_version: >-
+      {{ ('Candidate: ' ~ grafana_version) in
+         (grafana_apt_policy.stdout_lines | map('trim') | list) }}
+
+- name: Install Grafana from the apt repository when the candidate is current
   ansible.builtin.apt:
     name: "grafana={{ grafana_version }}"
     state: present
-    update_cache: true
+  when: grafana_apt_has_version | bool
+  notify: Restart Grafana
+
+# The release package is signed upstream; pinning its digest keeps a delayed apt
+# index from holding a security release back or from accepting a changed artifact.
+- name: Download the official Grafana release package when apt lags
+  ansible.builtin.get_url:
+    url: "{{ grafana_deb_url }}"
+    dest: "/var/cache/apt/archives/grafana_{{ grafana_version }}_amd64.deb"
+    checksum: "sha256:{{ grafana_deb_sha256 }}"
+    owner: root
+    group: root
+    mode: "0644"
+  when: not (grafana_apt_has_version | bool)
+
+- name: Install the downloaded official Grafana package
+  ansible.builtin.apt:
+    deb: "/var/cache/apt/archives/grafana_{{ grafana_version }}_amd64.deb"
+    state: present
+  when: not (grafana_apt_has_version | bool)
   notify: Restart Grafana
 
 # --- TLS ------------------------------------------------------------------

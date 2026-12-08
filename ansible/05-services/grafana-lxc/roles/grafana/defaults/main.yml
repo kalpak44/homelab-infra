@@ -1,5 +1,9 @@
 ---
-grafana_version: "13.3.2"
+grafana_version: "13.4.0"
+# Grafana's release .deb is published before the apt repository sometimes catches up.
+# The role prefers the apt candidate and falls back to this checksum-pinned package.
+grafana_deb_url: "https://dl.grafana.com/oss/release/grafana_{{ grafana_version }}_amd64.deb"
+grafana_deb_sha256: "9166bed5a2579e2f03d21b346b39aca4a5ea9ff622427f47f2442b6d751d887d"
 
 # Served on 443 directly, so the URL carries no port. The unit gets
 # CAP_NET_BIND_SERVICE for it rather than running as root.
