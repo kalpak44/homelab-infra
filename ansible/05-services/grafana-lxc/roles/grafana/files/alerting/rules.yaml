@@ -326,7 +326,7 @@ groups:
       severity: warning
     annotations:
       summary: The selected VM has not reached its pinned supervisor version.
-    noDataState: NoData
+    noDataState: OK
     execErrState: Error
     data:
     - refId: A
@@ -376,7 +376,7 @@ groups:
       severity: warning
     annotations:
       summary: Supervisor installation failed or rolled back; inspect its journal before retrying.
-    noDataState: NoData
+    noDataState: OK
     execErrState: Error
     data:
     - refId: A
@@ -426,7 +426,7 @@ groups:
       severity: warning
     annotations:
       summary: The workspace has remained RESTARTING for at least 15 minutes.
-    noDataState: NoData
+    noDataState: OK
     execErrState: Error
     data:
     - refId: A
