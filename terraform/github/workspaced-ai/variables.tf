@@ -43,7 +43,7 @@ variable "sonar_project_key_vm_manager" {
 variable "sonar_project_keys_extra" {
   description = "Further SonarCloud project keys, space-separated, published as SONAR_PROJECT_KEYS_EXTRA"
   type        = string
-  default     = "workspaced-ai-agent-hub"
+  default     = "workspaced-ai-agent-hub workspaced-ai-new-web"
 }
 
 variable "sonar_organization" {

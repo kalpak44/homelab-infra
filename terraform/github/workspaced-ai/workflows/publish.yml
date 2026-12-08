@@ -3,12 +3,13 @@
 #
 # One pipeline for every trigger: the API and the VM manager (format, build, test,
 # coverage, SonarCloud), the web app (test, coverage, SonarCloud, type check, build), the
-# public site (build, link check) and the agent harness (build, smoke test) in parallel,
-# then the images and the cluster rollout. Those last two are the only conditional parts —
-# they run when the ref being built is main and never on a pull request, so a dependency
-# bump is fully validated without pushing an image or touching the cluster.
+# Kewbi concept (SonarCloud, type check, build), the public site (build, link check) and
+# the agent harness (build, smoke test) in parallel, then the images and the cluster
+# rollout. Those last two are the only conditional parts — they run when the ref being
+# built is main and never on a pull request, so a dependency bump is fully validated
+# without pushing an image or touching the cluster.
 #
-# All seven images are built on every run and share one tag, because the deploy points
+# All eight images are built on every run and share one tag, because the deploy points
 # every image of this repository at the same tag and a missing one would never pull.
 #
 # This is also the workflow the AI maintenance agent gates on
@@ -455,6 +456,80 @@ jobs:
           docker push "$GHCR_IMAGE:$tag"
           docker push "$GHCR_IMAGE:latest"
 
+  # The Kewbi concept at kewbi.workspaced.online: a static demo with no tests of its own yet,
+  # so its gate is the type check and Sonar.
+  new-web:
+    name: Build new web
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write # push the image to ghcr.io
+
+    defaults:
+      run:
+        working-directory: apps/new-web
+
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+
+    steps:
+      - name: Checkout source
+        # Full history: Sonar needs it for blame and new-code detection.
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/new-web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The vendored Three.js is third-party code, so it is neither analysed nor counted.
+      - name: SonarCloud analysis
+        if: ${{ env.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          projectBaseDir: apps/new-web
+          args: >
+            -Dsonar.organization=kalpak44
+            -Dsonar.projectKey=workspaced-ai-new-web
+            -Dsonar.sources=src
+            -Dsonar.exclusions=src/features/world/vendor/**
+            -Dsonar.qualitygate.wait=true
+
+      # `tsc --noEmit` runs before `vite build`, so a type error fails here.
+      - name: Type check and build
+        run: npm run build
+
+      - name: Log in to GHCR
+        if: ${{ env.PUBLISH == 'true' }}
+        # Pinned to the commit behind v4.6.0 — a tag can be moved, a SHA cannot.
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push image to GHCR
+        if: ${{ env.PUBLISH == 'true' }}
+        env:
+          GHCR_IMAGE: ghcr.io/${{ github.repository }}-new-web
+        run: |
+          tag="${GITHUB_SHA:0:7}"
+          docker build --platform linux/amd64 \
+            -t "$GHCR_IMAGE:$tag" -t "$GHCR_IMAGE:latest" .
+          docker push "$GHCR_IMAGE:$tag"
+          docker push "$GHCR_IMAGE:latest"
+
   # The public site at workspaced.online: static pages and one stylesheet, no backend.
   site:
     name: Build site
@@ -670,18 +745,19 @@ jobs:
     name: Scan image
     # REPORT-ONLY, and must stay that way: no --fail-on, no threshold. Sonar above is the
     # blocking gate. A threshold here would deadlock on unfixable base-image CVEs.
-    needs: [build, vm-manager, agent-hub, supervisor, web, site, harness]
+    needs: [build, vm-manager, agent-hub, supervisor, web, new-web, site, harness]
     # Only a published image can be pulled, so a PR has nothing to scan.
     if: >-
       needs.build.outputs.tag != '' && needs.vm-manager.result == 'success' &&
       needs.agent-hub.result == 'success' && needs.supervisor.result == 'success' &&
-      needs.web.result == 'success' && needs.site.result == 'success' &&
+      needs.web.result == 'success' && needs.new-web.result == 'success' &&
+      needs.site.result == 'success' &&
       needs.harness.result == 'success'
     # One report per image; no scan waits on or fails another.
     strategy:
       fail-fast: false
       matrix:
-        app: [api, vm-manager, agent-hub, supervisor, web, site, harness]
+        app: [api, vm-manager, agent-hub, supervisor, web, new-web, site, harness]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -851,14 +927,15 @@ jobs:
     name: Deploy to cluster
     # `scan` is listed for ordering only — a scanner outage must not strand an image
     # that published cleanly.
-    needs: [build, vm-manager, agent-hub, supervisor, web, site, harness, scan]
+    needs: [build, vm-manager, agent-hub, supervisor, web, new-web, site, harness, scan]
     # `tag` is set by a step that only runs when PUBLISH is true, so an empty tag means
     # no image was pushed. Keying the deploy off the artifact rather than repeating the
     # event/ref test means the two conditions cannot drift apart.
     if: >-
       always() && needs.build.result == 'success' && needs.vm-manager.result == 'success' &&
       needs.agent-hub.result == 'success' && needs.supervisor.result == 'success' &&
-      needs.web.result == 'success' && needs.site.result == 'success' &&
+      needs.web.result == 'success' && needs.new-web.result == 'success' &&
+      needs.site.result == 'success' &&
       needs.harness.result == 'success' &&
       needs.build.outputs.tag != ''
     runs-on: ubuntu-latest

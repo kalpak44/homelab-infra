@@ -1,0 +1,11 @@
+# Keeps one new web pod serving while a node is drained.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: workspaced-ai-new-web
+  namespace: workspaced-ai
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: workspaced-ai-new-web

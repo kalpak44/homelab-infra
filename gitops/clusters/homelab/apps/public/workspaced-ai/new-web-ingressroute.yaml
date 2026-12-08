@@ -1,0 +1,28 @@
+# The Kewbi concept, kept behind basic auth while it is not public.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: workspaced-ai-new-web
+  namespace: workspaced-ai
+spec:
+  entryPoints:
+    - public-web-secure
+  routes:
+    - match: Host(`kewbi.workspaced.online`)
+      kind: Rule
+      middlewares:
+        - name: workspaced-ai-new-web-auth
+      services:
+        - name: workspaced-ai-new-web
+          port: 8080
+  tls:
+    certResolver: cloudflare
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: workspaced-ai-new-web-auth
+  namespace: workspaced-ai
+spec:
+  basicAuth:
+    secret: workspaced-ai-new-web-auth

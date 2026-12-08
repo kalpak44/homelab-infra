@@ -31,7 +31,7 @@ apps := "public|personal-web-page|kalpak44/kalpak44|publish.yml|ghcr.io/kalpak44
 public|mite-assistant-mcp|kalpak44/mite-assistant-mcp|publish.yml|ghcr.io/kalpak44/mite-assistant-mcp
 public|bunker-game-app|kalpak44/bunker-party|publish.yml|ghcr.io/kalpak44/bunker-party
 private|song-radar|kalpak44/song-radar|publish.yml|ghcr.io/kalpak44/song-radar
-public|workspaced-ai|kalpak44/workspaced-ai|publish.yml|ghcr.io/kalpak44/workspaced-ai-api,ghcr.io/kalpak44/workspaced-ai-web,ghcr.io/kalpak44/workspaced-ai-site,ghcr.io/kalpak44/workspaced-ai-harness,ghcr.io/kalpak44/workspaced-ai-vm-manager,ghcr.io/kalpak44/workspaced-ai-agent-hub"
+public|workspaced-ai|kalpak44/workspaced-ai|publish.yml|ghcr.io/kalpak44/workspaced-ai-api,ghcr.io/kalpak44/workspaced-ai-web,ghcr.io/kalpak44/workspaced-ai-new-web,ghcr.io/kalpak44/workspaced-ai-site,ghcr.io/kalpak44/workspaced-ai-harness,ghcr.io/kalpak44/workspaced-ai-vm-manager,ghcr.io/kalpak44/workspaced-ai-agent-hub"
 
 _help:
     @just --list

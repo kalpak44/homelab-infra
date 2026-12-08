@@ -36,6 +36,7 @@ locals {
     "www"               = "www.workspaced.online"
     "ai"                = "ai.workspaced.online"
     "agent"             = "agent.workspaced.online"
+    "kewbi"             = "kewbi.workspaced.online"
   }
 
   # Ingress rules are keyed by hostname, not record name, so "www" existing in
