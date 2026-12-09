@@ -54,7 +54,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: api
-          image: ghcr.io/kalpak44/kewbi-api:b45d3be
+          image: ghcr.io/kalpak44/kewbi-api:0ff00a2
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

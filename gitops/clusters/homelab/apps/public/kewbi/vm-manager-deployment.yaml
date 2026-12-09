@@ -51,7 +51,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: vm-manager
-          image: ghcr.io/kalpak44/kewbi-vm-manager:b45d3be
+          image: ghcr.io/kalpak44/kewbi-vm-manager:0ff00a2
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -89,7 +89,7 @@ spec:
               value: ""
             # What each VM's supervisor runs as the harness; bumped with the other images.
             - name: KEWBI_HARNESS_IMAGE
-              value: ghcr.io/kalpak44/kewbi-harness:b45d3be
+              value: ghcr.io/kalpak44/kewbi-harness:0ff00a2
           ports:
             - name: http
               containerPort: 8080
