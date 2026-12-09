@@ -293,7 +293,7 @@ jobs:
     timeout-minutes: 15
 
     permissions:
-      contents: write # publish immutable supervisor release artifacts
+      contents: read
       packages: write # push the image to ghcr.io
 
     defaults:
@@ -349,10 +349,13 @@ jobs:
           docker push "$GHCR_IMAGE:$tag"
           docker push "$GHCR_IMAGE:latest"
 
+      # VMs download these without credentials, and this repository is private, so they are
+      # released into the public kewbi-releases repository instead.
       - name: Publish pinned native supervisor releases
         if: ${{ env.PUBLISH == 'true' }}
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+          GH_REPO: ${{ github.repository_owner }}/kewbi-releases
         run: |
           set -euo pipefail
           version="$GITHUB_SHA"
@@ -366,7 +369,7 @@ jobs:
           python3 -c 'import json,os,pathlib; p=pathlib.Path("dist"); sums={line.split()[1]:line.split()[0] for line in (p/"SHA256SUMS").read_text().splitlines()}; (p/"release.json").write_text(json.dumps({"version":os.environ["GITHUB_SHA"],"artifacts":{a:{"file":"supervisor-linux-"+a,"sha256":sums["supervisor-linux-"+a]} for a in ["amd64","arm64"]}},indent=2)+"\n")'
           # Do not overwrite an existing version, including workflow reruns.
           if ! gh release view "supervisor-$version" >/dev/null 2>&1; then
-            gh release create "supervisor-$version" dist/* --target "$GITHUB_SHA" \
+            gh release create "supervisor-$version" dist/* \
               --title "Supervisor $version" --notes 'Pinned supervisor binaries for amd64 and arm64.' --latest=false
           else
             mkdir -p published

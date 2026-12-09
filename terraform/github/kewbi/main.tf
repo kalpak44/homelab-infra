@@ -31,6 +31,22 @@ resource "github_repository" "this" {
   archive_on_destroy = true
 }
 
+# Holds only the supervisor binaries VMs download for self-update. Public because a VM
+# fetches them with no credential, and this repository is private.
+resource "github_repository" "releases" {
+  name        = "${local.repository}-releases"
+  visibility  = "public"
+  description = "Supervisor release binaries for kewbi workspace VMs."
+
+  # A release needs a commit to tag.
+  auto_init    = true
+  has_issues   = false
+  has_wiki     = false
+  has_projects = false
+
+  archive_on_destroy = true
+}
+
 # GitHub sends an invitation; access starts once it is accepted.
 resource "github_repository_collaborator" "mikyjo" {
   repository = github_repository.this.name
