@@ -100,6 +100,10 @@ spec:
             # it takes them live, so this zone tests them while every other domain is manual.
             - name: KEWBI_DOMAIN_CONNECT_TEST_ZONES
               value: pavel-usanli.online
+            # The templates providers have onboarded; the image defaults to kewbi.ai, whose
+            # templates are still under review in Domain-Connect/Templates.
+            - name: KEWBI_DOMAINS_PROVIDERID
+              value: workspaced.online
           ports:
             - name: http
               containerPort: 8080
