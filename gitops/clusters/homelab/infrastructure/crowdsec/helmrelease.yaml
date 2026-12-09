@@ -185,6 +185,8 @@ spec:
                     mv /tmp_config/local_api_credentials.yaml.new /tmp_config/local_api_credentials.yaml
   values:
     container_runtime: containerd
+    image:
+      tag: v1.8.3
 
     lapi:
       replicas: 1
