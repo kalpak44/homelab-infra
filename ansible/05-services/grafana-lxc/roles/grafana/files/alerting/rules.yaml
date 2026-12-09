@@ -723,3 +723,11 @@ groups:
           reducer:
             type: last
             params: []
+# Grafana keeps a provisioned rule that disappears from this file; these were renamed to kewbi.
+deleteRules:
+- orgId: 1
+  uid: workspaced-supervisor-behind
+- orgId: 1
+  uid: workspaced-supervisor-failed
+- orgId: 1
+  uid: workspaced-supervisor-restart-stalled
