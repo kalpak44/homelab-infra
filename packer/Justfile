@@ -13,7 +13,7 @@
 #   (or a `vault login` session, or HCLOUD_TOKEN directly)
 #   KEWBI_SUPERVISOR_IMAGE     immutable supervisor image digest for workspace-vm
 #
-# Every image here is built in the kewbi Hetzner project, with the token the VM
+# Every image here is built in the kewbi-ai Hetzner project, with the token the VM
 # manager uses, so building one needs no credential of its own.
 
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
