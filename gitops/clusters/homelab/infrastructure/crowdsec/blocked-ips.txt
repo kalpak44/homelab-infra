@@ -713,3 +713,25 @@
 2602:80d:1007::b7
 # 2026-12-07 CensysInspect/1.1 on workspaced; unauthorized scanner, denied
 2602:80d:1008::32
+# 2026-12-09 4 .env probes across two workspaced hosts in under 1s; all denied
+134.49.84.197
+# 2026-12-09 6 credential/secret probes across four hosts; all denied
+45.138.12.215
+# 2026-12-09 CensysInspect/1.1 on bunker; unauthorized scanner, denied
+66.132.186.159
+# 2026-12-09 CensysInspect/1.1 on bunker; unauthorized scanner, denied
+2602:80d:1008::10
+# 2026-12-09 CensysInspect/1.1 on www; unauthorized scanner, denied
+66.132.186.196
+# 2026-12-09 CensysInspect/1.1 on www; unauthorized scanner, denied
+2602:80d:1008::34
+# 2026-12-09 Palo Alto Cortex Xpanse scanner on workspaced; unauthorized scan, denied
+198.235.24.208
+# 2026-12-09 Palo Alto Cortex Xpanse scanner on bunker; unauthorized scan, denied
+198.235.24.11
+# 2026-12-09 Palo Alto Cortex Xpanse scanner on bunker; unauthorized scan, denied
+147.185.133.174
+# 2026-12-09 WP-Safe-Scanner/1.0 on www; unauthorized scanner
+129.221.232.209
+# 2026-12-09 Palo Alto Cortex Xpanse scanner on www; unauthorized scan, denied
+147.185.132.54
