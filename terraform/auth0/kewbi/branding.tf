@@ -17,6 +17,9 @@ resource "auth0_branding_theme" "this" {
   }
 
   colors {
+    # Auth0 defaults these to its own purple, which shows on every focused input.
+    base_focus_color          = "#b84a12"
+    base_hover_color          = "#18181b"
     body_text                 = "#71717a"
     error                     = "#be123c"
     header                    = "#18181b"
