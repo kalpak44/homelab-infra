@@ -1,4 +1,4 @@
-# The OS every workspaced-ai VM boots from: Ubuntu with Docker installed and SSH masked,
+# The OS every kewbi VM boots from: Ubuntu with Docker installed and SSH masked,
 # saved as a Hetzner snapshot in the VMs' own project. The VM manager is to pick the newest
 # snapshot labelled image=workspace-vm.
 
@@ -25,10 +25,10 @@ variable "location" {
 variable "supervisor_image" {
   type        = string
   description = "Supervisor image pinned by digest, including the native watchdog bootstrap"
-  default     = "ghcr.io/kalpak44/workspaced-ai-supervisor@sha256:1af4a0153eadd1317b19776e5ef342d985ec812c92d10bb14a9177fd83bd91e0"
+  default     = "ghcr.io/kalpak44/kewbi-supervisor@sha256:1af4a0153eadd1317b19776e5ef342d985ec812c92d10bb14a9177fd83bd91e0"
   validation {
-    condition     = can(regex("^ghcr[.]io/kalpak44/workspaced-ai-supervisor@sha256:[a-f0-9]{64}$", var.supervisor_image))
-    error_message = "Use the immutable ghcr.io/kalpak44/workspaced-ai-supervisor@sha256:<digest> reference."
+    condition     = can(regex("^ghcr[.]io/kalpak44/kewbi-supervisor@sha256:[a-f0-9]{64}$", var.supervisor_image))
+    error_message = "Use the immutable ghcr.io/kalpak44/kewbi-supervisor@sha256:<digest> reference."
   }
 }
 
@@ -42,7 +42,7 @@ source "hcloud" "workspace_vm" {
   location    = var.location
   server_type = "cx23"
   server_name = "packer-workspace-vm-${local.stamp}"
-  # Not managed-by=workspaced-ai-vm-manager, so the VM manager never adopts the build server
+  # Not managed-by=kewbi-vm-manager, so the VM manager never adopts the build server
   # into its inventory.
   server_labels = {
     managed-by = "packer"

@@ -115,17 +115,17 @@ systemctl --user -M workspace@ stop workspace-docker.service
 # Install the stable watchdog and native supervisor from an operator-pinned image.
 # Registry content is verified by its digest; no mutable tag is accepted here.
 : "${SUPERVISOR_IMAGE:?Set a supervisor image pinned by sha256 digest}"
-[[ "$SUPERVISOR_IMAGE" =~ ^ghcr\.io/kalpak44/workspaced-ai-supervisor@sha256:[a-f0-9]{64}$ ]] || exit 1
+[[ "$SUPERVISOR_IMAGE" =~ ^ghcr\.io/kalpak44/kewbi-supervisor@sha256:[a-f0-9]{64}$ ]] || exit 1
 docker pull "$SUPERVISOR_IMAGE"
 container=$(docker create "$SUPERVISOR_IMAGE")
-docker cp "$container:/supervisor" /tmp/workspaced-supervisor
-docker cp "$container:/bootstrap.sh" /tmp/workspaced-supervisor-bootstrap.sh
+docker cp "$container:/supervisor" /tmp/kewbi-supervisor
+docker cp "$container:/bootstrap.sh" /tmp/kewbi-supervisor-bootstrap.sh
 docker rm "$container"
-chmod 0700 /tmp/workspaced-supervisor
-version=$(/tmp/workspaced-supervisor --version)
-checksum=$(sha256sum /tmp/workspaced-supervisor | cut -d ' ' -f1)
-sh /tmp/workspaced-supervisor-bootstrap.sh /tmp/workspaced-supervisor "$version" "$checksum" --image
-rm /tmp/workspaced-supervisor /tmp/workspaced-supervisor-bootstrap.sh
+chmod 0700 /tmp/kewbi-supervisor
+version=$(/tmp/kewbi-supervisor --version)
+checksum=$(sha256sum /tmp/kewbi-supervisor | cut -d ' ' -f1)
+sh /tmp/kewbi-supervisor-bootstrap.sh /tmp/kewbi-supervisor "$version" "$checksum" --image
+rm /tmp/kewbi-supervisor /tmp/kewbi-supervisor-bootstrap.sh
 
 # The VM filters inbound traffic itself, with the rules the supervisor writes from each
 # heartbeat; the shared Cloud Firewall in front of it lets everything in. Loaded before
@@ -134,9 +134,9 @@ rm /tmp/workspaced-supervisor /tmp/workspaced-supervisor-bootstrap.sh
 # would drop the rules Docker keeps.
 cat > /etc/nftables.conf <<'NFT'
 #!/usr/sbin/nft -f
-table inet workspaced
-delete table inet workspaced
-table inet workspaced {
+table inet kewbi
+delete table inet kewbi
+table inet kewbi {
   chain input {
     type filter hook input priority filter; policy drop;
     # Existing inbound sessions must still match the current port rules.
@@ -147,16 +147,16 @@ table inet workspaced {
     icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-solicit, nd-router-advert } accept
     # Hetzner hands out the IPv4 address over DHCP.
     udp sport 67 udp dport 68 accept
-    include "/var/lib/workspaced/firewall.d/*.nft"
+    include "/var/lib/kewbi/firewall.d/*.nft"
   }
 }
 NFT
 # The supervisor loads each change itself and reads the kernel table back, so no path
 # unit reloads it too. Do not add one back: it loads the same file a second time.
 # Checked rather than loaded: the drop policy would cut Packer's connection.
-echo 'ip saddr { 0.0.0.0/0 } tcp dport 443 accept' > /var/lib/workspaced/firewall.d/rules.nft
+echo 'ip saddr { 0.0.0.0/0 } tcp dport 443 accept' > /var/lib/kewbi/firewall.d/rules.nft
 nft -c -f /etc/nftables.conf
-rm /var/lib/workspaced/firewall.d/rules.nft
+rm /var/lib/kewbi/firewall.d/rules.nft
 nft -c -f /etc/nftables.conf
 systemctl enable nftables.service
 

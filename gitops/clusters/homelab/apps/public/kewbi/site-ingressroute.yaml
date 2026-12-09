@@ -1,0 +1,17 @@
+# The public site. nginx redirects www to the apex, so both hosts land here.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: kewbi-site
+  namespace: kewbi
+spec:
+  entryPoints:
+    - public-web-secure
+  routes:
+    - match: Host(`kewbi.ai`) || Host(`www.kewbi.ai`)
+      kind: Rule
+      services:
+        - name: kewbi-site
+          port: 8080
+  tls:
+    certResolver: cloudflare

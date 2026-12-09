@@ -533,14 +533,14 @@ def rustfs_rows(b):
         16, 8, 8, newline=True)
 
 
-# --- Workspaced control plane -------------------------------------------------------------
+# --- Kewbi control plane -------------------------------------------------------------
 # The API tags its job meters `job`, which Prometheus moves to `exported_job` because `job`
 # already names the scrape job. Each scrape reaches one of two replicas behind one Service,
 # so rates use a fixed 5m window: a shorter one can hold fewer than two samples of a pod.
 
 def control_plane():
-    hub = 'job="workspaced-agent-hub"'
-    api = 'job="workspaced-api"'
+    hub = 'job="kewbi-agent-hub"'
+    api = 'job="kewbi-api"'
     dur = "control_plane_job_duration_seconds"
     vis = "control_plane_job_visited"
 
@@ -604,9 +604,9 @@ def control_plane():
                                               "{{pod}}")], "short",
                  desc="Which hub replica holds the workers the API's calls land on."),
           24, 7, newline=True)
-    return dashboard("homelab-workspaced-control-plane", "Workspaced control plane",
+    return dashboard("homelab-kewbi-control-plane", "Kewbi control plane",
                      "The control plane redesign's baseline: API job passes and agent hub load.",
-                     b.panels, ["homelab", "workspaced"])
+                     b.panels, ["homelab", "kewbi"])
 
 
 def write(path, board):
@@ -619,7 +619,7 @@ write(OUT / "dashboards/hosts.json", overview())
 write(OUT / "dashboards/services.json", services())
 write(OUT / "dashboards/traffic.json", traffic())
 write(OUT / "dashboards/adguard.json", adguard())
-write(OUT / "dashboards/workspaced-control-plane.json", control_plane())
+write(OUT / "dashboards/kewbi-control-plane.json", control_plane())
 write(OUT / "host-dashboards/host-rustfs.json", host_board(proxmox=False, extra=rustfs_rows))
 write(OUT / "host-dashboards/host.json", host_board(proxmox=False))
 write(OUT / "host-dashboards/host-proxmox.json", host_board(proxmox=True))

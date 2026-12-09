@@ -16,12 +16,12 @@
 # built from bunker-party.
 #
 # An app may list several comma-separated images when one repo publishes more than one —
-# workspaced-ai ships several from the same commit. They are bumped to the same
+# kewbi ships several from the same commit. They are bumped to the same
 # tag in the same commit, so they can never drift apart. Which manifest holds which
 # image is discovered by grep, so the file names do not matter.
 #
 # An image no container runs directly is pinned in an env `value:` instead of an `image:`
-# line, and is bumped the same way — workspaced-ai's harness is started by each VM's supervisor.
+# line, and is bumped the same way — kewbi's harness is started by each VM's supervisor.
 
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set dotenv-load := true
@@ -31,7 +31,7 @@ apps := "public|personal-web-page|kalpak44/kalpak44|publish.yml|ghcr.io/kalpak44
 public|mite-assistant-mcp|kalpak44/mite-assistant-mcp|publish.yml|ghcr.io/kalpak44/mite-assistant-mcp
 public|bunker-game-app|kalpak44/bunker-party|publish.yml|ghcr.io/kalpak44/bunker-party
 private|song-radar|kalpak44/song-radar|publish.yml|ghcr.io/kalpak44/song-radar
-public|workspaced-ai|kalpak44/workspaced-ai|publish.yml|ghcr.io/kalpak44/workspaced-ai-api,ghcr.io/kalpak44/workspaced-ai-web,ghcr.io/kalpak44/workspaced-ai-site,ghcr.io/kalpak44/workspaced-ai-harness,ghcr.io/kalpak44/workspaced-ai-vm-manager,ghcr.io/kalpak44/workspaced-ai-agent-hub"
+public|kewbi|kalpak44/kewbi|publish.yml|ghcr.io/kalpak44/kewbi-api,ghcr.io/kalpak44/kewbi-web,ghcr.io/kalpak44/kewbi-site,ghcr.io/kalpak44/kewbi-harness,ghcr.io/kalpak44/kewbi-vm-manager,ghcr.io/kalpak44/kewbi-agent-hub"
 
 _help:
     @just --list

@@ -1,6 +1,6 @@
-# workspaced-ai's Domain Connect signing key; a DNS provider refuses any apply request it
+# kewbi's Domain Connect signing key; a DNS provider refuses any apply request it
 # cannot verify against these records. The private half is domain-connect-private-key in
-# secret/workspaced-secrets.
+# secret/kewbi-secrets.
 locals {
   domain_connect_key = trimspace(file("${path.module}/domain-connect-dck1.pub"))
 

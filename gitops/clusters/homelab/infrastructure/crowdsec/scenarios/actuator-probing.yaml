@@ -1,4 +1,4 @@
-# Two probes in a minute are enough. workspaced-ai is the one app that uses Spring
+# Two probes in a minute are enough. kewbi is the one app that uses Spring
 # Actuator, and its web app reads the health endpoint on every page load, so that one
 # path on its host is exempt — without it every visitor is banned on their second load.
 type: leaky

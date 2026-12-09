@@ -1,0 +1,18 @@
+# Everything on the host the API route does not claim. Traefik ranks rules by length, so
+# the longer /api/v1/ rule keeps precedence over this one.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: kewbi-web
+  namespace: kewbi
+spec:
+  entryPoints:
+    - public-web-secure
+  routes:
+    - match: Host(`app.kewbi.ai`)
+      kind: Rule
+      services:
+        - name: kewbi-web
+          port: 8080
+  tls:
+    certResolver: cloudflare

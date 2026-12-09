@@ -33,18 +33,18 @@ prometheus_extra_scrape_jobs:
   - name: traefik
     scheme: https
     targets: ["traefik.internal.pavel-usanli.online"]
-  - name: workspaced-supervisor
+  - name: kewbi-supervisor
     scheme: https
     metrics_path: /api/v1/supervisor-metrics
     targets: ["traefik.internal.pavel-usanli.online"]
   # Tunnel exchanges and last-seen writes; each scrape reaches one of the two replicas, told
   # apart by their pod label.
-  - name: workspaced-agent-hub
+  - name: kewbi-agent-hub
     scheme: https
     metrics_path: /api/v1/agent-hub-metrics
     targets: ["traefik.internal.pavel-usanli.online"]
   # Scheduled job passes; the meters' own `job` tag arrives as `exported_job`.
-  - name: workspaced-api
+  - name: kewbi-api
     scheme: https
     metrics_path: /api/v1/api-metrics
     targets: ["traefik.internal.pavel-usanli.online"]

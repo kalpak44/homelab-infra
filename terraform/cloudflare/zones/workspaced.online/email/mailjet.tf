@@ -1,5 +1,5 @@
-# Outbound mail: workspaced-ai sends as any address on the domain through Mailjet's API,
-# with the account's existing key pair copied into secret/workspaced-secrets.
+# Outbound mail: kewbi sends as any address on the domain through Mailjet's API,
+# with the account's existing key pair copied into secret/kewbi-secrets.
 import {
   to = cloudflare_record.spf
   id = "f50d5e37234c6b48f3d9522174209184/476461593472334c227cfc7637d96f56"

@@ -1,5 +1,0 @@
-# Its own namespace, so the NetworkPolicies and service accounts here govern the app alone.
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: workspaced-ai

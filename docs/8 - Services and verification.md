@@ -90,21 +90,21 @@ and the `balance_power` hint, so idle cores clock down and the fan stays quiet.
 
 The workspace image installs a stable host launcher with automatic supervisor rollback.
 Packer uses the approved image digest in `packer/workspace-vm/workspace-vm.pkr.hcl`;
-`WORKSPACED_SUPERVISOR_IMAGE` can override it with another explicit digest.
+`KEWBI_SUPERVISOR_IMAGE` can override it with another explicit digest.
 Existing Docker supervisors need the one-time trusted host bootstrap; never replace their
 VM or disk to acquire the updater. The
-[application runbook](https://github.com/kalpak44/workspaced-ai/blob/main/docs/supervisor-updates.md)
+[application runbook](https://github.com/kalpak44/kewbi/blob/main/docs/supervisor-updates.md)
 describes release trust, installation, recovery and rollback.
 
 Desired worker versions are independent of both the bootstrap image and harness image.
-Change `WORKSPACED_SUPERVISOR_VERSION` and both architecture checksums in
-`gitops/clusters/homelab/apps/public/workspaced-ai/vm-manager-deployment.yaml` together.
-`WORKSPACED_SUPERVISOR_PAUSED=true` prevents new update attempts; it does not cancel an
-already staged transaction. `WORKSPACED_SUPERVISOR_VM_IDS` limits a canary by VM UUID;
+Change `KEWBI_SUPERVISOR_VERSION` and both architecture checksums in
+`gitops/clusters/homelab/apps/public/kewbi/vm-manager-deployment.yaml` together.
+`KEWBI_SUPERVISOR_PAUSED=true` prevents new update attempts; it does not cancel an
+already staged transaction. `KEWBI_SUPERVISOR_VM_IDS` limits a canary by VM UUID;
 empty selects all current and future VMs. Updates run at startup/restart, while the
 launcher retains the previous binary and rejects candidates that fail readiness.
 
-Prometheus scrapes the private `workspaced-supervisor` target. Grafana provisions alerts
+Prometheus scrapes the private `kewbi-supervisor` target. Grafana provisions alerts
 for a supervisor behind its desired version, a failed update, and a stalled restart.
 The private metrics route exposes only `/api/v1/supervisor-metrics`; it does not publish
 the VM management API. Configure notification destinations separately in Grafana;

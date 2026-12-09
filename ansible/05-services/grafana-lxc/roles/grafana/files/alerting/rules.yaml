@@ -318,7 +318,7 @@ groups:
           reducer:
             type: last
             params: []
-  - uid: workspaced-supervisor-behind
+  - uid: kewbi-supervisor-behind
     title: Workspace supervisor behind desired release
     condition: B
     for: 15m
@@ -337,7 +337,7 @@ groups:
       model:
         refId: A
         editorMode: code
-        expr: workspaced_supervisor_behind
+        expr: kewbi_supervisor_behind
         instant: true
         range: false
         intervalMs: 1000
@@ -368,7 +368,7 @@ groups:
           reducer:
             type: last
             params: []
-  - uid: workspaced-supervisor-failed
+  - uid: kewbi-supervisor-failed
     title: Workspace supervisor update failed
     condition: B
     for: 1m
@@ -387,7 +387,7 @@ groups:
       model:
         refId: A
         editorMode: code
-        expr: workspaced_supervisor_failed
+        expr: kewbi_supervisor_failed
         instant: true
         range: false
         intervalMs: 1000
@@ -418,7 +418,7 @@ groups:
           reducer:
             type: last
             params: []
-  - uid: workspaced-supervisor-restart-stalled
+  - uid: kewbi-supervisor-restart-stalled
     title: Workspace restart stalled
     condition: B
     for: 1m
@@ -437,7 +437,7 @@ groups:
       model:
         refId: A
         editorMode: code
-        expr: workspaced_supervisor_restart_stalled
+        expr: kewbi_supervisor_restart_stalled
         instant: true
         range: false
         intervalMs: 1000

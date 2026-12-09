@@ -1,6 +1,6 @@
 # Rules – Auth0
 
-**One Auth0 tenant per app, one `terraform/auth0/<tenant>/` dir each.** `workspaced` is
+**One Auth0 tenant per app, one `terraform/auth0/<tenant>/` dir each.** `kewbi` is
 `workspaced.eu.auth0.com`, in the EU region for GDPR — a tenant's region and name can never change. The tenant
 holds identities and roles: passwords, MFA and who is an `admin` live there, while billing and workspaces stay in
 the app's own database keyed by the Auth0 subject.
@@ -8,7 +8,7 @@ the app's own database keyed by the Auth0 subject.
 **No personal data lives in the app's database.** `app_user` holds the Auth0 subject and the role, nothing else.
 Email, first and last name and picture stay in Auth0: the sign-up form asks for the names (`profile.tf`, a prompt
 partial plus a pre-registration Action that saves them to `user_metadata`), and the API reads and changes them
-through the Management API, as the same `workspaced-ai` application under a grant limited to `read:users` and
+through the Management API, as the same `kewbi` application under a grant limited to `read:users` and
 `update:users`. The picture is Auth0's own — the Gravatar for the email, or one of the initials — because Auth0
 holds a URL, not an image, and an upload would put the image back in our storage. Prompt partials need a page
 template to exist, which is why `branding.tf` carries one that adds nothing but Auth0's own head and widget; a
@@ -19,8 +19,8 @@ that copies the user's roles into the ID token as `https://kewbi.ai/roles` — A
 that is not namespaced to a URL. The app takes the role from that claim at every sign-in, so a change applies from
 the user's next sign-in on. Assignments are data, not configuration, so Terraform never holds them.
 
-**Local development signs in as `workspaced-ai-dev`, never the production client.** It allows only `localhost`, has no
-Management API grant, and its secret sits apart, in `secret/workspaced-dev-secrets`. The production client's secret can
+**Local development signs in as `kewbi-dev`, never the production client.** It allows only `localhost`, has no
+Management API grant, and its secret sits apart, in `secret/kewbi-dev-secrets`. The production client's secret can
 rewrite any user through its `update:users` grant, so it must never reach a laptop; `localhost` is therefore absent from
 the production client's callbacks too.
 
@@ -40,7 +40,7 @@ browser to `/verify-email` with a 30-minute cookie naming the sign-up, from whic
 minute. Left signed in, every later "Sign in" passed silently and bounced back unverified for the life of the session.
 
 **The sign-in round trip keeps nothing on a server.** The pending authorization request (state, nonce, PKCE
-verifier) travels in an encrypted `workspaced_sign_in` cookie, so Auth0's callback may reach any API replica and
+verifier) travels in an encrypted `kewbi_sign_in` cookie, so Auth0's callback may reach any API replica and
 the ingress needs no session affinity. Do not reintroduce Spring's default session-backed store: with more than
 one replica it fails every sign-in whose callback lands elsewhere.
 
@@ -65,7 +65,7 @@ feature and is left off. Password-reset links last an hour, verification links f
 
 **Signing out revokes every session of the account.** `app_user.sessions_valid_after` moves to the sign-out time and the
 API refuses any token issued before it, so a copied cookie stops working too. The Management API token is stored
-encrypted with a key derived from `WORKSPACED_JWT_SECRET`, which lives outside the database: it can rewrite any user.
+encrypted with a key derived from `KEWBI_JWT_SECRET`, which lives outside the database: it can rewrite any user.
 
 **The user database carries `prevent_destroy`**: deleting the connection deletes every account in it. So do the production
 client, whose id the API is configured with, the custom domain, which is every token's issuer, and the `admin` role,
@@ -74,11 +74,11 @@ open, and the app refuses an email Auth0 has not verified, so a new account conf
 sign-in. Accounts are managed in Auth0 alone; the app has no user administration of its own.
 
 **Auth0's verification and reset mail is wrapped in the app's own mail layout** (`mail/layout.html.tftpl`, a copy
-of `apps/api/src/main/resources/mail/layout.html` in workspaced-ai), so a change to one is a change to both. Its
+of `apps/api/src/main/resources/mail/layout.html` in kewbi), so a change to one is a change to both. Its
 logo is `https://kewbi.ai/mail-logo.png`, published by the site, because Auth0 cannot embed an image.
 
-**The app's client secret is copied into Vault by hand** — `just output auth0 workspaced client_secret`, then
-`vault kv patch secret/workspaced-secrets auth0-client-secret=-`. It changes only when the client is recreated.
+**The app's client secret is copied into Vault by hand** — `just output auth0 kewbi client_secret`, then
+`vault kv patch secret/kewbi-secrets auth0-client-secret=-`. It changes only when the client is recreated.
 
 **MFA is optional, and an Action enforces it, not the Guardian policy.** The policy is `never`; the post-login
 Action challenges users who have enrolled, and enrolls one whose authorization request carries the multi-factor

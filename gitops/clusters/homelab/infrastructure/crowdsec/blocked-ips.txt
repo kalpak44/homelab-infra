@@ -55,7 +55,7 @@
 # ai.workspaced.online, 64 requests in six bursts over 1h23m; it resumed 23 minutes
 # after the automatic 1h threshold ban expired and was banned again
 104.244.74.39
-# 2026-11-20 305 credential/recon probes on ai.workspaced in 3s, 251 alerts
+# 2026-11-20 305 credential/recon probes on ai.kewbi in 3s, 251 alerts
 35.233.14.79
 # 2026-11-20 304 credential/recon probes on planner in 3s, 251 alerts
 34.156.155.78
@@ -65,7 +65,7 @@
 34.53.254.35
 # 2026-11-20 190 credential/recon probes on proklinator in 2s, 134 alerts
 34.38.144.211
-# 2026-11-20 46 alerts from 49 credential, PHP and actuator probes on workspaced
+# 2026-11-20 46 alerts from 49 credential, PHP and actuator probes on kewbi
 213.209.159.133
 # 2026-11-20 36 scanner requests incl. canary and backup paths on www, 23 alerts
 81.171.72.135
@@ -75,7 +75,7 @@
 138.68.144.227
 # 2026-11-20 32 CVE, proxy-admin and registry probes on mite-assistant, 16 alerts
 68.183.9.16
-# 2026-11-20 12 nested .php cache probes on workspaced, 7 alerts
+# 2026-11-20 12 nested .php cache probes on kewbi, 7 alerts
 206.189.44.49
 # 2026-11-20 PHP webshell probes on www in two bursts over 4h, 4 alerts
 193.34.212.54
@@ -93,7 +93,7 @@
 34.140.51.102
 # 2026-11-21 304 credential/recon probes on noco-google-connector in 2s, 251 alerts
 34.22.247.194
-# 2026-11-21 274 denied .env, phpinfo and admin probes on ai.workspaced
+# 2026-11-21 274 denied .env, phpinfo and admin probes on ai.kewbi
 34.152.12.226
 # 2026-11-21 Repeated .git/.svn probes on www and mite-assistant, returning after 1h
 45.138.12.6
@@ -105,11 +105,11 @@
 34.77.52.14
 # 2026-11-21 190 requests in 1s on proklinator; 155 denied credential/config probes
 34.14.79.235
-# 2026-11-21 305 requests in 3s on ai.workspaced; 270 denied .env/source-tree probes
+# 2026-11-21 305 requests in 3s on ai.kewbi; 270 denied .env/source-tree probes
 34.156.119.250
 # 2026-11-21 304 requests in 5s on bunker; 270 denied .env/source-tree probes
 104.155.92.41
-# 2026-11-21 274 denied .env/source-tree probes on workspaced in 87s
+# 2026-11-21 274 denied .env/source-tree probes on kewbi in 87s
 34.97.77.152
 # 2026-11-21 20 denied WordPress-path probes on planner in 2s
 146.70.40.70
@@ -121,7 +121,7 @@
 91.148.244.131
 # 2026-11-21 15 requests in 16s on www; .env and .git probing
 77.51.220.90
-# 2026-11-21 4 requests on workspaced; /wordpress, /old and /wp probes, 2 blocked
+# 2026-11-21 4 requests on kewbi; /wordpress, /old and /wp probes, 2 blocked
 158.173.51.211
 # 2026-11-22 5 denied WordPress/XML-RPC probes on mite-assistant in 2s
 206.189.93.2
@@ -133,7 +133,7 @@
 35.241.71.250
 # 2026-11-22 167 requests (165 denied) across 166 .env and VCS paths on bunker; 109 alerts
 18.188.57.70
-# 2026-11-22 47 PHP webshell probes across 46 paths on workspaced in 26s; 47 alerts
+# 2026-11-22 47 PHP webshell probes across 46 paths on kewbi in 26s; 47 alerts
 20.28.214.139
 # 2026-11-22 Repeated secret-file and VCS probes from 45.138.12.16 across www and mite
 45.138.12.16
@@ -147,7 +147,7 @@
 43.204.237.109
 # 2026-11-22 6 profiler, phpinfo and environment probes on proklinator; 3 alerts
 54.217.30.81
-# 2026-11-22 5 Nmap UA and Nmap-specific path probes on ai.workspaced; 1 alert
+# 2026-11-22 5 Nmap UA and Nmap-specific path probes on ai.kewbi; 1 alert
 172.236.201.126
 # 2026-11-24 4 sppb-rce-poc probes on /index.php across bunker and www; all denied
 103.59.160.82
@@ -161,23 +161,23 @@
 104.199.22.169
 # 2026-11-25 435 requests across proklinator and www in 3s; 318 denied
 207.175.54.32
-# 2026-11-25 335 credential and source-tree probes on ai.workspaced in 2s; 274 denied
+# 2026-11-25 335 credential and source-tree probes on ai.kewbi in 2s; 274 denied
 34.22.192.206
 # 2026-11-25 219 credential and config probes on proklinator in 2s; 158 denied
 34.79.46.222
 # 2026-11-25 40 WordPress admin/XML-RPC probes on planner and www over 3h; 38 denied
 178.128.64.118
-# 2026-11-25 20 WordPress path probes on workspaced in 7s; all denied
+# 2026-11-25 20 WordPress path probes on kewbi in 7s; all denied
 209.38.18.3
 # 2026-11-25 20 WordPress path probes on planner in 1s; 18 denied
 185.19.40.144
-# 2026-11-25 19 WordPress path probes on workspaced in 4s; 17 denied
+# 2026-11-25 19 WordPress path probes on kewbi in 4s; 17 denied
 104.248.155.49
 # 2026-11-25 8 nested PHP webshell/cache probes on bunker over 5h31m; all denied
 89.163.146.129
 # 2026-11-26 229 WAF/HTTP alerts, 363 events and 221 secret/VCS/config paths on bunker in 9s
 45.148.10.32
-# 2026-11-26 174 WAF/HTTP alerts, 303 events and 165 .env/PHP/source paths on ai.workspaced in 3s
+# 2026-11-26 174 WAF/HTTP alerts, 303 events and 165 .env/PHP/source paths on ai.kewbi in 3s
 34.62.254.171
 # 2026-11-26 174 WAF/HTTP alerts, 303 events and 165 .env/PHP/source paths on bunker in 12s
 35.189.236.174
@@ -211,7 +211,7 @@
 # 2026-11-26 55 WAF/HTTP alerts and 140 events in 5s on proklinator; .env, cloud-credential
 # and Terraform-state probes
 34.77.92.15
-# 2026-11-26 44 WAF/HTTP alerts and 55 PHP/CMS probes on workspaced in 16s; 13 denied
+# 2026-11-26 44 WAF/HTTP alerts and 55 PHP/CMS probes on kewbi in 16s; 13 denied
 20.219.139.13
 # 2026-11-26 20 WAF/HTTP alerts and 29 WordPress path probes on www in 5s
 129.221.193.184
@@ -222,7 +222,7 @@
 # 2026-11-26 WordPress/XML-RPC path discovery across planner and www; 8 denied in 10
 # requests over 3h31m
 68.183.176.154
-# 2026-11-26 173 WAF/HTTP alerts and 262 events in 3s on ai.workspaced; .env, PHP and
+# 2026-11-26 173 WAF/HTTP alerts and 262 events in 3s on ai.kewbi; .env, PHP and
 # recon probes; active 24h ban
 130.211.87.56
 # 2026-11-26 74 WAF/HTTP alerts and 165 events across three hosts over 2h28m; PHP,
@@ -254,17 +254,17 @@
 45.148.10.14
 # 2026-11-28 315 CI and config probes in 4s on mite-assistant; all denied
 195.178.110.132
-# 2026-11-28 305 requests in 3s on ai.workspaced; secret/config path probing
+# 2026-11-28 305 requests in 3s on ai.kewbi; secret/config path probing
 35.240.5.212
 # 2026-11-28 103 requests in 4s on www; webshell and PHP probes
 165.245.233.168
-# 2026-11-28 44 PHP webshell probes in 16s on workspaced
+# 2026-11-28 44 PHP webshell probes in 16s on kewbi
 13.70.55.149
 # 2026-11-28 39 file-manager and PHP probes in 2s on www.proklinator
 134.122.43.228
 # 2026-11-28 repeated cache.php webshell probes on www
 188.166.176.12
-# 2026-11-28 19 phishing-kit asset probes in under 1s on workspaced
+# 2026-11-28 19 phishing-kit asset probes in under 1s on kewbi
 146.70.134.158
 # 2026-11-28 28 v2board/SSPanel/theme artifact probes across four hosts; 18 404s and
 # repeated unrecognised Chrome UA
@@ -289,9 +289,9 @@
 # 2026-11-28 Joomla and Drupal artifact probes on www and planner in two bursts
 # 20 minutes apart; six CMS paths
 145.241.107.14
-# 2026-11-28 .git/HEAD probes on workspaced at 08:17 and bunker at 17:30
+# 2026-11-28 .git/HEAD probes on kewbi at 08:17 and bunker at 17:30
 45.156.87.37
-# 2026-11-28/29 .git/HEAD probes on mite-assistant at 18:16 and ai.workspaced at 02:45
+# 2026-11-28/29 .git/HEAD probes on mite-assistant at 18:16 and ai.kewbi at 02:45
 85.11.167.246
 # 2026-11-29 68 requests in 33s on www; 45 denied, 21 credential/config paths,
 # rotating spoofed search-bot UAs
@@ -316,7 +316,7 @@
 147.185.133.108
 # 2026-11-30 Palo Alto Cortex Xpanse scanner UA on proklinator; unauthorized scan
 147.185.133.111
-# 2026-11-29 Palo Alto Cortex Xpanse scanner UA on ai.workspaced; unauthorized scan
+# 2026-11-29 Palo Alto Cortex Xpanse scanner UA on ai.kewbi; unauthorized scan
 198.235.24.183
 # 2026-11-29 Palo Alto Cortex Xpanse scanner UA on www.proklinator; unauthorized scan
 198.235.24.5
@@ -332,7 +332,7 @@
 205.210.31.166
 # 2026-11-29 Palo Alto Cortex Xpanse scanner UA on www.proklinator; unauthorized scan
 205.210.31.195
-# 2026-11-29 Palo Alto Cortex Xpanse scanner UA on ai.workspaced; unauthorized scan
+# 2026-11-29 Palo Alto Cortex Xpanse scanner UA on ai.kewbi; unauthorized scan
 205.210.31.207
 # 2026-11-29 Palo Alto Cortex Xpanse scanner UA on www; unauthorized scan
 205.210.31.225
@@ -370,7 +370,7 @@
 # 2026-12-01 1,086 requests in 80s on www; 724 secret-file, 128 backup, 96 PHP
 # and 28 CMS probes
 35.240.20.93
-# 2026-12-01 548 credential and config probes on ai.workspaced over 4.9h; all 4xx
+# 2026-12-01 548 credential and config probes on ai.kewbi over 4.9h; all 4xx
 34.150.58.250
 # 2026-12-01 457 requests in 6s on proklinator; 208 secret-file and 72 backup probes
 35.233.37.230
@@ -388,9 +388,9 @@
 34.140.90.131
 # 2026-12-01 62 PHP and WordPress probes; 61 4xx
 172.190.31.141
-# 2026-12-01 315 requests in 4s on workspaced; all 403, 154 secret-file probes
+# 2026-12-01 315 requests in 4s on kewbi; all 403, 154 secret-file probes
 195.178.110.157
-# 2026-12-01 308 requests in 4s on ai.workspaced; all 403, secret and diagnostic probes
+# 2026-12-01 308 requests in 4s on ai.kewbi; all 403, secret and diagnostic probes
 45.148.10.21
 # 2026-12-01 79 login/admin/Livewire probes on www in 16s; all 403
 45.138.12.32
@@ -524,7 +524,7 @@
 45.138.12.42
 # 2026-12-02 12 VCS metadata probes in 1.4s on bunker, all denied
 45.138.12.88
-# 2026-12-02 36 requests in 10s on ai.workspaced; .git, credential and PHP probing
+# 2026-12-02 36 requests in 10s on ai.kewbi; .git, credential and PHP probing
 45.138.12.10
 # 2026-12-02 19 WordPress discovery probes in 3.6s on www, 17 denied
 35.223.236.83
@@ -532,7 +532,7 @@
 142.93.30.170
 # 2026-12-02 Root-only 403 probes with rotating spoofed mobile UAs over 23h
 62.113.113.43
-# 2026-12-02 5 xmlrpc POST probes over 20h on non-WordPress workspaced, all denied
+# 2026-12-02 5 xmlrpc POST probes over 20h on non-WordPress kewbi, all denied
 49.249.229.234
 # 2026-12-02 Palo Alto Cortex Xpanse scanner UA on proklinator and www; unauthorized scan
 205.210.31.36
@@ -552,7 +552,7 @@
 34.141.47.238
 # 2026-12-03 274 requests in 16s on bunker; 206 secret-file and 46 PHP probes, 270 denied
 34.141.33.195
-# 2026-12-03 568 requests in 8s on workspaced; 205 secret, VCS, PHP and backup probes
+# 2026-12-03 568 requests in 8s on kewbi; 205 secret, VCS, PHP and backup probes
 34.60.150.248
 # 2026-12-03 565 requests in 73s on www; 205 secret, VCS, PHP and backup probes, 559 denied
 35.238.68.216
@@ -586,7 +586,7 @@
 147.185.133.3
 # 2026-12-03 19 WordPress discovery probes in 5s on planner, 17 denied
 35.233.253.74
-# 2026-12-03 Palo Alto Cortex Xpanse scanner UA on ai.workspaced; unauthorized scan
+# 2026-12-03 Palo Alto Cortex Xpanse scanner UA on ai.kewbi; unauthorized scan
 205.210.31.50
 # 2026-12-03 579 requests in 32s on www; 205 secret, VCS, PHP and backup probes, 557 denied
 34.134.193.39
@@ -610,7 +610,7 @@
 147.185.132.120
 # 2026-12-04 1,085 requests in 5s on www; 495 secret-file probes, 1,084 denied
 34.156.143.169
-# 2026-12-04 564 requests in 68s on ai.workspaced; 249 secret-file probes, all denied
+# 2026-12-04 564 requests in 68s on ai.kewbi; 249 secret-file probes, all denied
 34.77.170.221
 # 2026-12-04 559 requests in 6s on bunker; 248 secret-file probes, 558 denied
 35.187.181.204
@@ -630,7 +630,7 @@
 165.22.111.210
 # 2026-12-04 1,101 requests on www through a malformed forwarded chain; actuator, PHPUnit CVE and secret probes, 808 denied; automatic ban active
 185.177.72.23
-# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on workspaced; unauthorized scan, denied
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on kewbi; unauthorized scan, denied
 147.185.132.49
 # 2026-12-04 Palo Alto Cortex Xpanse scanner UA on proklinator; unauthorized scan, denied
 147.185.133.12
@@ -640,7 +640,7 @@
 147.185.133.243
 # 2026-12-04 Palo Alto Cortex Xpanse scanner UA on planner; unauthorized scan, denied
 198.235.24.12
-# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on workspaced; unauthorized scan, denied
+# 2026-12-04 Palo Alto Cortex Xpanse scanner UA on kewbi; unauthorized scan, denied
 198.235.24.151
 # 2026-12-04 Palo Alto Cortex Xpanse scanner UA on www; unauthorized scan, denied
 205.210.31.20
@@ -654,13 +654,13 @@
 216.25.90.59
 # 2026-12-04 CensysInspect scanner UA on www.proklinator; unauthorized scan, denied
 2602:80d:1007::1e
-# 2026-12-04 CensysInspect scanner UA on workspaced; unauthorized scan, denied
+# 2026-12-04 CensysInspect scanner UA on kewbi; unauthorized scan, denied
 2602:80d:1007::71
 # 2026-12-04 CensysInspect scanner UA on mite-assistant; unauthorized scan, denied
 2602:80d:1008::11
 # 2026-12-04 CensysInspect scanner UA on planner; unauthorized scan, denied
 2602:80d:1008::66
-# 2026-12-04 CensysInspect scanner UA on workspaced; unauthorized scan, denied
+# 2026-12-04 CensysInspect scanner UA on kewbi; unauthorized scan, denied
 2602:80d:1008::8c
 # 2026-12-04 CensysInspect scanner UA on www.proklinator; unauthorized scan, denied
 66.132.172.46
@@ -676,11 +676,11 @@
 # 2026-12-06 9 Joomla administrator probes across prefixed paths on www in 2s,
 # all denied
 129.221.178.220
-# 2026-12-06 69 WordPress REST, PHP and CMS probes on ai.workspaced in 6s; 68 denied
+# 2026-12-06 69 WordPress REST, PHP and CMS probes on ai.kewbi in 6s; 68 denied
 45.138.12.25
 # 2026-12-06 274 credential, secret-file and PHP probes on bunker in 28s, all denied
 34.17.27.226
-# 2026-12-06 74 secret-file and .env probes on workspaced in 2m19s, all but two denied
+# 2026-12-06 74 secret-file and .env probes on kewbi in 2m19s, all but two denied
 193.47.62.32
 # 2026-12-06 566 requests in 14s on www; 78 secret-file, 21 PHP, 13 VCS and 13
 # backup probes, 558 denied
@@ -705,15 +705,15 @@
 # 4s; 18 denied
 45.94.31.73
 # 2026-12-07 78 Laravel, authentication and secret-file probes on
-# ai.workspaced in 36s; all denied
+# ai.kewbi in 36s; all denied
 45.138.12.40
-# 2026-12-07 CensysInspect/1.1 on workspaced; unauthorized scanner, denied
+# 2026-12-07 CensysInspect/1.1 on kewbi; unauthorized scanner, denied
 66.132.186.194
-# 2026-12-07 CensysInspect/1.1 on workspaced; unauthorized scanner, denied
+# 2026-12-07 CensysInspect/1.1 on kewbi; unauthorized scanner, denied
 2602:80d:1007::b7
-# 2026-12-07 CensysInspect/1.1 on workspaced; unauthorized scanner, denied
+# 2026-12-07 CensysInspect/1.1 on kewbi; unauthorized scanner, denied
 2602:80d:1008::32
-# 2026-12-09 4 .env probes across two workspaced hosts in under 1s; all denied
+# 2026-12-09 4 .env probes across two kewbi hosts in under 1s; all denied
 134.49.84.197
 # 2026-12-09 6 credential/secret probes across four hosts; all denied
 45.138.12.215
@@ -725,7 +725,7 @@
 66.132.186.196
 # 2026-12-09 CensysInspect/1.1 on www; unauthorized scanner, denied
 2602:80d:1008::34
-# 2026-12-09 Palo Alto Cortex Xpanse scanner on workspaced; unauthorized scan, denied
+# 2026-12-09 Palo Alto Cortex Xpanse scanner on kewbi; unauthorized scan, denied
 198.235.24.208
 # 2026-12-09 Palo Alto Cortex Xpanse scanner on bunker; unauthorized scan, denied
 198.235.24.11

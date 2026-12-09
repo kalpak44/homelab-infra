@@ -1,0 +1,12 @@
+# Keeps one VM manager serving while a node is drained, so VM creates and heartbeats never
+# find none.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kewbi-vm-manager
+  namespace: kewbi
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: kewbi-vm-manager

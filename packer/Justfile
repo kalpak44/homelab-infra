@@ -11,9 +11,9 @@
 # Env vars come from the local .env or your shell:
 #   VAULT_USERNAME, VAULT_PASSWORD   read the Hetzner token from Vault
 #   (or a `vault login` session, or HCLOUD_TOKEN directly)
-#   WORKSPACED_SUPERVISOR_IMAGE     immutable supervisor image digest for workspace-vm
+#   KEWBI_SUPERVISOR_IMAGE     immutable supervisor image digest for workspace-vm
 #
-# Every image here is built in the workspaced-ai Hetzner project, with the token the VM
+# Every image here is built in the kewbi Hetzner project, with the token the VM
 # manager uses, so building one needs no credential of its own.
 
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
@@ -85,18 +85,18 @@ build image:
         token="$(VAULT_TOKEN="$vault_token" python3 - <<'PY'
     import json, os, urllib.request
     request = urllib.request.Request(
-        "{{vault_addr}}/v1/secret/data/workspaced-vm-manager-secrets",
+        "{{vault_addr}}/v1/secret/data/kewbi-vm-manager-secrets",
         headers={"X-Vault-Token": os.environ["VAULT_TOKEN"]},
     )
     print(json.load(urllib.request.urlopen(request))["data"]["data"]["hcloud-token"])
     PY
         )"
     else
-        token="$(vault kv get -field=hcloud-token secret/workspaced-vm-manager-secrets)"
+        token="$(vault kv get -field=hcloud-token secret/kewbi-vm-manager-secrets)"
     fi
 
-    if [ '{{image}}' = workspace-vm ] && [ -n "${WORKSPACED_SUPERVISOR_IMAGE:-}" ]; then
-        export PKR_VAR_supervisor_image="$WORKSPACED_SUPERVISOR_IMAGE"
+    if [ '{{image}}' = workspace-vm ] && [ -n "${KEWBI_SUPERVISOR_IMAGE:-}" ]; then
+        export PKR_VAR_supervisor_image="$KEWBI_SUPERVISOR_IMAGE"
     fi
     export PKR_VAR_hcloud_token="$token"
     "$packer" init "$image"
@@ -115,4 +115,4 @@ build image:
 
 # Show the images that can be built
 list:
-    @echo "workspace-vm Ubuntu 24.04 + Docker, SSH masked — the OS of every workspaced-ai VM"
+    @echo "workspace-vm Ubuntu 24.04 + Docker, SSH masked — the OS of every kewbi VM"

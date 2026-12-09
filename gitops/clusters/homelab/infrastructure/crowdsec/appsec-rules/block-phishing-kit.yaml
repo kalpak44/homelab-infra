@@ -1,5 +1,5 @@
 # Asset names from a credential-phishing kit that no application here serves. A scanner
-# requested the whole Twint/anti-bot bundle on app.workspaced and ai.workspaced: the
+# requested the whole Twint/anti-bot bundle on app.kewbi and ai.kewbi: the
 # first answered 404, while the second returned its SPA fallback with 200. The names are
 # specific enough that a real page bundle cannot collide with them.
 name: custom/block-phishing-kit

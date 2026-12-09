@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kewbi-web
+  namespace: kewbi
+spec:
+  # Static files and no state, so two serve alike; one keeps the app up while the other is
+  # replaced or its node is down.
+  replicas: 2
+  # A new pod is ready before an old one goes, so a rollout never leaves none serving.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  # A new image tag on every bump leaves the superseded ReplicaSet behind for ever, and
+  # the image scanner reports each one, burying live findings under dead revisions.
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: kewbi-web
+  template:
+    metadata:
+      labels:
+        app: kewbi-web
+    spec:
+      automountServiceAccountToken: false
+      # One per node, counted within the current ReplicaSet so a rollout's old pods do not
+      # skew it.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: kewbi-web
+          matchLabelKeys:
+            - pod-template-hash
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: web
+          image: ghcr.io/kalpak44/kewbi-web:b273e03
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          # Traefik keeps sending to a terminating pod until it drops the endpoint, so the pod
+          # waits that long before nginx stops accepting.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10
+          volumeMounts:
+            # readOnlyRootFilesystem is on, and nginx keeps its pid file and proxy
+            # buffers under /tmp in the unprivileged image.
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 250m
+              memory: 64Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}

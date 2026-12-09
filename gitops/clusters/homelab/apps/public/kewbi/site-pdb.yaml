@@ -1,0 +1,11 @@
+# Keeps one site pod serving while a node is drained.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kewbi-site
+  namespace: kewbi
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: kewbi-site

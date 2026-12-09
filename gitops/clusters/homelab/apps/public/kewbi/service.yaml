@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kewbi-api
+  namespace: kewbi
+spec:
+  selector:
+    app: kewbi-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

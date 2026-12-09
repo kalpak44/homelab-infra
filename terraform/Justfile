@@ -324,11 +324,11 @@ list:
     @printf "  %-14s %s\n" "k3s-cluster"    "VMs 110+111 · 192.168.1.110/.111 · k3s 2-node cluster"
     @echo
     @echo "Stripe - one account per app, one dir per concern (just deploy stripe <account>/<concern>):"
-    @printf "  %-30s %s\n" "workspaced/tax"                 "Workspaced AI (acct_1IAIb3ABYXXbGldT) · VAT rate"
-    @printf "  %-30s %s\n" "workspaced/webhooks"            "Workspaced AI (acct_1IAIb3ABYXXbGldT) · billing webhook → app.kewbi.ai"
+    @printf "  %-30s %s\n" "kewbi/tax"                 "Kewbi AI (acct_1IAIb3ABYXXbGldT) · VAT rate"
+    @printf "  %-30s %s\n" "kewbi/webhooks"            "Kewbi AI (acct_1IAIb3ABYXXbGldT) · billing webhook → app.kewbi.ai"
     @echo
     @echo "Auth0 - one tenant per app (just deploy auth0 <tenant>):"
-    @printf "  %-30s %s\n" "workspaced"                     "workspaced.eu.auth0.com · sign-in for app.kewbi.ai, auth.kewbi.ai, optional MFA, Mailjet mail"
+    @printf "  %-30s %s\n" "kewbi"                     "workspaced.eu.auth0.com · sign-in for app.kewbi.ai, auth.kewbi.ai, optional MFA, Mailjet mail"
     @echo
     @echo "GitHub - repo settings + DeepSeek maintenance agent (just deploy github <resource>):"
     @printf "  %-30s %s\n" "bunker-party"                   "kalpak44/bunker-party · same + SonarCloud gate pass + publish.yml (PR check, publish, deploy) + dependabot"
@@ -343,4 +343,4 @@ list:
     @printf "  %-30s %s\n" "noco-google-connector-web-page" "kalpak44/noco-google-connector-web-page · same + publish.yml (PR check, GitHub Pages deploy)"
     @printf "  %-30s %s\n" "postgres-awscli"                "kalpak44/postgres-awscli · weekly AI version check + CVE scan → GHCR image + release (release.yml)"
     @printf "  %-30s %s\n" "song-radar"                     "kalpak44/song-radar · same + fmt/test/coverage/Sonar gate + publish.yml (PR check, GHCR publish, syft/grype report) + dependabot"
-    @printf "  %-30s %s\n" "workspaced-ai"                  "kalpak44/workspaced-ai · same + fmt/test/80%-coverage/Sonar gate + publish.yml (PR check, GHCR publish of apps/api + apps/web + apps/site, syft/grype report, deploy) + dependabot"
+    @printf "  %-30s %s\n" "kewbi"                  "kalpak44/kewbi · same + fmt/test/80%-coverage/Sonar gate + publish.yml (PR check, GHCR publish of apps/api + apps/web + apps/site, syft/grype report, deploy) + dependabot"

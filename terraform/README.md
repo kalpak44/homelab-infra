@@ -38,11 +38,11 @@ terraform/
 │   └── <repo>/              # one dir per managed repo
 │       └── workflows/       # workflow files pushed into the target repo
 ├── stripe/                  # one dir per Stripe account (one account per app), one state per concern
-│   └── workspaced/
+│   └── kewbi/
 │       ├── tax/             # VAT rate
 │       └── webhooks/        # billing webhook → app.kewbi.ai
 └── auth0/                   # one dir per Auth0 tenant (one tenant per app)
-    └── workspaced/          # sign-in for app.kewbi.ai
+    └── kewbi/          # sign-in for app.kewbi.ai
 ```
 
 Each leaf directory has `versions.tf`, `providers.tf` and a `backend.tf` pointing at its own R2 key
@@ -63,8 +63,8 @@ Examples:
 just deploy  cloudflare zones/pavel-usanli.online/internal
 just deploy  proxmox    adguard-lxc
 just deploy  github     kalpak44
-just deploy  stripe     workspaced/webhooks
-just deploy  auth0      workspaced
+just deploy  stripe     kewbi/webhooks
+just deploy  auth0      kewbi
 just plan-aws personal/account
 just deploy  aws        personal/account
 just deploy-aws-admin   personal          # SSO sign-in; manages the Terraform user
@@ -97,7 +97,7 @@ Cloudflare layer:
 | Var                                      | Where used                                             |
 |------------------------------------------|--------------------------------------------------------|
 | `TF_VAR_cloudflare_api_token`            | every cloudflare/ dir                                  |
-| `MJ_APIKEY_PUBLIC`, `MJ_APIKEY_PRIVATE`  | `zones/{pavel-usanli,workspaced}.online/email` (Mailjet provider) |
+| `MJ_APIKEY_PUBLIC`, `MJ_APIKEY_PRIVATE`  | `zones/{pavel-usanli,kewbi}.online/email` (Mailjet provider) |
 
 Proxmox layer:
 
@@ -124,7 +124,7 @@ Stripe layer:
 
 | Var                                | From env var                | Where used                                               |
 |------------------------------------|-----------------------------|----------------------------------------------------------|
-| `TF_VAR_stripe_api_key`            | `STRIPE_API_KEY`            | every `stripe/workspaced/` dir: that account's `terraform` key |
+| `TF_VAR_stripe_api_key`            | `STRIPE_API_KEY`            | every `stripe/kewbi/` dir: that account's `terraform` key |
 
 AWS layer: `AWS_TERRAFORM_ACCESS_KEY_ID` and `AWS_TERRAFORM_SECRET_ACCESS_KEY`, the scoped
 Terraform user's key, mapped to the provider by `aws/terraform.sh`. The `admin` concern uses

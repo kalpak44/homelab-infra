@@ -24,7 +24,7 @@ gitops/clusters/homelab/
     │   ├── mite-assistant-mcp/             # Mite time-tracking MCP server
     │   ├── capacity-planner/               # Capacity planner tool (Sablier scale-on-demand)
     │   ├── bunker-game-app/                # Bunker party game (Sablier scale-on-demand)
-    │   └── workspaced-ai/                  # own namespace; web app at the root, API under /api/v1/ (app.kewbi.ai), public site at kewbi.ai
+    │   └── kewbi/                  # own namespace; web app at the root, API under /api/v1/ (app.kewbi.ai), public site at kewbi.ai
     └── private/
         ├── private-home-page/               # Internal services dashboard
         └── headlamp/                        # Kubernetes dashboard (+ Trivy plugin: CVE board)
@@ -101,17 +101,17 @@ vault kv put secret/mite-assistant-mcp-secrets \
 The optional AudD token is exposed to the app as `SONGRADAR_AUDD_API_TOKEN` by its
 `ExternalSecret`.
 
-### `secret/workspaced-secrets`
+### `secret/kewbi-secrets`
 
 | Property | Description |
 |---|---|
-| `database-host` | PostgreSQL hostname used by the workspaced-ai API |
+| `database-host` | PostgreSQL hostname used by the kewbi API |
 | `database-port` | PostgreSQL port |
-| `database-name` | workspaced-ai database name |
+| `database-name` | kewbi database name |
 | `database-username` | PostgreSQL username |
 | `database-password` | PostgreSQL password |
 
-Its `ExternalSecret` exposes each `database-*` key as `WORKSPACED_DB_*` to the API.
+Its `ExternalSecret` exposes each `database-*` key as `KEWBI_DB_*` to the API.
 
 ### Manual k8s secret - `cloudflare-api-token` (namespace: `kube-system`)
 

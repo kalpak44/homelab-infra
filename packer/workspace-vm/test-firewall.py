@@ -90,7 +90,7 @@ def main():
     network = "firewall-test-" + suffix
     server = "firewall-server-" + suffix
     peer = "firewall-peer-" + suffix
-    image = "workspaced-firewall-test:local"
+    image = "kewbi-firewall-test:local"
     setup = Path(__file__).with_name("setup.sh").read_text()
     strict = setup.split("cat > /etc/nftables.conf <<'NFT'\n", 1)[1].split("\nNFT\n", 1)[0]
     assert "ct state established,related ct direction reply accept" in strict
@@ -128,7 +128,7 @@ def main():
         else:
             raise AssertionError("test server did not start")
         put(server, "/etc/nftables.conf", legacy)
-        put(server, "/var/lib/workspaced/firewall.d/rules.nft",
+        put(server, "/var/lib/kewbi/firewall.d/rules.nft",
             "tcp dport { 18080, 18081 } accept\nudp dport 18083 accept\n")
         docker("exec", server, "nft", "-f", "/etc/nftables.conf")
         browser = http.client.HTTPConnection("127.0.0.1", ports["18080/tcp"], timeout=2)
@@ -147,7 +147,7 @@ def main():
         sessions.extend((inbound6, outbound))
         check_session(inbound6, "OK")
         check_session(outbound, "OK")
-        put(server, "/var/lib/workspaced/firewall.d/rules.nft", "tcp dport 18081 accept\n")
+        put(server, "/var/lib/kewbi/firewall.d/rules.nft", "tcp dport 18081 accept\n")
         docker("exec", server, "nft", "-f", "/etc/nftables.conf")
         get(browser)
         check_session(inbound6, "OK")
