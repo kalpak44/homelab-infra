@@ -1,5 +1,6 @@
-# Auth0's sign-in and sign-up pages look like the app's own sign-in card: zinc on white, a dark
-# primary button, the same corners. The app's colours live in apps/web, so change both together.
+# Auth0's sign-in and sign-up pages follow the Kewbi brand guide: calm zinc, an ink primary
+# button, tangerine 700 for links and focus, Inter for text and Outfit for the title. The app's
+# colours live in apps/web, so change both together.
 resource "auth0_branding_theme" "this" {
   display_name = "kewbi"
 
@@ -24,7 +25,7 @@ resource "auth0_branding_theme" "this" {
     input_border              = "#d4d4d8"
     input_filled_text         = "#18181b"
     input_labels_placeholders = "#71717a"
-    links_focused_components  = "#18181b"
+    links_focused_components  = "#b84a12"
     primary_button            = "#18181b"
     primary_button_label      = "#ffffff"
     secondary_button_border   = "#d4d4d8"
@@ -35,6 +36,9 @@ resource "auth0_branding_theme" "this" {
   }
 
   fonts {
+    # The site serves the font with a CORS header for auth.kewbi.ai; without it the browser
+    # refuses the cross-origin file and the page falls back to the system sans.
+    font_url            = "https://kewbi.ai/fonts/inter-400.ttf"
     links_style         = "normal"
     reference_text_size = 14
 
@@ -107,8 +111,8 @@ resource "auth0_prompt_custom_text" "signup" {
   })
 }
 
-# Auth0 lets a prompt carry extra fields only once a page template exists. This one adds nothing
-# to the page: it is Auth0's own head and widget, which the theme above styles.
+# Auth0 lets a prompt carry extra fields only once a page template exists. Besides Auth0's own
+# head and widget, it only sets the brand's display face, Outfit, on the title.
 resource "auth0_branding" "this" {
   logo_url = "https://kewbi.ai/mail-logo.png"
 
@@ -118,6 +122,10 @@ resource "auth0_branding" "this" {
       <html lang="{{locale}}">
         <head>
           {%- auth0:head -%}
+          <style>
+            @font-face { font-family: "Outfit"; font-weight: 600; font-display: swap; src: url("https://kewbi.ai/fonts/outfit-600.ttf") format("truetype"); }
+            h1 { font-family: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.01em; }
+          </style>
         </head>
         <body class="_widget-auto-layout">
           {%- auth0:widget -%}
