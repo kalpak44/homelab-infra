@@ -17,8 +17,8 @@ locals {
   # Subject and how long the link works. A reset link left in an inbox is a way into the
   # account, so it lasts an hour; verifying is harmless and may wait for days.
   email_templates = {
-    verify_email = { subject = "Verify your email for kewbi", lifetime = 432000 }
-    reset_email  = { subject = "Reset your kewbi password", lifetime = 3600 }
+    verify_email = { subject = "Verify your email for Kewbi", lifetime = 432000 }
+    reset_email  = { subject = "Reset your Kewbi password", lifetime = 3600 }
   }
 }
 
