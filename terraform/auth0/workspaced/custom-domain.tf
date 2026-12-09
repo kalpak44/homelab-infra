@@ -1,12 +1,12 @@
-data "cloudflare_zone" "workspaced" {
-  name = "workspaced.online"
+data "cloudflare_zone" "kewbi" {
+  name = "kewbi.ai"
 }
 
 # Users sign in on our own domain. Auth0 issues the certificate, which is why the record
 # stays DNS-only: a proxied one answers with Cloudflare's certificate instead.
 # Recreating it would change the issuer every token and the API are set to.
 resource "auth0_custom_domain" "this" {
-  domain = "auth.workspaced.online"
+  domain = "auth.kewbi.ai"
   type   = "auth0_managed_certs"
 
   lifecycle {
@@ -15,7 +15,7 @@ resource "auth0_custom_domain" "this" {
 }
 
 resource "cloudflare_record" "auth" {
-  zone_id = data.cloudflare_zone.workspaced.id
+  zone_id = data.cloudflare_zone.kewbi.id
   name    = "auth"
   type    = "CNAME"
   content = auth0_custom_domain.this.verification[0].methods[0].record

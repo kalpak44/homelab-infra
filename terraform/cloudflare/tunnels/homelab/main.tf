@@ -2,10 +2,9 @@ data "cloudflare_zone" "this" {
   name = "pavel-usanli.online"
 }
 
-# Second public zone on the same tunnel. Registered at GoDaddy, nameservers
-# delegated to Cloudflare — GoDaddy is registrar and billing only.
-data "cloudflare_zone" "workspaced" {
-  name = "workspaced.online"
+# Second public zone on the same tunnel.
+data "cloudflare_zone" "kewbi" {
+  name = "kewbi.ai"
 }
 
 resource "random_bytes" "tunnel_secret" {
@@ -31,12 +30,11 @@ locals {
   # agent is where every workspace VM's supervisor connects. Workspaces publish their own
   # ports on their VM's address, so no workspace name passes through here. www reaches the
   # public site only to be redirected to the apex.
-  workspaced_apps = {
-    "workspaced.online" = "workspaced.online"
-    "www"               = "www.workspaced.online"
-    "ai"                = "ai.workspaced.online"
-    "agent"             = "agent.workspaced.online"
-    "kewbi"             = "kewbi.workspaced.online"
+  kewbi_apps = {
+    "kewbi.ai" = "kewbi.ai"
+    "www"      = "www.kewbi.ai"
+    "app"      = "app.kewbi.ai"
+    "agent"    = "agent.kewbi.ai"
   }
 
   # Ingress rules are keyed by hostname, not record name, so "www" existing in
@@ -45,7 +43,7 @@ locals {
   # Host header they arrive with. See saas.tf.
   all_hostnames = toset(concat(
     values(local.public_k3s_apps),
-    values(local.workspaced_apps),
+    values(local.kewbi_apps),
     keys(local.saas_customers),
   ))
 
@@ -78,10 +76,10 @@ resource "cloudflare_record" "public" {
 
 # The VM manager writes <vm id>.vm.workspaced.online records at runtime; declaring anything
 # under `vm` here would make every apply fight it.
-resource "cloudflare_record" "workspaced" {
-  for_each = local.workspaced_apps
+resource "cloudflare_record" "kewbi" {
+  for_each = local.kewbi_apps
 
-  zone_id = data.cloudflare_zone.workspaced.id
+  zone_id = data.cloudflare_zone.kewbi.id
   name    = each.key
   content = local.tunnel_cname
   type    = "CNAME"

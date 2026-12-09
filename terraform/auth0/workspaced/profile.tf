@@ -23,8 +23,8 @@ resource "auth0_prompt_screen_partial" "signup" {
     # line tells people before the account exists that tips are emailed unless turned off.
     form_content_end = <<-EOT
       <p class="ulp-consent">By creating an account you agree to the
-        <a href="https://workspaced.online/terms" target="_blank" rel="noopener">Terms of service</a> and the
-        <a href="https://workspaced.online/privacy" target="_blank" rel="noopener">Privacy policy</a>.
+        <a href="https://kewbi.ai/terms" target="_blank" rel="noopener">Terms of service</a> and the
+        <a href="https://kewbi.ai/privacy" target="_blank" rel="noopener">Privacy policy</a>.
         We'll also email you a few tips now and then; you can turn them off at any time in Settings.</p>
     EOT
   }

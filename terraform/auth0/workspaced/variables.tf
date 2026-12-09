@@ -1,5 +1,5 @@
 variable "cloudflare_api_token" {
-  description = "Cloudflare API token with DNS edit on workspaced.online"
+  description = "Cloudflare API token with DNS edit on kewbi.ai"
   type        = string
   sensitive   = true
 }

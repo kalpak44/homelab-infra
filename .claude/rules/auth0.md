@@ -15,7 +15,7 @@ template to exist, which is why `branding.tf` carries one that adds nothing but 
 partial created before it reads back as a 403 on every later refresh.
 
 **Roles are Auth0 roles, assigned to people in the dashboard.** `roles.tf` defines `admin` and a post-login Action
-that copies the user's roles into the ID token as `https://workspaced.online/roles` — Auth0 drops a custom claim
+that copies the user's roles into the ID token as `https://kewbi.ai/roles` — Auth0 drops a custom claim
 that is not namespaced to a URL. The app takes the role from that claim at every sign-in, so a change applies from
 the user's next sign-in on. Assignments are data, not configuration, so Terraform never holds them.
 
@@ -30,7 +30,7 @@ and `GET /account` reads them from there. The Management API is left to saving n
 verification email, so an Auth0 outage or rate limit never signs anyone out.
 
 **Users' VMs are named under the same site, so every cookie is `__Host-`.** `<id>.vm.workspaced.online` runs whatever its
-owner likes, and a page there could otherwise plant cookies on `ai.workspaced.online`. `__Host-` stops it from setting or
+owner likes, and a page there could otherwise plant cookies on `app.kewbi.ai`. `__Host-` stops it from setting or
 shadowing ours; changes must also come from the app's own origin, and the CSRF token is read from the header only. The VM
 name exists only as a CNAME target: the harness instructions tell the agent to publish on the IP, never on that name, since
 Let's Encrypt's per-domain limits are shared by every workspace.
@@ -75,7 +75,7 @@ sign-in. Accounts are managed in Auth0 alone; the app has no user administration
 
 **Auth0's verification and reset mail is wrapped in the app's own mail layout** (`mail/layout.html.tftpl`, a copy
 of `apps/api/src/main/resources/mail/layout.html` in workspaced-ai), so a change to one is a change to both. Its
-logo is `https://workspaced.online/mail-logo.png`, published by the site, because Auth0 cannot embed an image.
+logo is `https://kewbi.ai/mail-logo.png`, published by the site, because Auth0 cannot embed an image.
 
 **The app's client secret is copied into Vault by hand** — `just output auth0 workspaced client_secret`, then
 `vault kv patch secret/workspaced-secrets auth0-client-secret=-`. It changes only when the client is recreated.

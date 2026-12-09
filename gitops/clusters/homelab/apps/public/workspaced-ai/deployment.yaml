@@ -84,11 +84,11 @@ spec:
               value: http://workspaced-ai-agent-hub:8080/api/v1
             # Where Stripe Checkout sends the browser back after a top-up.
             - name: WORKSPACED_BILLING_RETURN_URL
-              value: https://ai.workspaced.online/billing
+              value: https://app.kewbi.ai/billing
             # The Auth0 tenant and application users sign in with; the secret is in the
             # ExternalSecret, and the API has no defaults for any of the three.
             - name: WORKSPACED_AUTH_ISSUER
-              value: https://auth.workspaced.online/
+              value: https://auth.kewbi.ai/
             - name: WORKSPACED_AUTH_CLIENT_ID
               value: dRdGOJHzotVdano2eR4VaQ2zSXnOltte
             # Users' email, names and picture are read here; the custom domain does not serve it.

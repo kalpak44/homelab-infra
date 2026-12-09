@@ -6,7 +6,7 @@ import {
 # Stripe returns the signing secret only when an endpoint is created, so a replacement
 # breaks billing until stripe-webhook-secret in secret/workspaced-secrets is updated.
 resource "stripe_webhook_endpoint" "workspaced_billing" {
-  url         = "https://ai.workspaced.online/api/v1/billing/stripe/webhook"
+  url         = "https://app.kewbi.ai/api/v1/billing/stripe/webhook"
   description = "Webhook endpoint"
   api_version = "2020-08-27"
 

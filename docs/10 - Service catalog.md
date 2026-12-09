@@ -7,9 +7,8 @@ Commands in this reference run from the repository root unless stated otherwise.
 ## Services
 
 All services live behind `*.internal.pavel-usanli.online` (LAN only, unproxied) or `*.pavel-usanli.online` (public,
-routed through a Cloudflare Zero Trust tunnel — no open WAN ports required). `workspaced.online` is
-a further public zone on the same tunnel, managed from the same `cloudflare/tunnels/homelab` dir — registered at GoDaddy, nameservers
-delegated to Cloudflare. Deploy order: Terraform (creates the box + DNS record) → Ansible (configures the service).
+routed through a Cloudflare Zero Trust tunnel — no open WAN ports required). `kewbi.ai` is
+a further public zone on the same tunnel, managed from the same `cloudflare/tunnels/homelab` dir. Deploy order: Terraform (creates the box + DNS record) → Ansible (configures the service).
 
 | Service                    | Where      | IP            | Terraform dir                          | Ansible dir                                 |
 |----------------------------|------------|---------------|----------------------------------------|---------------------------------------------|

@@ -1,12 +1,12 @@
 resource "auth0_tenant" "this" {
   friendly_name   = "workspaced"
   support_email   = "support@workspaced.online"
-  support_url     = "https://workspaced.online"
+  support_url     = "https://kewbi.ai"
   enabled_locales = ["en"]
 
   # Where Auth0's own pages, such as "email verified", send the user back: straight into signing
   # in to the app. A per-template result_url would say the same, but needs an Enterprise plan.
-  default_redirection_uri = "https://ai.workspaced.online/api/v1/oauth2/authorization/auth0"
+  default_redirection_uri = "https://app.kewbi.ai/api/v1/oauth2/authorization/auth0"
 
   # Links in verification and reset mail would otherwise point at the tenant's own domain.
   flags {
@@ -70,14 +70,14 @@ resource "auth0_client" "workspaced_ai" {
   oidc_conformant = true
   grant_types     = ["authorization_code", "client_credentials"]
 
-  callbacks = ["https://ai.workspaced.online/api/v1/login/oauth2/code/auth0"]
+  callbacks = ["https://app.kewbi.ai/api/v1/login/oauth2/code/auth0"]
   # Signing out ends on the public site; an unverified sign-up ends on the app's page that
   # explains it.
   allowed_logout_urls = [
-    "https://workspaced.online/",
-    "https://ai.workspaced.online/verify-email",
+    "https://kewbi.ai/",
+    "https://app.kewbi.ai/verify-email",
   ]
-  initiate_login_uri = "https://ai.workspaced.online/api/v1/oauth2/authorization/auth0"
+  initiate_login_uri = "https://app.kewbi.ai/api/v1/oauth2/authorization/auth0"
 
   jwt_configuration {
     alg = "RS256"

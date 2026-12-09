@@ -35,8 +35,7 @@ After editing, run `just deploy cloudflare tunnels/homelab` (or the **Cloudflare
 
 ## Multiple zones — one dir, one tunnel, one map per zone
 
-`tunnels/homelab` manages **every** public zone, not just `pavel-usanli.online`. `workspaced.online` (registered
-at GoDaddy, nameservers delegated to Cloudflare) is the second. A further zone follows the same three steps:
+`tunnels/homelab` manages **every** public zone, not just `pavel-usanli.online`. `kewbi.ai` is the second. A further zone follows the same three steps:
 
 1. A `data "cloudflare_zone"` block for it.
 2. Its own `local.<zone>_apps` map and a matching `cloudflare_record` resource keyed off that zone's `zone_id`.

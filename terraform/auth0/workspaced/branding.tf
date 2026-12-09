@@ -79,7 +79,7 @@ resource "auth0_branding_theme" "this" {
     header_text_alignment = "left"
     logo_height           = 32
     logo_position         = "left"
-    logo_url              = "https://workspaced.online/mail-logo.png"
+    logo_url              = "https://kewbi.ai/mail-logo.png"
     social_buttons_layout = "bottom"
   }
 }
@@ -110,7 +110,7 @@ resource "auth0_prompt_custom_text" "signup" {
 # Auth0 lets a prompt carry extra fields only once a page template exists. This one adds nothing
 # to the page: it is Auth0's own head and widget, which the theme above styles.
 resource "auth0_branding" "this" {
-  logo_url = "https://workspaced.online/mail-logo.png"
+  logo_url = "https://kewbi.ai/mail-logo.png"
 
   universal_login {
     body = <<-EOT

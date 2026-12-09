@@ -9,7 +9,7 @@ spec:
   entryPoints:
     - public-web-secure
   routes:
-    - match: Host(`ai.workspaced.online`)
+    - match: Host(`app.kewbi.ai`)
       kind: Rule
       services:
         - name: workspaced-ai-web

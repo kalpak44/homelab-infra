@@ -24,7 +24,7 @@ gitops/clusters/homelab/
     │   ├── mite-assistant-mcp/             # Mite time-tracking MCP server
     │   ├── capacity-planner/               # Capacity planner tool (Sablier scale-on-demand)
     │   ├── bunker-game-app/                # Bunker party game (Sablier scale-on-demand)
-    │   └── workspaced-ai/                  # own namespace; web app at the root, API under /api/v1/ (ai.workspaced.online), public site at workspaced.online, Kewbi concept behind basic auth at kewbi.workspaced.online
+    │   └── workspaced-ai/                  # own namespace; web app at the root, API under /api/v1/ (app.kewbi.ai), public site at kewbi.ai
     └── private/
         ├── private-home-page/               # Internal services dashboard
         └── headlamp/                        # Kubernetes dashboard (+ Trivy plugin: CVE board)
@@ -110,11 +110,8 @@ The optional AudD token is exposed to the app as `SONGRADAR_AUDD_API_TOKEN` by i
 | `database-name` | workspaced-ai database name |
 | `database-username` | PostgreSQL username |
 | `database-password` | PostgreSQL password |
-| `kewbi-username` | Basic auth user for kewbi.workspaced.online |
-| `kewbi-password` | Basic auth password for kewbi.workspaced.online |
 
-Its `ExternalSecret` exposes each `database-*` key as `WORKSPACED_DB_*` to the API; the
-`kewbi-*` pair becomes the `workspaced-ai-new-web-auth` basic-auth Secret Traefik checks.
+Its `ExternalSecret` exposes each `database-*` key as `WORKSPACED_DB_*` to the API.
 
 ### Manual k8s secret - `cloudflare-api-token` (namespace: `kube-system`)
 

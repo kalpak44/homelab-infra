@@ -9,7 +9,7 @@ spec:
   entryPoints:
     - public-web-secure
   routes:
-    - match: Host(`agent.workspaced.online`) && PathPrefix(`/api/v1/agent/`)
+    - match: Host(`agent.kewbi.ai`) && PathPrefix(`/api/v1/agent/`)
       kind: Rule
       services:
         - name: workspaced-ai-agent-hub

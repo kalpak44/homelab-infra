@@ -11,7 +11,7 @@ spec:
   entryPoints:
     - public-web-secure
   routes:
-    - match: Host(`ai.workspaced.online`) && PathPrefix(`/api/v1/`) && !PathPrefix(`/api/v1/actuator/prometheus`)
+    - match: Host(`app.kewbi.ai`) && PathPrefix(`/api/v1/`) && !PathPrefix(`/api/v1/actuator/prometheus`)
       kind: Rule
       middlewares:
         - name: workspaced-ai-forwarded-https

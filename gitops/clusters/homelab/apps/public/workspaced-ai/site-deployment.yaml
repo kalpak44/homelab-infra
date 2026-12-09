@@ -4,7 +4,7 @@ metadata:
   name: workspaced-ai-site
   namespace: workspaced-ai
 spec:
-  # Static files and no state, so two serve alike; one keeps workspaced.online up while the other is
+  # Static files and no state, so two serve alike; one keeps kewbi.ai up while the other is
   # replaced or its node is down.
   replicas: 2
   # A new pod is ready before an old one goes, so a rollout never leaves none serving.

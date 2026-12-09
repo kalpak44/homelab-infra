@@ -24,7 +24,7 @@ resource "auth0_action" "roles" {
   # Auth0 drops a custom claim unless it is namespaced to a URL of our own. The names travel in
   # the ID token so the app shows them without asking the Management API on every page.
   code = <<-EOT
-    const CLAIMS = "https://workspaced.online/";
+    const CLAIMS = "https://kewbi.ai/";
 
     exports.onExecutePostLogin = async (event, api) => {
       const metadata = event.user.user_metadata ?? {};

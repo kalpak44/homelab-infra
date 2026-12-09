@@ -325,10 +325,10 @@ list:
     @echo
     @echo "Stripe - one account per app, one dir per concern (just deploy stripe <account>/<concern>):"
     @printf "  %-30s %s\n" "workspaced/tax"                 "Workspaced AI (acct_1IAIb3ABYXXbGldT) · VAT rate"
-    @printf "  %-30s %s\n" "workspaced/webhooks"            "Workspaced AI (acct_1IAIb3ABYXXbGldT) · billing webhook → ai.workspaced.online"
+    @printf "  %-30s %s\n" "workspaced/webhooks"            "Workspaced AI (acct_1IAIb3ABYXXbGldT) · billing webhook → app.kewbi.ai"
     @echo
     @echo "Auth0 - one tenant per app (just deploy auth0 <tenant>):"
-    @printf "  %-30s %s\n" "workspaced"                     "workspaced.eu.auth0.com · sign-in for ai.workspaced.online, auth.workspaced.online, optional MFA, Mailjet mail"
+    @printf "  %-30s %s\n" "workspaced"                     "workspaced.eu.auth0.com · sign-in for app.kewbi.ai, auth.kewbi.ai, optional MFA, Mailjet mail"
     @echo
     @echo "GitHub - repo settings + DeepSeek maintenance agent (just deploy github <resource>):"
     @printf "  %-30s %s\n" "bunker-party"                   "kalpak44/bunker-party · same + SonarCloud gate pass + publish.yml (PR check, publish, deploy) + dependabot"

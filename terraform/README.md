@@ -24,6 +24,8 @@ terraform/
 │       │   ├── edge/        # WAF, apex→www redirect, zone settings
 │       │   ├── email/       # contact@ routing, Mailjet senders, SPF/DKIM/DMARC
 │       │   └── internal/    # every *.internal A record, one map
+│       ├── kewbi.ai/
+│       │   └── edge/        # WAF, zone settings
 │       └── workspaced.online/
 │           ├── edge/        # WAF, zone settings, Domain Connect key
 │           └── email/       # contact@, sales@, support@, investor@ → Gmail forwarding
@@ -38,9 +40,9 @@ terraform/
 ├── stripe/                  # one dir per Stripe account (one account per app), one state per concern
 │   └── workspaced/
 │       ├── tax/             # VAT rate
-│       └── webhooks/        # billing webhook → ai.workspaced.online
+│       └── webhooks/        # billing webhook → app.kewbi.ai
 └── auth0/                   # one dir per Auth0 tenant (one tenant per app)
-    └── workspaced/          # sign-in for ai.workspaced.online
+    └── workspaced/          # sign-in for app.kewbi.ai
 ```
 
 Each leaf directory has `versions.tf`, `providers.tf` and a `backend.tf` pointing at its own R2 key
