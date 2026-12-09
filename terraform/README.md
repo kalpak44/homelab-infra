@@ -25,7 +25,8 @@ terraform/
 │       │   ├── email/       # contact@ routing, Mailjet senders, SPF/DKIM/DMARC
 │       │   └── internal/    # every *.internal A record, one map
 │       ├── kewbi.ai/
-│       │   └── edge/        # WAF, zone settings
+│       │   ├── edge/        # WAF, zone settings
+│       │   └── email/       # contact@, sales@, support@, investor@ → Gmail forwarding, Mailjet
 │       └── workspaced.online/
 │           ├── edge/        # WAF, zone settings, Domain Connect key
 │           └── email/       # contact@, sales@, support@, investor@ → Gmail forwarding
