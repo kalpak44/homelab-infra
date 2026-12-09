@@ -25,7 +25,7 @@ variable "location" {
 variable "supervisor_image" {
   type        = string
   description = "Supervisor image pinned by digest, including the native watchdog bootstrap"
-  default     = "ghcr.io/kalpak44/kewbi-supervisor@sha256:1af4a0153eadd1317b19776e5ef342d985ec812c92d10bb14a9177fd83bd91e0"
+  default     = "ghcr.io/kalpak44/kewbi-supervisor@sha256:80d784736f8b91e20bf80e0b437130356701705df0918c8b7a4059ca998d7a68"
   validation {
     condition     = can(regex("^ghcr[.]io/kalpak44/kewbi-supervisor@sha256:[a-f0-9]{64}$", var.supervisor_image))
     error_message = "Use the immutable ghcr.io/kalpak44/kewbi-supervisor@sha256:<digest> reference."
