@@ -17,6 +17,10 @@
 ||eic.tv.wiselg.com^
 ! 2026-12-05 LG webOS ad/tracking endpoint; RPiList LG TV list
 ||www.ueiwsp.com^
+! 2026-12-09 LG webOS app telemetry host; strict LG vendor-list match
+||ngfts.tv.wiselg.com^
+! 2026-12-09 LG webOS app telemetry host; strict LG vendor-list match
+||bg.tv.wiselg.com^
 
 ! === telemetry ===
 
@@ -28,5 +32,9 @@
 ||iphonesubmissions.v.aaplimg.com^
 ! 2026-12-07 Apple diagnostics submission endpoint; HaGeZi native.apple exact-host match
 ||radarsubmissions.apple.com.akadns.net^
+! 2026-12-09 Apple analytics/telemetry endpoint; HaGeZi native.apple exact-host match
+||xp.apple.com^
 
 ! === malicious ===
+! 2026-12-09 Newly registered phishing SSO lookalike; HaGeZi threat-intelligence exact-host match
+||sso-fh.com^
