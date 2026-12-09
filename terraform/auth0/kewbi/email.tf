@@ -3,7 +3,7 @@
 resource "auth0_email_provider" "mailjet" {
   name                 = "smtp"
   enabled              = true
-  default_from_address = "noreply@workspaced.online"
+  default_from_address = "noreply@kewbi.ai"
 
   credentials {
     smtp_host = "in-v3.mailjet.com"
@@ -28,7 +28,7 @@ resource "auth0_email_template" "this" {
 
   template                = each.key
   enabled                 = true
-  from                    = "kewbi <noreply@workspaced.online>"
+  from                    = "kewbi <noreply@kewbi.ai>"
   subject                 = each.value.subject
   syntax                  = "liquid"
   url_lifetime_in_seconds = each.value.lifetime

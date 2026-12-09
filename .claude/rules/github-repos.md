@@ -180,13 +180,13 @@ template, while it still applies it only for our own account, so the API offers 
 in `KEWBI_DOMAIN_CONNECT_PROVIDERS` (by `providerId`, e.g. `cloudflare.com`) or for zones in
 `KEWBI_DOMAIN_CONNECT_TEST_ZONES`; add a provider there only after its go-live email.
 
-**`kewbi` sends mail through Mailjet as any `*@workspaced.online` address, and only sends.** The sender,
-its DKIM and the shared SPF record are in `terraform/cloudflare/zones/workspaced.online/email/mailjet.tf`; the API
+**`kewbi` sends mail through Mailjet as any `*@kewbi.ai` address, and only sends.** The sender,
+its DKIM and the shared SPF record are in `terraform/cloudflare/zones/kewbi.ai/email/mailjet.tf`; the API
 reuses the key pair Terraform manages that sender with, copied into `secret/kewbi-secrets` as `mailjet-api-key`
 and `mailjet-secret-key`. Admins send from Settings → Mail as one of the senders in the API's `mail_sender` table, each
 with its own signature and footer inside the site's header and footer; platform mail goes through
 `MailService.notify`, which sends as `noreply@` — no routing rule names it and the catch-all is
-off, so a reply bounces. A new address is two changes: its forwarding rule in `zones/workspaced.online/email/main.tf`
+off, so a reply bounces. A new address is two changes: its forwarding rule in `zones/kewbi.ai/email/main.tf`
 and a `mail_sender` row in a migration, or it receives without being offered as a sender. Inbound stays on Email Routing's forwarding to Gmail. Rotating the account's keys means updating Vault too,
 or sending answers 502 while Terraform still works.
 

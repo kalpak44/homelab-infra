@@ -1,6 +1,6 @@
 resource "auth0_tenant" "this" {
   friendly_name   = "kewbi"
-  support_email   = "support@workspaced.online"
+  support_email   = "support@kewbi.ai"
   support_url     = "https://kewbi.ai"
   enabled_locales = ["en"]
 
