@@ -17,9 +17,9 @@
 ||eic.tv.wiselg.com^
 ! 2026-12-05 LG webOS ad/tracking endpoint; RPiList LG TV list
 ||www.ueiwsp.com^
-! 2026-12-09 LG webOS app telemetry host; strict LG vendor-list match
+! 2026-12-09 LG webOS app telemetry host; sibling of an RPiList LG TV tracker
 ||ngfts.tv.wiselg.com^
-! 2026-12-09 LG webOS app telemetry host; strict LG vendor-list match
+! 2026-12-09 LG webOS app telemetry host; sibling of an RPiList LG TV tracker
 ||bg.tv.wiselg.com^
 
 ! === telemetry ===
