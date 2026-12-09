@@ -46,7 +46,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: site
-          image: ghcr.io/kalpak44/kewbi-site:8ae61a5
+          image: ghcr.io/kalpak44/kewbi-site:fafa291
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
