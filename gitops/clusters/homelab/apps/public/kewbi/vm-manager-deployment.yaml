@@ -69,13 +69,12 @@ spec:
             # The newest image build, which has the supervisor installed.
             - name: KEWBI_HETZNER_IMAGE_SELECTOR
               value: image=workspace-vm
-            # workspaced.online, where each VM is published as <vm id>.vm.workspaced.online.
-            # The image defaults to vm.kewbi.ai; both values move together once the Cloudflare
-            # token in kewbi-vm-manager-secrets can edit DNS on kewbi.ai.
+            # kewbi.ai, where each VM is published as <vm id>.vm.kewbi.ai. VMs created before
+            # the move keep their names under vm.workspaced.online, which is left in place.
             - name: KEWBI_CLOUDFLARE_ZONE_ID
-              value: f50d5e37234c6b48f3d9522174209184
+              value: 6290e30f26da55531dd6296aef79a7a5
             - name: KEWBI_VM_DNS_DOMAIN
-              value: vm.workspaced.online
+              value: vm.kewbi.ai
             # Independent supervisor rollout. Set an approved full commit SHA and the two
             # checksums from its trusted release build, then unpause for selected VM IDs.
             - name: KEWBI_SUPERVISOR_PAUSED
