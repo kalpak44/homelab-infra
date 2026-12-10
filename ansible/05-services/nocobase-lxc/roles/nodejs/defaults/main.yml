@@ -1,9 +1,9 @@
 ---
 # NocoBase's production runtime. The upstream Linux archive is checksum-pinned and
 # switched through the existing /usr/local/lib/nodejs/current symlink.
-nocobase_node_version: "26.14.0"
+nocobase_node_version: "26.15.0"
 nocobase_node_archive: "node-v{{ nocobase_node_version }}-linux-x64.tar.xz"
-nocobase_node_sha256: "9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1"
+nocobase_node_sha256: "8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6"
 nocobase_yarn_version: "1.22.22"
 nocobase_node_base_dir: /usr/local/lib/nodejs
 nocobase_node_install_dir: "{{ nocobase_node_base_dir }}/v{{ nocobase_node_version }}"
