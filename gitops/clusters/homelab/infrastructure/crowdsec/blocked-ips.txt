@@ -735,3 +735,111 @@
 129.221.232.209
 # 2026-12-09 Palo Alto Cortex Xpanse scanner on www; unauthorized scan, denied
 147.185.132.54
+# 2026-12-11 ReconX scanner UA on kewbi.ai, www.kewbi.ai +1; 5,344 requests, 5,344 denied
+195.178.110.101
+# 2026-12-11 WP-Safe-Scanner scanner UA on www.pavel-usanli.online; 39 requests, 38 denied
+103.59.160.18
+# 2026-12-11 MerchantSecurityScanner scanner UA on www.pavel-usanli.online; 44 requests, 43 denied
+52.11.179.25
+# 2026-12-11 LeakIX l9scan scanner UA on agent.kewbi.ai; 33 requests, 33 denied
+143.110.217.244
+# 2026-12-11 LeakIX l9scan scanner UA on agent.kewbi.ai; 33 requests, 33 denied
+206.81.24.74
+# 2026-12-11 LeakIX l9scan scanner UA on app.kewbi.ai; 31 requests, 29 denied
+206.189.19.19
+# 2026-12-11 WebsiteBusinessScanner scanner UA on www.pavel-usanli.online; 8 requests
+2604:a00:3:11:125::1
+# 2026-12-11 ModatScanner scanner UA on kewbi.ai; 5 requests, 1 denied
+85.217.149.45
+# 2026-12-11 ModatScanner scanner UA on app.kewbi.ai; 3 requests, 1 denied
+85.217.149.4
+# 2026-12-11 LeakIX l9scan scanner UA on app.kewbi.ai; 2 requests
+2a03:b0c0:3:d0::20:e001
+# 2026-12-11 InternetMeasurement scanner UA on www.kewbi.ai, kewbi.ai; 2 requests
+87.236.176.159
+# 2026-12-11 InternetMeasurement scanner UA on www.kewbi.ai, kewbi.ai; 2 requests, 1 denied
+185.247.137.174
+# 2026-12-11 InternetMeasurement scanner UA on www.kewbi.ai, kewbi.ai; 2 requests, 1 denied
+64.227.108.146
+# 2026-12-11 ModatScanner scanner UA on agent.kewbi.ai; 1 request, 1 denied
+85.217.149.28
+# 2026-12-11 CibraxScanner scanner UA on kewbi.ai; 1 request, 1 denied
+178.105.99.125
+# 2026-12-11 CoinCreatorScanner scanner UA on kewbi.ai; 1 request
+77.216.216.253
+# 2026-12-11 Palo Alto Cortex Xpanse scanner UA on bunker.pavel-usanli.online; 1 request, 1 denied
+198.235.24.54
+# 2026-12-11 Palo Alto Cortex Xpanse scanner UA on www.pavel-usanli.online; 1 request, 1 denied
+205.210.31.81
+# 2026-12-11 Palo Alto Cortex Xpanse scanner UA on bunker.pavel-usanli.online; 1 request, 1 denied
+205.210.31.44
+# 2026-12-11 TruffleHog keyer scanner UA on kewbi.ai; 1 request
+103.23.202.202
+# 2026-12-11 LeakIX l9scan scanner UA on agent.kewbi.ai; 1 request, 1 denied
+2a03:b0c0:1:d0::c6d:c001
+# 2026-12-11 LeakIX l9scan scanner UA on agent.kewbi.ai; 1 request, 1 denied
+2a03:b0c0:1:d0::c66:2001
+# 2026-12-11 Palo Alto Cortex Xpanse scanner UA on www.pavel-usanli.online; 1 request, 1 denied
+198.235.24.114
+# 2026-12-11 LeakIX l9scan scanner UA on www.kewbi.ai; 1 request
+2a03:b0c0:1:d0::d83:3001
+# 2026-12-11 InternetMeasurement scanner UA on agent.kewbi.ai; 1 request, 1 denied
+185.247.137.150
+# 2026-12-11 InternetMeasurement scanner UA on app.kewbi.ai; 1 request
+87.236.176.87
+# 2026-12-11 InternetMeasurement scanner UA on app.kewbi.ai; 1 request
+87.236.176.177
+# 2026-12-11 InternetMeasurement scanner UA on app.kewbi.ai; 1 request, 1 denied
+195.96.139.104
+# 2026-12-11 InternetMeasurement scanner UA on kewbi.ai; 1 request
+87.236.176.97
+# 2026-12-11 InternetMeasurement scanner UA on kewbi.ai; 1 request
+195.96.139.202
+# 2026-12-11 InternetMeasurement scanner UA on kewbi.ai; 1 request
+87.236.176.21
+# 2026-12-11 InternetMeasurement scanner UA on kewbi.ai; 1 request, 1 denied
+185.247.137.44
+# 2026-12-11 InternetMeasurement scanner UA on kewbi.ai; 1 request, 1 denied
+107.170.65.169
+# 2026-12-11 1,648 requests on www.pavel-usanli.online, bunker.pavel-usanli.online; 845 secret-file, 191 backup, 69 PHP probes, 1,647 denied
+34.76.15.11
+# 2026-12-11 1,126 requests on app.kewbi.ai, kewbi.ai; 564 secret-file, 138 backup, 46 PHP probes, 1,126 denied
+34.62.211.115
+# 2026-12-11 1,085 requests on www.pavel-usanli.online; 563 secret-file, 122 backup, 46 PHP probes, 1,084 denied
+35.233.49.34
+# 2026-12-11 548 requests on app.kewbi.ai; 422 secret-file, 66 diagnostic, 18 PHP probes, 548 denied
+34.118.61.62
+# 2026-12-11 548 requests on www.kewbi.ai; 422 secret-file, 66 diagnostic, 18 PHP probes, 548 denied
+35.220.251.115
+# 2026-12-11 548 requests on agent.kewbi.ai; 422 secret-file, 66 diagnostic, 18 PHP probes, 548 denied
+34.116.163.72
+# 2026-12-11 548 requests on kewbi.ai; 422 secret-file, 66 diagnostic, 18 PHP probes, 548 denied
+34.175.34.169
+# 2026-12-11 274 requests on mite-assistant.pavel-usanli.online; 211 secret-file, 33 diagnostic, 9 PHP probes, 274 denied
+34.180.86.254
+# 2026-12-11 194 requests on www.pavel-usanli.online; 165 PHP, 19 CMS, 1 diagnostic probes, 194 denied
+95.111.212.14
+# 2026-12-11 169 requests on www.kewbi.ai, kewbi.ai; 133 secret-file, 19 diagnostic, 9 PHP probes, 165 denied
+98.83.221.61
+# 2026-12-11 167 requests on kewbi.ai; 133 secret-file, 19 diagnostic, 9 PHP probes, 166 denied
+54.225.31.63
+# 2026-12-11 167 requests on agent.kewbi.ai; 133 secret-file, 19 diagnostic, 9 PHP probes, 167 denied
+35.89.56.157
+# 2026-12-11 165 requests on www.pavel-usanli.online; 133 secret-file, 19 diagnostic, 9 PHP probes, 165 denied
+52.70.70.52
+# 2026-12-11 165 requests on www.pavel-usanli.online; 133 secret-file, 19 diagnostic, 9 PHP probes, 165 denied
+43.152.242.196
+# 2026-12-11 177 requests on app.kewbi.ai; 30 secret-file, 18 diagnostic, 16 backup probes, 177 denied
+93.123.109.163
+# 2026-12-11 39 requests on kewbi.ai; 32 secret-file, 4 VCS probes, 37 denied
+103.101.85.48
+# 2026-12-11 72 requests on agent.kewbi.ai, kewbi.ai; 23 secret-file, 4 VCS, 3 diagnostic probes, 72 denied
+61.111.250.85
+# 2026-12-11 29 requests on kewbi.ai; 23 PHP, 6 CMS probes, 29 denied
+178.128.53.109
+# 2026-12-11 29 requests on www.pavel-usanli.online; 23 PHP, 6 CMS probes, 29 denied
+146.190.105.227
+# 2026-12-11 19 requests on bunker.pavel-usanli.online; 17 CMS probes, 17 denied
+35.190.182.36
+# 2026-12-11 19 requests on bunker.pavel-usanli.online; 17 CMS probes, 17 denied
+35.223.75.60
