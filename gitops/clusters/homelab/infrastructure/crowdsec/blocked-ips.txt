@@ -843,3 +843,39 @@
 35.190.182.36
 # 2026-12-11 19 requests on bunker.pavel-usanli.online; 17 CMS probes, 17 denied
 35.223.75.60
+# 2026-12-11 Vite /console/@fs/proc/self/environ exploit probe; 79 requests, 50 denied
+62.171.143.220
+# 2026-12-11 Vite /console/@fs/proc/self/environ exploit probe; 79 requests, 50 denied
+145.239.11.233
+# 2026-12-11 Vite /console/@fs/proc/self/environ exploit probe; 75 requests, 49 denied
+207.180.212.210
+# 2026-12-11 Vite /console/@fs/proc/self/environ exploit probe; 79 requests, 48 denied
+78.47.250.162
+# 2026-12-11 Vite /console/@fs/proc/self/environ exploit probe; 38 requests, 20 denied
+80.241.213.94
+# 2026-12-11 Seven prefixed WordPress json2.js probes on www in 58s; all denied
+188.166.235.115
+# 2026-12-11 Seven prefixed WordPress json2.js probes on www in 44s; all denied
+168.144.133.41
+# 2026-12-11 Seven prefixed WordPress json2.js probes on kewbi in 90s; all denied
+165.232.160.38
+# 2026-12-11 Six prefixed WordPress json2.js probes on www in 2m31s; all denied
+159.223.91.238
+# 2026-12-11 7 secret-file and API probes on kewbi in 14s; all denied
+104.207.77.49
+# 2026-12-11 Seven .git/HEAD probes across four kewbi hosts; all denied
+34.138.184.139
+# 2026-12-11 Four .env probes across three kewbi hosts; all denied
+34.148.225.107
+# 2026-12-11 Three .env probes across three kewbi hosts; all denied
+129.159.56.14
+# 2026-12-11 Nine credential and VCS probes across four hosts; all denied
+45.138.12.204
+# 2026-12-11 CMSFingerprint scanner UA probing WordPress, Joomla, Drupal and PHP paths; 6 denied
+163.52.135.46
+# 2026-12-11 Ten identical secret-file, API and VCS probes on app.kewbi in under 1s; all denied
+46.151.182.148
+# 2026-12-11 Ten identical secret-file, API and VCS probes on agent.kewbi in 1s; all denied
+46.151.182.93
+# 2026-12-11 Ten identical secret-file, API and VCS probes on www.kewbi in 1s; all denied
+46.151.182.7
