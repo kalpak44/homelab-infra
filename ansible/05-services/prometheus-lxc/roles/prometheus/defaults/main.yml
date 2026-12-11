@@ -1,5 +1,5 @@
 ---
-prometheus_version: "3.16.0"
+prometheus_version: "3.17.0"
 node_exporter_version: "1.13.1"
 blackbox_exporter_version: "0.30.0"
 
