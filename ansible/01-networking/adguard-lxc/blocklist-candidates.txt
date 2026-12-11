@@ -21,6 +21,8 @@
 ||ngfts.tv.wiselg.com^
 ! 2026-12-09 LG webOS app telemetry host; sibling of an RPiList LG TV tracker
 ||bg.tv.wiselg.com^
+! 2026-12-11 Facebook SDK/event-tracking endpoint; EasyPrivacy exact-host match
+||connect.facebook.net^
 
 ! === telemetry ===
 
@@ -34,6 +36,10 @@
 ||radarsubmissions.apple.com.akadns.net^
 ! 2026-12-09 Apple analytics/telemetry endpoint; HaGeZi native.apple exact-host match
 ||xp.apple.com^
+! 2026-12-11 Windows and Office telemetry endpoint; HaGeZi native.winoffice exact-host match
+||self.events.data.microsoft.com^
+! 2026-12-11 SonarSource product telemetry endpoint; EasyPrivacy exact-host match
+||events.sonardata.io^
 
 ! === malicious ===
 ! 2026-12-09 Newly registered phishing SSO lookalike; HaGeZi threat-intelligence exact-host match
