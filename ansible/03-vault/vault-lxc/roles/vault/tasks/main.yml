@@ -79,6 +79,15 @@
     state: present
   when: vault_tls_enabled
 
+- name: Require a Cloudflare API token before writing DNS-01 credentials
+  ansible.builtin.assert:
+    that:
+      - cloudflare_api_token | length > 0
+    fail_msg: >-
+      CLOUDFLARE_API_TOKEN is empty; refusing to overwrite the certbot
+      credentials and break certificate renewal.
+  when: vault_tls_enabled
+
 - name: Deploy Cloudflare credentials for certbot
   ansible.builtin.copy:
     dest: /etc/letsencrypt/cloudflare.ini
