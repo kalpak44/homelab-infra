@@ -879,3 +879,40 @@
 46.151.182.93
 # 2026-12-11 Ten identical secret-file, API and VCS probes on www.kewbi in 1s; all denied
 46.151.182.7
+
+# 2026-12-12 274 denied requests on www; 203 secret-file, 39 PHP, 2 CMS and 1 VCS probes; http-error-burst/threshold, sensitive-files and http-probing alerts
+35.233.215.211
+# 2026-12-12 167 denied requests on mite-assistant; 132 secret-file, 27 PHP and 1 VCS probes; http-error-threshold, sensitive-files and http-probing alerts
+129.28.36.167
+# 2026-12-12 138 requests across four hosts, 131 denied; WordPress/content/admin probes; repeated http-probing alerts
+141.98.11.91
+# 2026-12-12 57 requests on kewbi, 56 denied; 21 secret-file and 10 PHP probes; http-error, sensitive-files and CVE probing alerts
+5.182.209.107
+# 2026-12-12 38 WordPress tenant-path/xmlrpc probes on kewbi and agent.kewbi; all 403/404; 34 wordpress-discovery and 22 http-probing alerts
+35.222.149.3
+# 2026-12-12 15 nested PHP/cache probes on www; all denied; bad-user-agent evidence
+201.79.109.151
+# 2026-12-12 19 WordPress tenant-path probes on www in 5s; 17 denied; 17 wordpress-discovery and 11 http-probing alerts
+136.114.233.88
+# 2026-12-12 same 19-request WordPress tenant-path pattern as 136.114.233.88; 17 denied; wordpress-discovery and http-probing alerts
+136.70.104.227
+# 2026-12-12 four prefixed WordPress json2.js probes on www in 10s with rotated UAs; all denied
+165.22.98.4
+# 2026-12-12 WordPress webshell path probe on www with ALittle Client UA; denied; paired with 64.89.161.160
+64.89.161.90
+# 2026-12-12 WordPress theme exploit path probe on www with ALittle Client UA; denied; paired with 64.89.161.90
+64.89.161.160
+# 2026-12-12 InternetMeasurement scanner UA on kewbi; unauthorized scanner; 1 request
+87.236.176.244
+# 2026-12-12 InternetMeasurement scanner UA on kewbi; unauthorized scanner; 1 request
+87.236.176.234
+# 2026-12-12 InternetMeasurement scanner UA on kewbi; unauthorized scanner; 1 request
+87.236.176.142
+# 2026-12-12 InternetMeasurement scanner UA on kewbi; unauthorized scanner; 1 request
+195.96.139.81
+# 2026-12-12 InternetMeasurement scanner UA on kewbi; unauthorized scanner; 1 request
+195.96.139.103
+# 2026-12-12 Palo Alto Cortex Xpanse scanner UA on www; unauthorized scanner; 1 request
+205.210.31.39
+# 2026-12-12 Palo Alto Cortex Xpanse scanner UA on bunker; unauthorized scanner; 1 request
+205.210.31.136
