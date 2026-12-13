@@ -249,7 +249,7 @@ spec:
         # fails to load, so a stale module path here also takes the crowdsec bouncer down.
         sablier:
           moduleName: "github.com/sablierapp/sablier-traefik-plugin"
-          version: "v1.5.1"
+          version: "v1.6.0"
 
     volumes:
       - name: crowdsec-bouncer-secret
