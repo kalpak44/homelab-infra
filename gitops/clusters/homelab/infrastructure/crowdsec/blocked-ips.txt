@@ -916,3 +916,44 @@
 205.210.31.39
 # 2026-12-12 Palo Alto Cortex Xpanse scanner UA on bunker; unauthorized scanner; 1 request
 205.210.31.136
+# 2026-12-13 1,122 requests on planner over 3h42m; 1,057 4xx with 460 secret-file,
+# 136 backup, 66 PHP and 18 VCS probes
+34.53.198.30
+# 2026-12-13 273 secret-file and PHP probes on planner in 2m40s; all denied
+34.38.208.105
+# 2026-12-13 167 secret-file and PHP probes on mite-assistant in 63s; all denied
+118.24.202.96
+# 2026-12-13 165 secret-file and PHP probes on www in 4m40s; all denied
+154.8.226.97
+# 2026-12-12 coordinated four-source burst on bunker; 98 requests, 98 4xx, 25
+# secret-file and source-tree probes
+91.92.47.45
+# 2026-12-12 coordinated four-source burst on bunker; 93 requests, 74 4xx, 31
+# secret-file and source-tree probes
+91.92.47.46
+# 2026-12-12 coordinated four-source burst on bunker; 93 requests, 76 4xx, 33
+# secret-file and source-tree probes
+91.92.47.47
+# 2026-12-12 coordinated four-source burst on bunker; 94 requests, 74 4xx, 28
+# secret-file and source-tree probes
+91.92.47.48
+# 2026-12-13 Leakix l9scan User-Agent; 31 path probes on www, 29 4xx
+159.89.127.165
+# 2026-12-13 Leakix l9scan User-Agent; 31 path probes on www, 29 4xx
+209.38.248.17
+# 2026-12-12 identical 19-request WordPress tenant-discovery burst on kewbi; 17 denied
+136.67.39.204
+# 2026-12-12 identical 19-request WordPress tenant-discovery burst on app.kewbi; 17 denied
+35.190.160.161
+# 2026-12-13 six prefixed WordPress json2.js probes on www in 41s; all denied
+178.128.218.78
+# 2026-12-12 .env, .aws/credentials and aws-exports.js probes on mite-assistant over 3h; all denied
+154.54.101.4
+# 2026-12-13 .env and config.js probes on www in one burst; all denied
+45.138.12.19
+# 2026-12-12 WordPress and Joomla asset probes on www with a generic Go client; all denied
+155.2.215.69
+# 2026-12-12 wp-json and wp-login probes on www in one second; all denied
+45.148.10.151
+# 2026-12-13 repeated wp-json/batch/v1 probes on www; all denied
+134.209.121.188

@@ -40,6 +40,8 @@
 ||self.events.data.microsoft.com^
 ! 2026-12-11 SonarSource product telemetry endpoint; EasyPrivacy exact-host match
 ||events.sonardata.io^
+! 2026-12-13 Apple diagnostics upload endpoint; HaGeZi native.apple exact-host match
+||iphonesubmissions.apple.com^
 
 ! === malicious ===
 ! 2026-12-09 Newly registered phishing SSO lookalike; HaGeZi threat-intelligence exact-host match
