@@ -17,6 +17,26 @@
     group: root
     mode: "0644"
 
+# AdGuard does not send mail. Keep the base image's loopback-only Postfix from
+# leaving a failed unit after package-triggered lifecycle events.
+- name: Disable unused loopback-only Postfix instance
+  ansible.builtin.systemd_service:
+    name: postfix@-.service
+    enabled: false
+
+- name: Check for a stale Postfix failure
+  ansible.builtin.command:
+    cmd: systemctl is-failed --quiet postfix@-.service
+  register: adguard_postfix_failed
+  changed_when: false
+  failed_when: adguard_postfix_failed.rc not in [0, 1]
+
+- name: Clear the stale Postfix failure
+  ansible.builtin.command:
+    cmd: systemctl reset-failed postfix@-.service
+  when: adguard_postfix_failed.rc == 0
+  changed_when: true
+
 - name: Require the repository slug for the Homelab blocklist subscription
   ansible.builtin.assert:
     that:
