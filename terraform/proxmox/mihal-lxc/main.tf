@@ -14,7 +14,7 @@ module "lxc" {
   ip_address = "192.168.1.9/24"
   gateway    = "192.168.1.1"
 
-  cpu_cores    = 1
+  cpu_cores    = 2
   memory_mb    = 512
   disk_size_gb = 20
 

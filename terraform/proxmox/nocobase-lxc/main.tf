@@ -1,31 +1,14 @@
 locals {
   node_name = "proxmox"
   lan_cidr  = "192.168.0.0/16"
-  key_dir   = "${path.module}/.ssh"
 }
 
-# Dedicated keypair for this container, generated on first apply.
-#
-# The private key is stored in the Terraform state on R2 — treat that state as
-# the secret of record. The files below are a local convenience copy; a CI apply
-# writes them into the runner's throwaway workspace, so recover them instead with
+# Dedicated keypair for this container, generated on first apply. The private key
+# is stored in the Terraform state on R2 — treat that state as the secret of
+# record and recover it with:
 #   just output proxmox nocobase-lxc ssh_private_key
 resource "tls_private_key" "ssh" {
   algorithm = "ED25519"
-}
-
-resource "local_sensitive_file" "ssh_private_key" {
-  filename             = "${local.key_dir}/id_ed25519"
-  content              = tls_private_key.ssh.private_key_openssh
-  file_permission      = "0600"
-  directory_permission = "0700"
-}
-
-resource "local_file" "ssh_public_key" {
-  filename             = "${local.key_dir}/id_ed25519.pub"
-  content              = "${trimspace(tls_private_key.ssh.public_key_openssh)} nocobase@deepcraft\n"
-  file_permission      = "0644"
-  directory_permission = "0700"
 }
 
 module "lxc" {
@@ -36,8 +19,7 @@ module "lxc" {
   hostname         = "nocobase"
   template_file_id = var.lxc_template_file_id
 
-  # Parked until it is needed again; set true and apply to bring it back with its data.
-  started = false
+  started = true
 
   ip_address = "192.168.1.5/24"
   gateway    = "192.168.1.1"
