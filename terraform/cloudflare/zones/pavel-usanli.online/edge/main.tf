@@ -1,3 +1,5 @@
 data "cloudflare_zone" "this" {
-  name = "pavel-usanli.online"
+  filter = {
+    name = "pavel-usanli.online"
+  }
 }

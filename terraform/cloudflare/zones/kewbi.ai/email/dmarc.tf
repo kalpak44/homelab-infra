@@ -2,9 +2,15 @@
 # rule to reject it by. SPF and DKIM are in mailjet.tf.
 # Quarantine rather than reject: Mailjet aligns on DKIM alone, so a broken signature
 # should reach the spam folder, not bounce.
-resource "cloudflare_record" "dmarc" {
+resource "cloudflare_dns_record" "dmarc" {
   zone_id = data.cloudflare_zone.this.id
-  name    = "_dmarc"
+  name    = "_dmarc.kewbi.ai"
   type    = "TXT"
   content = "\"v=DMARC1; p=quarantine; rua=mailto:support@kewbi.ai\""
+  ttl     = 1
+}
+
+moved {
+  from = cloudflare_record.dmarc
+  to   = cloudflare_dns_record.dmarc
 }

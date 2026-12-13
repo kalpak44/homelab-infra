@@ -1,5 +1,7 @@
 data "cloudflare_zone" "this" {
-  name = "pavel-usanli.online"
+  filter = {
+    name = "pavel-usanli.online"
+  }
 }
 
 # LAN-only names, resolved by AdGuard from these unproxied records. key = the label before
@@ -31,7 +33,7 @@ locals {
   }
 }
 
-resource "cloudflare_record" "internal" {
+resource "cloudflare_dns_record" "internal" {
   for_each = local.internal_records
 
   zone_id = data.cloudflare_zone.this.id
@@ -39,4 +41,10 @@ resource "cloudflare_record" "internal" {
   content = each.value
   type    = "A"
   proxied = false
+  ttl     = 1
+}
+
+moved {
+  from = cloudflare_record.internal
+  to   = cloudflare_dns_record.internal
 }

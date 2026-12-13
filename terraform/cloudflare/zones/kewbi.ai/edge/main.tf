@@ -1,3 +1,5 @@
 data "cloudflare_zone" "this" {
-  name = "kewbi.ai"
+  filter = {
+    name = "kewbi.ai"
+  }
 }

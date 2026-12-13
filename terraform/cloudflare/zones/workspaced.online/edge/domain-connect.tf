@@ -11,7 +11,7 @@ locals {
   ]
 }
 
-resource "cloudflare_record" "domain_connect_key" {
+resource "cloudflare_dns_record" "domain_connect_key" {
   count = length(local.domain_connect_key_parts)
 
   zone_id = data.cloudflare_zone.this.id
@@ -19,4 +19,9 @@ resource "cloudflare_record" "domain_connect_key" {
   type    = "TXT"
   content = "p=${count.index + 1},a=RS256,d=${local.domain_connect_key_parts[count.index]}"
   ttl     = 3600
+}
+
+moved {
+  from = cloudflare_record.domain_connect_key
+  to   = cloudflare_dns_record.domain_connect_key
 }

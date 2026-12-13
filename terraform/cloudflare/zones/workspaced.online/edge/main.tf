@@ -1,3 +1,5 @@
 data "cloudflare_zone" "this" {
-  name = "workspaced.online"
+  filter = {
+    name = "workspaced.online"
+  }
 }

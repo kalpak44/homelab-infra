@@ -1,12 +1,18 @@
 data "cloudflare_zone" "this" {
-  name = "workspaced.online"
+  filter = {
+    name = "workspaced.online"
+  }
 }
 
-# Enabling routing makes Cloudflare create the zone's MX records and its first SPF record,
-# which mailjet.tf has since adopted.
+import {
+  to = cloudflare_email_routing_settings.this
+  id = data.cloudflare_zone.this.id
+}
+
+# Enabling routing made Cloudflare create the zone's MX records and its first SPF record,
+# which mailjet.tf has since adopted. v5 exposes the enabled state as read-only.
 resource "cloudflare_email_routing_settings" "this" {
   zone_id = data.cloudflare_zone.this.id
-  enabled = true
 }
 
 # Destinations are account-level addresses, verified and managed in
@@ -27,16 +33,16 @@ resource "cloudflare_email_routing_rule" "forward" {
   enabled  = true
   priority = 1
 
-  matcher {
+  matchers = [{
     type  = "literal"
     field = "to"
     value = "${each.key}@workspaced.online"
-  }
+  }]
 
-  action {
+  actions = [{
     type  = "forward"
     value = [each.value]
-  }
+  }]
 
   depends_on = [cloudflare_email_routing_settings.this]
 }

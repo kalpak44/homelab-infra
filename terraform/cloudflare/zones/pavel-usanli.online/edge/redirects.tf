@@ -15,29 +15,22 @@ resource "cloudflare_ruleset" "redirects" {
   kind  = "zone"
   phase = "http_request_dynamic_redirect"
 
-  rules {
-    ref         = "apex_to_www"
-    action      = "redirect"
-    description = "Apex to www"
-    enabled     = true
-
-    # Scheme-independent: this matches the plain-HTTP request too, and the absolute
-    # https target below lands it on www in one hop instead of bouncing through
-    # always_use_https first.
-    expression = "(http.host eq \"pavel-usanli.online\")"
-
-    action_parameters {
-      from_value {
-        status_code = 301
-
-        # The path is carried by the expression, the query string by the flag below —
-        # appending http.request.uri instead would duplicate the query.
-        target_url {
-          expression = "concat(\"https://www.pavel-usanli.online\", http.request.uri.path)"
+  rules = [
+    {
+      ref         = "apex_to_www"
+      action      = "redirect"
+      description = "Apex to www"
+      enabled     = true
+      expression  = "(http.host eq \"pavel-usanli.online\")"
+      action_parameters = {
+        from_value = {
+          status_code           = 301
+          preserve_query_string = true
+          target_url = {
+            expression = "concat(\"https://www.pavel-usanli.online\", http.request.uri.path)"
+          }
         }
-
-        preserve_query_string = true
       }
     }
-  }
+  ]
 }
