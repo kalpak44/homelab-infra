@@ -19,18 +19,13 @@
 # issue this repo cannot fix. Identity login is the well-trodden path instead.
 
 data "cloudflare_zone" "this" {
-  name = "pavel-usanli.online"
+  filter = {
+    name = "pavel-usanli.online"
+  }
 }
 
 locals {
-  account_id = data.cloudflare_zone.this.account_id
-
-  # cloudflare_zero_trust_access_application.warp_enrollment in
-  # cloudflare/tunnels/homelab. The account allows exactly one Access
-  # Application of type "warp" (device enrollment), so this dir attaches its
-  # own policy to that existing one by static ID instead of redeclaring it —
-  # the same static-reference pattern used for shared Proxmox template IDs.
-  warp_enrollment_app_id = "54851aa1-4ec8-4217-9518-252673b4d34d"
+  account_id = data.cloudflare_zone.this.account.id
 }
 
 resource "random_bytes" "tunnel_secret" {
@@ -38,28 +33,32 @@ resource "random_bytes" "tunnel_secret" {
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "mihal" {
-  account_id = local.account_id
-  name       = "mihal-lxc"
-  secret     = random_bytes.tunnel_secret.base64
+  account_id    = local.account_id
+  name          = "mihal-lxc"
+  tunnel_secret = random_bytes.tunnel_secret.base64
+}
+
+import {
+  to = cloudflare_zero_trust_tunnel_cloudflared_config.mihal
+  id = "${local.account_id}/3c9d4b08-58f4-4a34-a554-0eebb1349070"
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared_config" "mihal" {
   account_id = local.account_id
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.mihal.id
 
-  config {
-    warp_routing {
-      enabled = true
-    }
-
-    # catch-all required by Cloudflare; this tunnel carries no public ingress.
-    ingress_rule {
-      service = "http_status:404"
-    }
+  config = {
+    # Catch-all required by Cloudflare; this tunnel carries no public ingress.
+    ingress = [{ service = "http_status:404" }]
   }
 }
 
-resource "cloudflare_zero_trust_tunnel_route" "mihal" {
+import {
+  to = cloudflare_zero_trust_tunnel_cloudflared_route.mihal
+  id = "${local.account_id}/2e62a3b3-b91f-4a05-a6fa-428261c722b9"
+}
+
+resource "cloudflare_zero_trust_tunnel_cloudflared_route" "mihal" {
   account_id = local.account_id
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.mihal.id
   network    = "192.168.1.9/32"
@@ -70,42 +69,25 @@ resource "cloudflare_zero_trust_tunnel_route" "mihal" {
 # members) already exists — enrollment logs in with the same email/password
 # used for the Cloudflare dashboard, so no separate identity provider is set
 # up here.
-resource "cloudflare_zero_trust_access_policy" "mihal" {
-  account_id     = local.account_id
-  application_id = local.warp_enrollment_app_id
-  name           = "mihal-lxc identity login"
-  precedence     = 2
-  decision       = "allow"
-
-  include {
-    email = ["kalpakus@gmail.com"]
-  }
-}
 
 # Non-default device profile, matched to the one account member who enrolls
-# for mihal-lxc access.
-resource "cloudflare_zero_trust_device_profiles" "mihal" {
+# for mihal-lxc access. "include" mode, not "exclude": this profile's only
+# entry IS its entire routing table, so matching devices send every other
+# destination direct to the internet instead of through a Cloudflare tunnel.
+import {
+  to = cloudflare_zero_trust_device_custom_profile.mihal
+  id = "${local.account_id}/79d0cd97-0925-4079-86f1-9d3239566e40"
+}
+
+resource "cloudflare_zero_trust_device_custom_profile" "mihal" {
   account_id  = local.account_id
   name        = "mihal-lxc"
   description = "Devices enrolled by kalpakus@gmail.com for mihal-lxc access"
   precedence  = 10
   enabled     = true
   match       = "identity.email == \"kalpakus@gmail.com\""
-}
-
-# "include" mode, not "exclude": this profile's only entry IS its entire
-# routing table. A device matching it gets 192.168.1.9/32 over WARP and
-# sends everything else — including nocobase-lxc's 192.168.1.5 — direct to
-# the internet, bypassing Cloudflare entirely. That is what makes this
-# isolated: the default profile's carve-out in tunnels/homelab/warp.tf is
-# never consulted for a device on this profile.
-resource "cloudflare_zero_trust_split_tunnel" "mihal" {
-  account_id = local.account_id
-  policy_id  = cloudflare_zero_trust_device_profiles.mihal.id
-  mode       = "include"
-
-  tunnels {
+  include = [{
     address     = "192.168.1.9/32"
     description = "mihal-lxc"
-  }
+  }]
 }

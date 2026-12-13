@@ -9,8 +9,12 @@ output "tunnel_cname" {
 
 output "tunnel_token" {
   description = "Token passed to cloudflared via TUNNEL_TOKEN env var or service install"
-  value       = cloudflare_zero_trust_tunnel_cloudflared.homelab.tunnel_token
-  sensitive   = true
+  value = base64encode(jsonencode({
+    a = data.cloudflare_zone.this.account.id
+    t = cloudflare_zero_trust_tunnel_cloudflared.homelab.id
+    s = random_bytes.tunnel_secret.base64
+  }))
+  sensitive = true
 }
 
 output "saas_fallback_origin" {
@@ -24,10 +28,10 @@ output "saas_fallback_origin" {
 output "saas_customer_onboarding" {
   description = "Per-customer records to hand over, plus current certificate status"
   value = {
-    for host, ch in cloudflare_custom_hostname.customer : host => {
+    for host, ch in data.cloudflare_custom_hostname.customer : host => {
       cname                  = { name = host, type = "CNAME", value = local.saas_fallback_origin }
       ownership_validation   = ch.ownership_verification
-      certificate_validation = ch.ssl[0].validation_records
+      certificate_validation = ch.ssl.validation_records
       status                 = ch.status
     }
   }

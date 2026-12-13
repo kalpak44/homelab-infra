@@ -1,5 +1,7 @@
 data "cloudflare_zone" "kewbi" {
-  name = "kewbi.ai"
+  filter = {
+    name = "kewbi.ai"
+  }
 }
 
 # Users sign in on our own domain. Auth0 issues the certificate, which is why the record
@@ -14,12 +16,18 @@ resource "auth0_custom_domain" "this" {
   }
 }
 
-resource "cloudflare_record" "auth" {
+resource "cloudflare_dns_record" "auth" {
   zone_id = data.cloudflare_zone.kewbi.id
-  name    = "auth"
+  name    = "auth.kewbi.ai"
   type    = "CNAME"
   content = auth0_custom_domain.this.verification[0].methods[0].record
   proxied = false
+  ttl     = 1
+}
+
+moved {
+  from = cloudflare_record.auth
+  to   = cloudflare_dns_record.auth
 }
 
 resource "auth0_custom_domain_verification" "this" {
@@ -29,5 +37,5 @@ resource "auth0_custom_domain_verification" "this" {
     create = "15m"
   }
 
-  depends_on = [cloudflare_record.auth]
+  depends_on = [cloudflare_dns_record.auth]
 }

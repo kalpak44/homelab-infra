@@ -14,7 +14,7 @@
 # matter which tunnel advertises a route into it.
 
 locals {
-  warp_account_id = data.cloudflare_zone.this.account_id
+  warp_account_id = data.cloudflare_zone.this.account.id
 
   # Only this host is routed. Deliberately a /32 and not 192.168.1.0/24: an
   # enrolled runner must not be able to reach Postgres, the Proxmox UI or
@@ -77,13 +77,6 @@ locals {
   )
 }
 
-resource "cloudflare_zero_trust_tunnel_route" "nocobase" {
-  account_id = local.warp_account_id
-  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.homelab.id
-  network    = local.warp_target_cidr
-  comment    = "nocobase-lxc — WARP-only access for deepcraft-nocobase CI"
-}
-
 # Credentials the CI runner enrols WARP with. client_secret is only readable
 # from state, so recover it with:
 #   just output cloudflare tunnels/homelab warp_service_token_client_secret
@@ -100,38 +93,62 @@ resource "cloudflare_zero_trust_access_service_token" "nocobase_ci" {
 # Cloudflare owns the name and launcher visibility of a warp-type app and rewrites
 # both server-side; these values match what it actually sets, so the plan stays
 # clean. Renaming this in the config only produces a diff that never converges.
+import {
+  to = cloudflare_zero_trust_access_application.warp_enrollment
+  id = "accounts/ba721ac82b75b66d6a921740213735b4/54851aa1-4ec8-4217-9518-252673b4d34d"
+}
+
 resource "cloudflare_zero_trust_access_application" "warp_enrollment" {
-  account_id           = local.warp_account_id
-  name                 = "Warp Login App"
-  type                 = "warp"
-  session_duration     = "24h"
-  app_launcher_visible = false
+  account_id       = local.warp_account_id
+  name             = "Warp Login App"
+  type             = "warp"
+  session_duration = "24h"
+  policies = [
+    {
+      name       = "deepcraft-nocobase CI service token"
+      decision   = "non_identity"
+      precedence = 1
+      include = [{
+        service_token = {
+          token_id = cloudflare_zero_trust_access_service_token.nocobase_ci.id
+        }
+      }]
+    },
+    {
+      name       = "mihal-lxc identity login"
+      decision   = "allow"
+      precedence = 2
+      include = [{
+        email = {
+          email = "kalpakus@gmail.com"
+        }
+      }]
+    },
+  ]
 }
 
-resource "cloudflare_zero_trust_access_policy" "warp_ci" {
-  account_id     = local.warp_account_id
-  application_id = cloudflare_zero_trust_access_application.warp_enrollment.id
-  name           = "deepcraft-nocobase CI service token"
-  precedence     = 1
-  decision       = "non_identity"
-
-  include {
-    service_token = [cloudflare_zero_trust_access_service_token.nocobase_ci.id]
-  }
-}
-
-# Applies to the default device profile (policy_id omitted). WARP excludes all
-# of RFC1918 by default, which is why a route alone is not enough to reach the
-# box — the carve-out above is what actually lets 192.168.1.5 through.
-resource "cloudflare_zero_trust_split_tunnel" "default" {
+resource "cloudflare_zero_trust_tunnel_cloudflared_route" "nocobase" {
   account_id = local.warp_account_id
-  mode       = "exclude"
+  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.homelab.id
+  network    = local.warp_target_cidr
+  comment    = "nocobase-lxc — WARP-only access for deepcraft-nocobase CI"
+}
 
-  dynamic "tunnels" {
-    for_each = local.warp_split_tunnel_exclude
-    content {
-      address     = tunnels.value.address
-      description = tunnels.value.description
-    }
-  }
+moved {
+  from = cloudflare_zero_trust_tunnel_route.nocobase
+  to   = cloudflare_zero_trust_tunnel_cloudflared_route.nocobase
+}
+
+# The default device profile owns the split-tunnel exclusion list in v5. It is an
+# account-wide object that already exists, so import it rather than creating a
+# second profile. The list is intentionally complete: replacing it with only the
+# homelab entries would expose every RFC1918 range to every enrolled device.
+resource "cloudflare_zero_trust_device_default_profile" "default" {
+  account_id = local.warp_account_id
+  exclude    = local.warp_split_tunnel_exclude
+}
+
+import {
+  to = cloudflare_zero_trust_device_default_profile.default
+  id = local.warp_account_id
 }

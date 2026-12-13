@@ -28,18 +28,6 @@ locals {
   saas_fallback_origin = "saas.pavel-usanli.online"
 }
 
-# Every custom hostname routes here. It is a record of its own rather than a
-# hostname that also serves traffic: the fallback origin is an edge routing
-# target, and conflating the two makes an origin outage and a broken SaaS path
-# look identical. It is deliberately left out of all_hostnames, so hitting it
-# directly gets the catch-all 404 instead of quietly becoming a public entrance.
-resource "cloudflare_record" "saas_fallback" {
-  zone_id = data.cloudflare_zone.this.id
-  name    = "saas"
-  content = local.tunnel_cname
-  type    = "CNAME"
-  proxied = true
-}
 
 # Cloudflare rejects a fallback origin whose record does not exist yet, and it
 # has no reference to the record to infer the ordering from.
@@ -47,7 +35,12 @@ resource "cloudflare_custom_hostname_fallback_origin" "this" {
   zone_id = data.cloudflare_zone.this.id
   origin  = local.saas_fallback_origin
 
-  depends_on = [cloudflare_record.saas_fallback]
+  depends_on = [cloudflare_dns_record.saas_fallback]
+}
+
+import {
+  to = cloudflare_custom_hostname.customer["ownai.deepcraftstudio.com"]
+  id = "${data.cloudflare_zone.this.id}/bbc466e6-abb0-428b-b7e4-f3fefb8b0a96"
 }
 
 resource "cloudflare_custom_hostname" "customer" {
@@ -56,27 +49,41 @@ resource "cloudflare_custom_hostname" "customer" {
   zone_id  = data.cloudflare_zone.this.id
   hostname = each.key
 
-  ssl {
-    # TXT validation, not HTTP. HTTP validation needs the customer's CNAME to be
-    # serving already, and on a hostname that is not yet live that is circular.
-    # TXT lets them prepare every record in one pass before cutting traffic over.
-    method = "txt"
-    type   = "dv"
 
-    # No certificate_authority here. Picking the CA is Enterprise-only and the
-    # API rejects the whole create with 1459 on any lower plan, so on Free the
-    # only correct thing to send is nothing — Cloudflare then assigns the CA.
+
+  depends_on = [cloudflare_custom_hostname_fallback_origin.this]
+  ssl = {
+    method        = "txt"
+    type          = "dv"
     bundle_method = "ubiquitous"
-
-    settings {
+    settings = {
       min_tls_version = "1.2"
     }
   }
+}
 
-  # The customer cannot have added the validation records by the time this
-  # applies, so waiting here would only block the apply until it timed out.
-  # Issuance is asynchronous; `status` on the next refresh is what to watch.
-  wait_for_ssl_pending_validation = false
+# Every custom hostname routes here. It is a record of its own rather than a
+# hostname that also serves traffic: the fallback origin is an edge routing
+# target, and conflating the two makes an origin outage and a broken SaaS path
+# look identical. It is deliberately left out of all_hostnames, so hitting it
+# directly gets the catch-all 404 instead of quietly becoming a public entrance.
+resource "cloudflare_dns_record" "saas_fallback" {
+  zone_id = data.cloudflare_zone.this.id
+  name    = "saas.pavel-usanli.online"
+  content = local.tunnel_cname
+  type    = "CNAME"
+  proxied = true
+  ttl     = 1
+}
 
-  depends_on = [cloudflare_custom_hostname_fallback_origin.this]
+moved {
+  from = cloudflare_record.saas_fallback
+  to   = cloudflare_dns_record.saas_fallback
+}
+
+data "cloudflare_custom_hostname" "customer" {
+  for_each = local.saas_customers
+
+  zone_id            = data.cloudflare_zone.this.id
+  custom_hostname_id = cloudflare_custom_hostname.customer[each.key].id
 }

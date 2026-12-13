@@ -1,10 +1,14 @@
 data "cloudflare_zone" "this" {
-  name = "pavel-usanli.online"
+  filter = {
+    name = "pavel-usanli.online"
+  }
 }
 
 # Second public zone on the same tunnel.
 data "cloudflare_zone" "kewbi" {
-  name = "kewbi.ai"
+  filter = {
+    name = "kewbi.ai"
+  }
 }
 
 resource "random_bytes" "tunnel_secret" {
@@ -12,9 +16,9 @@ resource "random_bytes" "tunnel_secret" {
 }
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "homelab" {
-  account_id = data.cloudflare_zone.this.account_id
-  name       = "k3s"
-  secret     = random_bytes.tunnel_secret.base64
+  account_id    = data.cloudflare_zone.this.account.id
+  name          = "k3s"
+  tunnel_secret = random_bytes.tunnel_secret.base64
 }
 
 locals {
@@ -64,7 +68,31 @@ locals {
   tunnel_cname = "${cloudflare_zero_trust_tunnel_cloudflared.homelab.id}.cfargotunnel.com"
 }
 
-resource "cloudflare_record" "public" {
+import {
+  to = cloudflare_zero_trust_tunnel_cloudflared_config.homelab
+  id = "${data.cloudflare_zone.this.account.id}/fff3836a-b8d8-42bb-aff4-945f5508e31e"
+}
+
+resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
+  account_id = data.cloudflare_zone.this.account.id
+  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.homelab.id
+
+  config = {
+    # Every hostname reaches Traefik in k3s unless it appears in
+    # ingress_overrides. The catch-all is required by Cloudflare.
+    ingress = concat(
+      [for hostname, service in local.ingress_services : {
+        hostname = hostname
+        service  = service
+        origin_request = {
+          no_tls_verify = true
+        }
+      }],
+      [{ service = "http_status:404" }],
+    )
+  }
+}
+resource "cloudflare_dns_record" "public" {
   for_each = local.public_k3s_apps
 
   zone_id = data.cloudflare_zone.this.id
@@ -72,11 +100,17 @@ resource "cloudflare_record" "public" {
   content = local.tunnel_cname
   type    = "CNAME"
   proxied = true
+  ttl     = 1
+}
+
+moved {
+  from = cloudflare_record.public
+  to   = cloudflare_dns_record.public
 }
 
 # The VM manager writes <vm id>.vm.workspaced.online records at runtime; declaring anything
 # under `vm` here would make every apply fight it.
-resource "cloudflare_record" "kewbi" {
+resource "cloudflare_dns_record" "kewbi" {
   for_each = local.kewbi_apps
 
   zone_id = data.cloudflare_zone.kewbi.id
@@ -84,35 +118,10 @@ resource "cloudflare_record" "kewbi" {
   content = local.tunnel_cname
   type    = "CNAME"
   proxied = true
+  ttl     = 1
 }
 
-resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
-  account_id = data.cloudflare_zone.this.account_id
-  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.homelab.id
-
-  config {
-    # Required by the private network route in warp.tf. Cloudflare turns this on
-    # by itself when a route is added, so leaving it undeclared means every apply
-    # of this dir plans to switch WARP routing back off and silently break it.
-    warp_routing {
-      enabled = true
-    }
-
-    dynamic "ingress_rule" {
-      for_each = local.ingress_services
-      content {
-        hostname = ingress_rule.key
-        service  = ingress_rule.value
-        origin_request {
-          # Only meaningful for the https origins; ignored for plain http ones.
-          no_tls_verify = true
-        }
-      }
-    }
-
-    # catch-all required by Cloudflare
-    ingress_rule {
-      service = "http_status:404"
-    }
-  }
+moved {
+  from = cloudflare_record.kewbi
+  to   = cloudflare_dns_record.kewbi
 }

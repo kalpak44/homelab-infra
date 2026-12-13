@@ -114,26 +114,8 @@ resource "auth0_prompt_custom_text" "signup" {
   })
 }
 
-# Auth0 lets a prompt carry extra fields only once a page template exists. Besides Auth0's own
-# head and widget, it only sets the brand's display face, Outfit, on the title.
+# This tenant's plan does not support Universal Login page templates. Keep managing the
+# branding asset it does support so a paid-only template cannot block every tenant change.
 resource "auth0_branding" "this" {
   logo_url = "https://kewbi.ai/mail-logo.png"
-
-  universal_login {
-    body = <<-EOT
-      <!DOCTYPE html>
-      <html lang="{{locale}}">
-        <head>
-          {%- auth0:head -%}
-          <style>
-            @font-face { font-family: "Outfit"; font-weight: 600; font-display: swap; src: url("https://kewbi.ai/fonts/outfit-600.ttf") format("truetype"); }
-            h1 { font-family: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.01em; }
-          </style>
-        </head>
-        <body class="_widget-auto-layout">
-          {%- auth0:widget -%}
-        </body>
-      </html>
-    EOT
-  }
 }

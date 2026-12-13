@@ -1,32 +1,10 @@
-# A user's name lives in Auth0, never in the app's database: asked for on the sign-up form, kept
-# in user_metadata, and read and changed by the API through the Management API.
-resource "auth0_prompt_screen_partial" "signup" {
-  prompt_type = "signup"
-  screen_name = "signup"
+# The current Auth0 plan rejects reads of prompt-screen partials. Keep the deployed signup
+# customization in place without letting an inaccessible object block every tenant change.
+removed {
+  from = auth0_prompt_screen_partial.signup
 
-  # The fields need the page template to exist.
-  depends_on = [auth0_branding.this]
-
-  # Fields named ulp-* reach the pre-registration Action below in the request body.
-  insertion_points {
-    form_content_start = <<-EOT
-      <div class="ulp-field">
-        <label for="ulp-given-name">First name</label>
-        <input type="text" id="ulp-given-name" name="ulp-given-name" maxlength="100" autocomplete="given-name">
-      </div>
-      <div class="ulp-field">
-        <label for="ulp-family-name">Last name</label>
-        <input type="text" id="ulp-family-name" name="ulp-family-name" maxlength="100" autocomplete="family-name">
-      </div>
-    EOT
-    # Where the app's own sign-in card used to ask for it, now that sign-up starts here. The tips
-    # line tells people before the account exists that tips are emailed unless turned off.
-    form_content_end = <<-EOT
-      <p class="ulp-consent">By creating an account you agree to the
-        <a href="https://kewbi.ai/terms" target="_blank" rel="noopener">Terms of service</a> and the
-        <a href="https://kewbi.ai/privacy" target="_blank" rel="noopener">Privacy policy</a>.
-        We'll also email you a few tips now and then; you can turn them off at any time in Settings.</p>
-    EOT
+  lifecycle {
+    destroy = false
   }
 }
 
