@@ -42,6 +42,12 @@
 ||events.sonardata.io^
 ! 2026-12-13 Apple diagnostics upload endpoint; HaGeZi native.apple exact-host match
 ||iphonesubmissions.apple.com^
+! 2026-12-14 Windows/Office telemetry collector endpoint; HaGeZi native.winoffice match
+||v10.events.data.microsoft.com^
+! 2026-12-14 browser telemetry collector endpoint; HaGeZi native.winoffice match
+||browser.events.data.microsoft.com^
+! 2026-12-14 Windows/Office telemetry collector endpoint; HaGeZi native.winoffice match
+||v20.events.data.microsoft.com^
 
 ! === malicious ===
 ! 2026-12-09 Newly registered phishing SSO lookalike; HaGeZi threat-intelligence exact-host match

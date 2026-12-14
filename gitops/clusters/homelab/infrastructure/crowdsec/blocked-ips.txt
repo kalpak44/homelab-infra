@@ -957,3 +957,31 @@
 45.148.10.151
 # 2026-12-13 repeated wp-json/batch/v1 probes on www; all denied
 134.209.121.188
+# 2026-12-14 579 requests in the log gap; alerts for .env variants, .git/config,
+# phpinfo, actuator/heapdump and database/backup archives
+35.240.36.248
+# 2026-12-14 558 requests in the log gap; alerts for WordPress config files, .env
+# variants and PHP settings probes
+34.76.65.191
+# 2026-12-14 167 requests in the log gap; 51-request burst of .env variants plus
+# phpinfo and admin discovery
+43.157.83.51
+# 2026-12-14 repeated nested cache.php webshell probes over 5m; bad-UA and PHP alerts
+134.209.110.190
+# 2026-12-14 274 requests in 30s on www; 212 secret-file, 48 PHP and 36 diagnostic
+# probes, all denied
+35.234.172.136
+# 2026-12-14 93 requests in 7s on kewbi; 60 secret-file, 5 PHP and 3 VCS probes, 89 4xx
+198.251.84.193
+# 2026-12-14 23 credential and source probes in one second on www; all denied
+2.57.122.208
+# 2026-12-14 19 WordPress discovery requests in 3s on www; 17 denied
+34.85.245.37
+# 2026-12-14 WordPress admin and XML-RPC probing in 2s on agent.kewbi; all 404
+45.74.31.170
+# 2026-12-14 seven prefixed WordPress json2.js probes on www in 25s; all denied
+146.190.98.20
+# 2026-12-14 six prefixed WordPress json2.js probes on kewbi in 43s; all denied
+167.71.223.62
+# 2026-12-14 scan/1.0 User-Agent with .env and repeated .git/config probes on app.kewbi
+136.119.34.80
