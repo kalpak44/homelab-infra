@@ -381,8 +381,11 @@ def services():
 
 # --- Traffic ------------------------------------------------------------------------------
 
-REQ = 'traefik_client_requests_total{job="traefik-requests"}'
-ERR = 'traefik_client_requests_total{job="traefik-requests",status=~"[45].."}'
+# Leaves out the home address (also in crowdsec/parsers/trusted-clients.yaml) and the pod
+# network, which is how in-cluster callers and Prometheus scrapes arrive.
+OWN = r'client_ip!~"10\\.42\\..*|46\\.10\\.211\\.21"'
+REQ = f'traefik_client_requests_total{{job="traefik-requests",{OWN}}}'
+ERR = f'traefik_client_requests_total{{job="traefik-requests",{OWN},status=~"[45].."}}'
 
 
 def top_table(title, by, field, desc):

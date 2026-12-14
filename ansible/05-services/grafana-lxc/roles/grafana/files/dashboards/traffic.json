@@ -33,7 +33,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (host) (rate(traefik_client_requests_total{job=\"traefik-requests\"}[$__rate_interval]))",
+          "expr": "sum by (host) (rate(traefik_client_requests_total{job=\"traefik-requests\",client_ip!~\"10\\\\.42\\\\..*|46\\\\.10\\\\.211\\\\.21\"}[$__rate_interval]))",
           "refId": "A",
           "editorMode": "code",
           "legendFormat": "{{host}}"
@@ -89,7 +89,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (entrypoint) (rate(traefik_client_requests_total{job=\"traefik-requests\"}[$__rate_interval]))",
+          "expr": "sum by (entrypoint) (rate(traefik_client_requests_total{job=\"traefik-requests\",client_ip!~\"10\\\\.42\\\\..*|46\\\\.10\\\\.211\\\\.21\"}[$__rate_interval]))",
           "refId": "A",
           "editorMode": "code",
           "legendFormat": "{{entrypoint}}"
@@ -144,7 +144,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (host) (rate(traefik_client_requests_total{job=\"traefik-requests\",status=~\"[45]..\"}[$__rate_interval]))",
+          "expr": "sum by (host) (rate(traefik_client_requests_total{job=\"traefik-requests\",client_ip!~\"10\\\\.42\\\\..*|46\\\\.10\\\\.211\\\\.21\",status=~\"[45]..\"}[$__rate_interval]))",
           "refId": "A",
           "editorMode": "code",
           "legendFormat": "{{host}}"
@@ -201,7 +201,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sort_desc(sum by (host) (increase(traefik_client_requests_total{job=\"traefik-requests\"}[$__range])))",
+          "expr": "sort_desc(sum by (host) (increase(traefik_client_requests_total{job=\"traefik-requests\",client_ip!~\"10\\\\.42\\\\..*|46\\\\.10\\\\.211\\\\.21\"}[$__range])))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -292,7 +292,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sort_desc(sum by (client_ip) (increase(traefik_client_requests_total{job=\"traefik-requests\"}[$__range])))",
+          "expr": "sort_desc(sum by (client_ip) (increase(traefik_client_requests_total{job=\"traefik-requests\",client_ip!~\"10\\\\.42\\\\..*|46\\\\.10\\\\.211\\\\.21\"}[$__range])))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
