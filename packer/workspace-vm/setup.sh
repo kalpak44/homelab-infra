@@ -9,6 +9,9 @@ cloud-init status --wait || true
 apt-get update
 apt-get -y -o Dpkg::Options::=--force-confold dist-upgrade
 apt-get install -y ca-certificates curl unattended-upgrades nftables
+# Writes /var/run/reboot-required after an upgrade, which the supervisor reports so the
+# workspace offers a restart; unattended-upgrades never reboots on its own.
+apt-get install -y update-notifier-common
 
 # Docker's own repository rather than Ubuntu's docker.io, which lags and has no compose v2.
 install -m 0755 -d /etc/apt/keyrings

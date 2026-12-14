@@ -22,6 +22,9 @@
 #
 # An image no container runs directly is pinned in an env `value:` instead of an `image:`
 # line, and is bumped the same way — kewbi's harness is started by each VM's supervisor.
+#
+# kewbi's supervisor pin (version plus two checksums) moves to the release of the same
+# commit, so approving a supervisor is merging to kewbi's main.
 
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set dotenv-load := true
@@ -62,6 +65,8 @@ bump-images only='' sha='':
     cd "$(git rev-parse --show-toplevel)"
     bumped=()
     bumped_files=()
+    # Public, so VMs download from it without a credential.
+    supervisor_releases=kalpak44/kewbi-releases
     matched=0
 
     while IFS='|' read -r layer app repo workflow image; do
@@ -128,6 +133,34 @@ bump-images only='' sha='':
             app_bumped=1
             bumped_files+=("$file")
         done
+
+        # The supervisor pin moves with the images: the release of the same commit names
+        # the version, and its checksums are the trust anchor every VM verifies against.
+        file=$(grep -rlE "^ *- name: KEWBI_SUPERVISOR_VERSION$" "$dir" | head -1 || true)
+        if [ -n "$file" ]; then
+            release=$(gh release download "supervisor-${sha}" --repo "$supervisor_releases" \
+                        -p release.json -O - 2>/dev/null || true)
+            if [ -z "$release" ]; then
+                echo "$app: no supervisor-${sha} release in $supervisor_releases — pin left as is" >&2
+            else
+                pins=$(python3 -c 'import json,sys; r=json.load(sys.stdin); a=r["artifacts"]; print(r["version"], a["amd64"]["sha256"], a["arm64"]["sha256"])' <<< "$release")
+                read -r version amd64 arm64 <<< "$pins"
+                current=$(sed -nE '/^ *- name: KEWBI_SUPERVISOR_VERSION$/{n;s#^ *value: "?([^"]*)"?$#\1#p;}' "$file")
+                if [ "$current" = "$version" ]; then
+                    echo "$app: supervisor already on ${version:0:7}"
+                elif [ "${DRY_RUN:-}" = "1" ]; then
+                    echo "$app: supervisor would bump ${current:0:7} -> ${version:0:7}"
+                else
+                    for pair in "VERSION:$version" "AMD64_SHA256:$amd64" "ARM64_SHA256:$arm64"; do
+                        sed -i.bak -E "/^ *- name: KEWBI_SUPERVISOR_${pair%%:*}\$/{n;s#^( *value: ).*\$#\1\"${pair#*:}\"#;}" "$file"
+                        rm -f "${file}.bak"
+                    done
+                    echo "$app: supervisor ${current:0:7} -> ${version:0:7}"
+                    app_bumped=1
+                    bumped_files+=("$file")
+                fi
+            fi
+        fi
 
         # Once per app, however many of its images moved — the commit message lists
         # apps, not images.

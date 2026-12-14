@@ -75,18 +75,14 @@ spec:
               value: 6290e30f26da55531dd6296aef79a7a5
             - name: KEWBI_VM_DNS_DOMAIN
               value: vm.kewbi.ai
-            # Independent supervisor rollout. Set an approved full commit SHA and the two
-            # checksums from its trusted release build, then unpause for selected VM IDs.
-            - name: KEWBI_SUPERVISOR_PAUSED
-              value: "false"
+            # The supervisor release every VM installs, with the checksums it verifies the
+            # download against; bumped with the images. An empty version offers none.
             - name: KEWBI_SUPERVISOR_VERSION
               value: "9cee084e7c58bbcd7d453713d3dd6b9e40bc3e78"
             - name: KEWBI_SUPERVISOR_AMD64_SHA256
               value: "67295001793d6130087bac0bc10c35f1be59c8453c194d29818e86e25d0b0d9e"
             - name: KEWBI_SUPERVISOR_ARM64_SHA256
               value: "1669a3eb23d3075583639353dc0d4a3ac8fa24e87eaa79c6875ed409123fbe03"
-            - name: KEWBI_SUPERVISOR_VM_IDS
-              value: ""
             # What each VM's supervisor runs as the harness; bumped with the other images.
             - name: KEWBI_HARNESS_IMAGE
               value: ghcr.io/kalpak44/kewbi-harness:abea3f0
