@@ -536,7 +536,8 @@ def rustfs_rows(b):
 # --- Kewbi control plane -------------------------------------------------------------
 # The API tags its job meters `job`, which Prometheus moves to `exported_job` because `job`
 # already names the scrape job. Each scrape reaches one of two replicas behind one Service,
-# so rates use a fixed 5m window: a shorter one can hold fewer than two samples of a pod.
+# so at a 60s scrape rates use a fixed 10m window: a shorter one can hold fewer than two
+# samples of a pod.
 
 def control_plane():
     hub = 'job="kewbi-agent-hub"'
@@ -545,8 +546,8 @@ def control_plane():
     vis = "control_plane_job_visited"
 
     def per_pass(metric, job):
-        return (f'sum(rate({metric}_sum{{{api},exported_job="{job}"}}[5m])) / '
-                f'sum(rate({metric}_count{{{api},exported_job="{job}"}}[5m]))')
+        return (f'sum(rate({metric}_sum{{{api},exported_job="{job}"}}[10m])) / '
+                f'sum(rate({metric}_count{{{api},exported_job="{job}"}}[10m]))')
 
     b = Board()
     b.row("API scheduled jobs")
@@ -562,16 +563,16 @@ def control_plane():
                desc="Sessions each AiUsage pass collects.", decimals=0), 6, 5, 18,
           newline=True)
     b.add(series("Average pass duration", [target(
-        f"sum by (exported_job) (rate({dur}_sum{{{api}}}[5m])) / "
-        f"sum by (exported_job) (rate({dur}_count{{{api}}}[5m]))", "A", "{{exported_job}}")],
+        f"sum by (exported_job) (rate({dur}_sum{{{api}}}[10m])) / "
+        f"sum by (exported_job) (rate({dur}_count{{{api}}}[10m]))", "A", "{{exported_job}}")],
         "s"), 12, 8, 0)
     b.add(series("Longest pass", [target(f"max by (exported_job) ({dur}_max{{{api}}})", "A",
                                          "{{exported_job}}")], "s",
                  desc="The slowest pass in each replica's recent window."), 12, 8, 12,
           newline=True)
     b.add(series("Visited per pass", [target(
-        f"sum by (exported_job) (rate({vis}_sum{{{api}}}[5m])) / "
-        f"sum by (exported_job) (rate({vis}_count{{{api}}}[5m]))", "A", "{{exported_job}}")],
+        f"sum by (exported_job) (rate({vis}_sum{{{api}}}[10m])) / "
+        f"sum by (exported_job) (rate({vis}_count{{{api}}}[10m]))", "A", "{{exported_job}}")],
         "short", desc="Workspaces, or sessions for AiUsage, each pass inspects."), 24, 7,
         newline=True)
 
@@ -580,27 +581,27 @@ def control_plane():
     writes = f"agent_hub_touch_writes_total{{{hub}}}"
     skipped = f"agent_hub_touch_skipped_total{{{hub}}}"
     b.row("Agent hub")
-    b.add(stat("Tunnel exchanges", f"60 * sum(rate({ex}[5m]))", "short",
+    b.add(stat("Tunnel exchanges", f"60 * sum(rate({ex}[10m]))", "short",
                desc="API calls to harnesses per minute, each one a fresh worker socket.",
                decimals=0), 6, 5, 0)
-    b.add(stat("Hub DB writes", f"sum(rate({nonce}[5m])) + sum(rate({writes}[5m]))", "wps",
+    b.add(stat("Hub DB writes", f"sum(rate({nonce}[10m])) + sum(rate({writes}[10m]))", "wps",
                desc="Nonce claims plus last-seen writes per second.", decimals=1), 6, 5, 6)
     b.add(stat("Last-seen writes skipped",
-               f"100 * sum(rate({skipped}[5m])) / "
-               f"(sum(rate({skipped}[5m])) + sum(rate({writes}[5m])))", "percent",
+               f"100 * sum(rate({skipped}[10m])) / "
+               f"(sum(rate({skipped}[10m])) + sum(rate({writes}[10m])))", "percent",
                desc="Share of last-seen writes the throttle saved.", decimals=0), 6, 5, 12)
-    b.add(stat("Failed worker sends", f'60 * sum(rate({ex[:-1]},outcome="send_failed"}}[5m]))',
+    b.add(stat("Failed worker sends", f'60 * sum(rate({ex[:-1]},outcome="send_failed"}}[10m]))',
                "short", steps(1, 10), "Exchanges per minute whose worker socket was already "
                "dead; the hub retries on another.", decimals=1), 6, 5, 18, newline=True)
     b.add(series("Exchanges per minute", [target(
-        f"60 * sum by (kind, outcome) (rate({ex}[5m]))", "A", "{{kind}} {{outcome}}")],
+        f"60 * sum by (kind, outcome) (rate({ex}[10m]))", "A", "{{kind}} {{outcome}}")],
         "short"), 12, 8, 0)
     b.add(series("Hub DB writes", [
-        target(f"sum(rate({nonce}[5m]))", "A", "nonce claims"),
-        target(f"sum(rate({writes}[5m]))", "B", "last-seen writes"),
-        target(f"sum(rate({skipped}[5m]))", "C", "last-seen skipped")], "wps"), 12, 8, 12,
+        target(f"sum(rate({nonce}[10m]))", "A", "nonce claims"),
+        target(f"sum(rate({writes}[10m]))", "B", "last-seen writes"),
+        target(f"sum(rate({skipped}[10m]))", "C", "last-seen skipped")], "wps"), 12, 8, 12,
         newline=True)
-    b.add(series("Exchanges per pod", [target(f"60 * sum by (pod) (rate({ex}[5m]))", "A",
+    b.add(series("Exchanges per pod", [target(f"60 * sum by (pod) (rate({ex}[10m]))", "A",
                                               "{{pod}}")], "short",
                  desc="Which hub replica holds the workers the API's calls land on."),
           24, 7, newline=True)

@@ -46,7 +46,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(control_plane_job_duration_seconds_sum{job=\"kewbi-api\",exported_job=\"TaskRunner\"}[5m])) / sum(rate(control_plane_job_duration_seconds_count{job=\"kewbi-api\",exported_job=\"TaskRunner\"}[5m]))",
+          "expr": "sum(rate(control_plane_job_duration_seconds_sum{job=\"kewbi-api\",exported_job=\"TaskRunner\"}[10m])) / sum(rate(control_plane_job_duration_seconds_count{job=\"kewbi-api\",exported_job=\"TaskRunner\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -112,7 +112,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(control_plane_job_duration_seconds_sum{job=\"kewbi-api\",exported_job=\"FirewallRequests\"}[5m])) / sum(rate(control_plane_job_duration_seconds_count{job=\"kewbi-api\",exported_job=\"FirewallRequests\"}[5m]))",
+          "expr": "sum(rate(control_plane_job_duration_seconds_sum{job=\"kewbi-api\",exported_job=\"FirewallRequests\"}[10m])) / sum(rate(control_plane_job_duration_seconds_count{job=\"kewbi-api\",exported_job=\"FirewallRequests\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -178,7 +178,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(control_plane_job_visited_sum{job=\"kewbi-api\",exported_job=\"TaskRunner\"}[5m])) / sum(rate(control_plane_job_visited_count{job=\"kewbi-api\",exported_job=\"TaskRunner\"}[5m]))",
+          "expr": "sum(rate(control_plane_job_visited_sum{job=\"kewbi-api\",exported_job=\"TaskRunner\"}[10m])) / sum(rate(control_plane_job_visited_count{job=\"kewbi-api\",exported_job=\"TaskRunner\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -236,7 +236,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(control_plane_job_visited_sum{job=\"kewbi-api\",exported_job=\"AiUsage\"}[5m])) / sum(rate(control_plane_job_visited_count{job=\"kewbi-api\",exported_job=\"AiUsage\"}[5m]))",
+          "expr": "sum(rate(control_plane_job_visited_sum{job=\"kewbi-api\",exported_job=\"AiUsage\"}[10m])) / sum(rate(control_plane_job_visited_count{job=\"kewbi-api\",exported_job=\"AiUsage\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -294,7 +294,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (exported_job) (rate(control_plane_job_duration_seconds_sum{job=\"kewbi-api\"}[5m])) / sum by (exported_job) (rate(control_plane_job_duration_seconds_count{job=\"kewbi-api\"}[5m]))",
+          "expr": "sum by (exported_job) (rate(control_plane_job_duration_seconds_sum{job=\"kewbi-api\"}[10m])) / sum by (exported_job) (rate(control_plane_job_duration_seconds_count{job=\"kewbi-api\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "legendFormat": "{{exported_job}}"
@@ -405,7 +405,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (exported_job) (rate(control_plane_job_visited_sum{job=\"kewbi-api\"}[5m])) / sum by (exported_job) (rate(control_plane_job_visited_count{job=\"kewbi-api\"}[5m]))",
+          "expr": "sum by (exported_job) (rate(control_plane_job_visited_sum{job=\"kewbi-api\"}[10m])) / sum by (exported_job) (rate(control_plane_job_visited_count{job=\"kewbi-api\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "legendFormat": "{{exported_job}}"
@@ -474,7 +474,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "60 * sum(rate(agent_hub_tunnel_exchanges_total{job=\"kewbi-agent-hub\"}[5m]))",
+          "expr": "60 * sum(rate(agent_hub_tunnel_exchanges_total{job=\"kewbi-agent-hub\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -532,7 +532,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(agent_hub_nonce_claims_total{job=\"kewbi-agent-hub\"}[5m])) + sum(rate(agent_hub_touch_writes_total{job=\"kewbi-agent-hub\"}[5m]))",
+          "expr": "sum(rate(agent_hub_nonce_claims_total{job=\"kewbi-agent-hub\"}[10m])) + sum(rate(agent_hub_touch_writes_total{job=\"kewbi-agent-hub\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -590,7 +590,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * sum(rate(agent_hub_touch_skipped_total{job=\"kewbi-agent-hub\"}[5m])) / (sum(rate(agent_hub_touch_skipped_total{job=\"kewbi-agent-hub\"}[5m])) + sum(rate(agent_hub_touch_writes_total{job=\"kewbi-agent-hub\"}[5m])))",
+          "expr": "100 * sum(rate(agent_hub_touch_skipped_total{job=\"kewbi-agent-hub\"}[10m])) / (sum(rate(agent_hub_touch_skipped_total{job=\"kewbi-agent-hub\"}[10m])) + sum(rate(agent_hub_touch_writes_total{job=\"kewbi-agent-hub\"}[10m])))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -648,7 +648,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "60 * sum(rate(agent_hub_tunnel_exchanges_total{job=\"kewbi-agent-hub\",outcome=\"send_failed\"}[5m]))",
+          "expr": "60 * sum(rate(agent_hub_tunnel_exchanges_total{job=\"kewbi-agent-hub\",outcome=\"send_failed\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "instant": true,
@@ -714,7 +714,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "60 * sum by (kind, outcome) (rate(agent_hub_tunnel_exchanges_total{job=\"kewbi-agent-hub\"}[5m]))",
+          "expr": "60 * sum by (kind, outcome) (rate(agent_hub_tunnel_exchanges_total{job=\"kewbi-agent-hub\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "legendFormat": "{{kind}} {{outcome}}"
@@ -769,7 +769,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(agent_hub_nonce_claims_total{job=\"kewbi-agent-hub\"}[5m]))",
+          "expr": "sum(rate(agent_hub_nonce_claims_total{job=\"kewbi-agent-hub\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "legendFormat": "nonce claims"
@@ -779,7 +779,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(agent_hub_touch_writes_total{job=\"kewbi-agent-hub\"}[5m]))",
+          "expr": "sum(rate(agent_hub_touch_writes_total{job=\"kewbi-agent-hub\"}[10m]))",
           "refId": "B",
           "editorMode": "code",
           "legendFormat": "last-seen writes"
@@ -789,7 +789,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(agent_hub_touch_skipped_total{job=\"kewbi-agent-hub\"}[5m]))",
+          "expr": "sum(rate(agent_hub_touch_skipped_total{job=\"kewbi-agent-hub\"}[10m]))",
           "refId": "C",
           "editorMode": "code",
           "legendFormat": "last-seen skipped"
@@ -844,7 +844,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "60 * sum by (pod) (rate(agent_hub_tunnel_exchanges_total{job=\"kewbi-agent-hub\"}[5m]))",
+          "expr": "60 * sum by (pod) (rate(agent_hub_tunnel_exchanges_total{job=\"kewbi-agent-hub\"}[10m]))",
           "refId": "A",
           "editorMode": "code",
           "legendFormat": "{{pod}}"

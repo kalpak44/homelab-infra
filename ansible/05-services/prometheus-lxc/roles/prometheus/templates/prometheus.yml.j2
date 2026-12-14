@@ -54,6 +54,9 @@ scrape_configs:
 {% for job in prometheus_extra_scrape_jobs %}
 
   - job_name: {{ job.name }}
+{% if job.interval is defined %}
+    scrape_interval: {{ job.interval }}
+{% endif %}
 {% if job.scheme is defined %}
     scheme: {{ job.scheme }}
 {% endif %}

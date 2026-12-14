@@ -25,7 +25,8 @@ prometheus_cert_path: "/etc/prometheus/tls/cert.pem"
 prometheus_key_path: "/etc/prometheus/tls/key.pem"
 
 # One entry per extra target: {name: <job>, targets: ["host:port"]}, with optional
-# scheme and metrics_path. The server and its own node_exporter are scraped
+# scheme, metrics_path and interval. Jobs routed through Traefik scrape every 60s, since
+# each scrape lands in the access log and the traffic dashboard counts it as a request. The server and its own node_exporter are scraped
 # unconditionally.
 prometheus_extra_scrape_jobs:
   # Status, method and latency per entryPoint, router and service. No client address:
@@ -34,17 +35,20 @@ prometheus_extra_scrape_jobs:
     scheme: https
     targets: ["traefik.internal.pavel-usanli.online"]
   - name: kewbi-supervisor
+    interval: 60s
     scheme: https
     metrics_path: /api/v1/supervisor-metrics
     targets: ["traefik.internal.pavel-usanli.online"]
   # Tunnel exchanges and last-seen writes; each scrape reaches one of the two replicas, told
   # apart by their pod label.
   - name: kewbi-agent-hub
+    interval: 60s
     scheme: https
     metrics_path: /api/v1/agent-hub-metrics
     targets: ["traefik.internal.pavel-usanli.online"]
   # Scheduled job passes; the meters' own `job` tag arrives as `exported_job`.
   - name: kewbi-api
+    interval: 60s
     scheme: https
     metrics_path: /api/v1/api-metrics
     targets: ["traefik.internal.pavel-usanli.online"]
@@ -55,6 +59,7 @@ prometheus_extra_scrape_jobs:
   # Active decisions and alerts by scenario, from the one LAPI replica, through
   # gitops/.../infrastructure/crowdsec/metrics-ingressroute.yaml.
   - name: crowdsec-lapi
+    interval: 60s
     scheme: https
     targets: ["crowdsec.internal.pavel-usanli.online"]
   # Lines read and parsed per agent, on its node's hostPort: an agent that stops reading
