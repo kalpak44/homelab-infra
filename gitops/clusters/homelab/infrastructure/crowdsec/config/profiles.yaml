@@ -8,12 +8,13 @@ on_success: break
 ---
 # First of the bans, because every profile below ends on `break`: reached later, the
 # reviewed ban would be pre-empted by whatever short automatic ban fired on the same alert.
+# Ten years stands in for permanent, which CrowdSec has no duration for.
 name: manual_blocklist_ban
 filters:
   - Alert.Remediation == true && Alert.GetScenario() == "custom/manual-blocklist"
 decisions:
   - type: ban
-    duration: 720h
+    duration: 87600h
 on_success: break
 ---
 name: repeat_offender
