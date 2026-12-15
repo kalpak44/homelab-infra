@@ -19,7 +19,8 @@ module "lxc" {
   hostname         = "nocobase"
   template_file_id = var.lxc_template_file_id
 
-  started = true
+  # Stopped and off at boot; set true to bring it back with its data intact.
+  started = false
 
   ip_address = "192.168.1.5/24"
   gateway    = "192.168.1.1"
