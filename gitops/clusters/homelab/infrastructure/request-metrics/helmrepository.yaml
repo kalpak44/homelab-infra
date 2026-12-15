@@ -4,5 +4,5 @@ metadata:
   name: vector
   namespace: flux-system
 spec:
-  interval: 24h
+  interval: 1h
   url: https://helm.vector.dev
