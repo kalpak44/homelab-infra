@@ -33568,3 +33568,31 @@
 99.72.111.88
 99.73.185.146
 99.74.53.123
+
+# 2026-12-15 126 requests in 24s on www; 104 404 and 22 403 config, backup and
+# secret-file probes
+91.92.40.81
+# 2026-12-15 12 requests in 5s on bunker; .env, .git, Symfony profiler and Laravel
+# POST probes, 11 denied
+43.156.151.63
+# 2026-12-15 112 requests over 11m on agent.kewbi.ai and app.kewbi.ai; repeated
+# PHP, config and secret-file probes, 111 404
+2a0f:ca80:b00b:6b07::5
+# 2026-12-15 20 WordPress discovery requests in 1.4s on www; prefixed wlwmanifest
+# and xmlrpc probes, 18 denied
+167.99.200.242
+# 2026-12-15 19 WordPress discovery requests in 4.3s on www; prefixed wlwmanifest
+# and xmlrpc probes, 17 denied
+136.117.122.177
+# 2026-12-15 five prefixed WordPress json2.js probes on www in 23s; all denied
+157.245.146.68
+# 2026-12-15 two credential-file probes in 2ms on kewbi.ai; both denied
+2001:41d0:403:50cf::
+# 2026-12-15 repeated cross-host root POST probing, including CVE-2025-55182 exploit
+# matches; 21 of 24 denied
+34.138.153.31
+# 2026-12-15 explicit Palo Alto Networks scanner User-Agent; unauthorized scan traffic
+216.25.90.107
+# 2026-12-15 ufa-recon/1.0 scanner User-Agent; seven MCP endpoint probes in 1s on
+# agent.kewbi.ai, all 404
+91.237.122.51

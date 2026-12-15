@@ -48,6 +48,10 @@
 ||browser.events.data.microsoft.com^
 ! 2026-12-14 Windows/Office telemetry collector endpoint; HaGeZi native.winoffice match
 ||v20.events.data.microsoft.com^
+! 2026-12-15 Microsoft/MSN native tracking endpoint; EasyPrivacy and HaGeZi winoffice exact-host match
+||arc.msn.com^
+! 2026-12-15 Windows activity/telemetry endpoint; HaGeZi native.winoffice exact-host match
+||activity.windows.com^
 
 ! === malicious ===
 ! 2026-12-09 Newly registered phishing SSO lookalike; HaGeZi threat-intelligence exact-host match
