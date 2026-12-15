@@ -46,7 +46,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: web
-          image: ghcr.io/kalpak44/kewbi-web:2053c5b
+          image: ghcr.io/kalpak44/kewbi-web:c3c65d2
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
