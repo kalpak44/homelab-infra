@@ -33596,3 +33596,37 @@
 # 2026-12-15 ufa-recon/1.0 scanner User-Agent; seven MCP endpoint probes in 1s on
 # agent.kewbi.ai, all 404
 91.237.122.51
+# 2026-12-16 1085 requests in 16s on www; 1084 4xx for .env, .git, VCS and config
+# files
+34.58.121.78
+# 2026-12-16 559 requests in 5s on bunker; 376 denied and 183 static fallback
+# responses to .env, .git, backup and config probes
+35.205.238.186
+# 2026-12-16 34 requests in 10s on www; MerchantSecurityScanner/1.0 probed secret and
+# developer-artifact paths, 33 denied
+44.249.164.28
+# 2026-12-16 111 requests in 8m on www; all 4xx, repeated PHP and config probes
+2a0f:ca80:b00b:eff9::5
+# 2026-12-16 34 requests in 2m on kewbi.ai; CensysInspect/1.1 enumerated site paths,
+# 33 denied
+2602:80d:1006::62
+# 2026-12-16 33 requests over 11h on kewbi.ai and app.kewbi.ai; CensysInspect/1.1
+# enumerated site paths
+2602:80d:1008::c3
+# 2026-12-16 CensysInspect/1.1 unauthorized scanner User-Agent hit on agent.kewbi.ai
+2602:80d:1008::16
+# 2026-12-16 CensysInspect/1.1 unauthorized scanner User-Agent hit on bunker
+2602:80d:1008::fa
+# 2026-12-16 18 requests in 2s on app.kewbi.ai; 11 denied probes for phishing-kit
+# Twint, QR and anti-bot assets
+146.70.134.140
+# 2026-12-16 274 requests in 49s on bunker; all denied .git, .env and config probes
+34.162.237.109
+# 2026-12-16 scan/1.0 User-Agent requested / and /.env on app.kewbi.ai; env probe
+# denied
+136.107.64.83
+# 2026-12-16 Palo Alto Networks scanner User-Agent requested /.well-known/security.txt
+# on www; denied
+147.185.133.87
+# 2026-12-16 Palo Alto Networks scanner User-Agent requested / on agent.kewbi.ai; 404
+205.210.31.83
