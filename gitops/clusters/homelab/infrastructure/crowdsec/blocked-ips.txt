@@ -33630,3 +33630,30 @@
 147.185.133.87
 # 2026-12-16 Palo Alto Networks scanner User-Agent requested / on agent.kewbi.ai; 404
 205.210.31.83
+# 2026-12-17 548 requests over 12h on kewbi.ai; 272 distinct paths, all denied .env,
+# .git and secret-file probes; 11 CrowdSec alerts
+34.186.216.41
+# 2026-12-17 548 requests over 12h on www; 272 distinct paths, all denied .env,
+# .git and secret-file probes; 11 CrowdSec alerts
+35.234.212.92
+# 2026-12-17 274 requests in 69s on agent.kewbi.ai; 272 distinct paths, all 404
+# secret and VCS probes; 6 CrowdSec alerts
+34.150.242.63
+# 2026-12-17 274 requests in 52s on app.kewbi.ai; 272 distinct paths, all denied
+# secret and VCS probes; 6 CrowdSec alerts
+34.154.111.212
+# 2026-12-17 212 requests over 65m on app and agent; 108 distinct paths including
+# PHP and prefixed WordPress probes and 62 POSTs; 10 CrowdSec alerts
+45.138.12.22
+# 2026-12-17 17 requests on kewbi.ai and www.kewbi.ai; unauthorized CensysInspect/1.1
+# scanner User-Agent enumerated site assets; 19 CrowdSec alerts
+2602:80d:1006::44
+# 2026-12-17 seven prefixed WordPress json2.js probes on www in 64s; rotating
+# User-Agents, all denied; 6 CrowdSec alerts
+188.166.177.119
+# 2026-12-17 seven prefixed WordPress json2.js probes on kewbi.ai in 80s; rotating
+# User-Agents, all denied; 3 CrowdSec alerts
+165.245.177.20
+# 2026-12-17 six requests in 9s on agent.kewbi.ai; .env and Symfony profiler
+# probes, all 404
+162.243.122.122

@@ -6,6 +6,11 @@
 
 ! === ads ===
 
+! 2026-12-17 Microsoft MSN ad-delivery endpoint; EasyPrivacy exact-host match
+||g.msn.com^
+! 2026-12-17 CNAME alias resolving to g.msn.com ad delivery (adsuetprod Azure Front Door)
+||g.live.com^
+
 ! === analytics ===
 
 ! 2026-12-07 Adobe Experience Cloud tag-management endpoint; EasyPrivacy exact-host match
