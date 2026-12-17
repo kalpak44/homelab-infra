@@ -1,0 +1,58 @@
+---
+# Keeps kernel modules with an open privilege-escalation bug from loading on the Proxmox
+# node and every VM. Run by `just kernel-modules [host]`. LXCs are absent on purpose: they
+# share the node's kernel and cannot load modules themselves.
+#
+# tls is here for CVE-2026-145930: kTLS lets an unprivileged process, or a container,
+# write into the page cache of a root-run binary. Nothing here uses kTLS. Drop it from
+# blocked_kernel_modules once every host boots a kernel carrying the fix.
+
+- name: Block and unload vulnerable kernel modules
+  hosts: proxmox_host:k3s:vm
+  gather_facts: false
+  vars:
+    blocked_kernel_modules: [tls]
+
+  tasks:
+    # `install ... /bin/false` rather than `blacklist`: a blacklist only stops alias-based
+    # autoloading, and an explicit modprobe or a dependent module still loads it.
+    - name: Refuse to load the modules
+      ansible.builtin.copy:
+        dest: /etc/modprobe.d/blocked-modules.conf
+        content: |
+          {% for module in blocked_kernel_modules %}
+          install {{ module }} /bin/false
+          {% endfor %}
+        mode: "0644"
+
+    # Unloading bonding deletes every bond it drives, which would take the host off the
+    # network; it is only safe to remove as tls's holder while no bond exists.
+    - name: Refuse to unload while a bond is configured
+      ansible.builtin.find:
+        paths: /proc/net/bonding
+        file_type: any
+      register: bonds
+      failed_when: bonds.matched > 0
+
+    # A module stays loaded until its holders go first, so they are removed in one call.
+    - name: Unload the modules and their holders
+      ansible.builtin.shell: |
+        set -eu
+        changed=0
+        for module in {{ blocked_kernel_modules | join(' ') }}; do
+          [ -d "/sys/module/$module" ] || continue
+          modprobe -r $(ls "/sys/module/$module/holders") "$module"
+          changed=1
+        done
+        echo "changed=$changed"
+      register: unload
+      changed_when: "'changed=1' in unload.stdout"
+
+    - name: Confirm none of them is loaded
+      ansible.builtin.shell: |
+        for module in {{ blocked_kernel_modules | join(' ') }}; do
+          [ ! -d "/sys/module/$module" ] || echo "$module"
+        done
+      register: still_loaded
+      changed_when: false
+      failed_when: still_loaded.stdout | trim != ""

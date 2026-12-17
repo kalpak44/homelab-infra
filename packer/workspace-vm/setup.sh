@@ -13,6 +13,10 @@ apt-get install -y ca-certificates curl unattended-upgrades nftables
 # workspace offers a restart; unattended-upgrades never reboots on its own.
 apt-get install -y update-notifier-common
 
+# The agent runs untrusted code as uid 1000, and kTLS (CVE-2026-145930) turns that into
+# root. Nothing on the VM uses kTLS; drop this once the snapshot's kernel carries the fix.
+echo 'install tls /bin/false' > /etc/modprobe.d/blocked-modules.conf
+
 # Docker's own repository rather than Ubuntu's docker.io, which lags and has no compose v2.
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc

@@ -143,6 +143,20 @@ dns host='':
     ansible-playbook 90-maintenance/dns.yml ${limit_args[@]+"${limit_args[@]}"} \
       --private-key "$keyfile"
 
+# Block and unload kernel modules with an open privilege-escalation bug (host limits the run)
+kernel-modules host='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    limit_args=()
+    if [[ -n "{{host}}" ]]; then
+      limit_args=(--limit "{{host}}")
+    fi
+    keyfile="$(mktemp)"
+    trap 'rm -f "$keyfile"' EXIT
+    bash shared/operator-key.sh "$keyfile"
+    ansible-playbook 90-maintenance/kernel-modules.yml ${limit_args[@]+"${limit_args[@]}"} \
+      --private-key "$keyfile"
+
 # Let the Proxmox node's CPU clock down when idle (powersave governor, balance_power EPP)
 cpu-power:
     #!/usr/bin/env bash
@@ -177,4 +191,5 @@ list:
     @printf "  %-24s %s\n" "os-update [host]" "apt upgrade every LXC/VM, reboot what needs it (host limits the run)"
     @printf "  %-24s %s\n" "ssh-access [host]" "key-only root SSH on every LXC/VM; mihal keeps password login"
     @printf "  %-24s %s\n" "dns [host]" "Cloudflare resolvers on the Proxmox node and every LXC/VM"
-    @printf "  %-24s %s\n" "cpu-power" "powersave governor on the Proxmox node - clocks down when idle, keeps the fan quiet"
+    @printf "  %-24s %s\n" "kernel-modules [host]" "block and unload vulnerable kernel modules (tls) on the node and every VM"
+    @printf "  %-24s %s\n" "cpu-power""powersave governor on the Proxmox node - clocks down when idle, keeps the fan quiet"
