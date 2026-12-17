@@ -141,6 +141,14 @@ restarts and reports pending reboots; run it only if backups/recovery and job co
 are established. An installed kernel awaiting reboot is pending work, not a verified
 running-kernel upgrade. Report such outstanding work explicitly.
 
+Run `just --justfile ansible/Justfile kernel-modules` in every audit; it is idempotent and
+covers a VM added since the last run. `tls` is blocked there for CVE-2026-145930 until a
+fixed kernel runs. Once the vendor advisory (Ubuntu USN, Proxmox kernel changelog) confirms
+the running kernel on Proxmox and every VM carries the fix, empty `blocked_kernel_modules`
+in `ansible/90-maintenance/kernel-modules.yml`, drop the `tls` line from
+`packer/workspace-vm/setup.sh`, and report that kewbi's `apps/supervisor/main.go` still
+blocks it. Never remove the block on an installed-but-not-running kernel.
+
 An OS release upgrade needs researched vendor-supported migration steps, compatible
 repositories/packages, application-consistent backups and maintained Ansible migration
 source. `apt upgrade`/`dist-upgrade` is package maintenance, not proof of a distribution
