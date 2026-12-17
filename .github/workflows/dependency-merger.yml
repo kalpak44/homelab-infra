@@ -30,18 +30,24 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
       DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
-      WORK: ${{ runner.temp }}/dependency-merger-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      # Set here, not in the job's env: `runner.temp` is not available there, and using it
+      # makes the whole workflow unparseable.
+      - name: Prepare a private working directory
+        run: |
+          work="$RUNNER_TEMP/dependency-merger-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$work" && chmod 700 "$work"
+          echo "WORK=$work" >> "$GITHUB_ENV"
 
       - name: Merge what is green
         id: merge
         continue-on-error: true
         run: |
           set -euo pipefail
-          mkdir -p "$WORK" && chmod 700 "$WORK"
           python3 .github/scripts/dependency_merger.py "$WORK"
 
       - name: Count what is red
