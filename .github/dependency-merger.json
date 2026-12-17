@@ -1,0 +1,23 @@
+{
+  "owner": "kalpak44",
+  "repos": {
+    "bunker-party": {},
+    "kalpak44": {},
+    "kewbi": {},
+    "noco-google-connector-web-page": {},
+    "song-radar": {},
+    "mite-assistant-mcp": {"rollout": true},
+    "mac-calendar-mcp": {"release": {"manifests": ["package.json"]}},
+    "code-viewer-bot": {"release": {"manifests": ["package.json"], "changelog": "CHANGELOG.md"}},
+    "forma-dsl": {
+      "release": {
+        "manifests": [
+          "packages/forma-dsl/package.json",
+          "packages/forma-dsl-cli/package.json",
+          "packages/forma-dsl-mcp/package.json"
+        ]
+      }
+    },
+    "jacred-tv-client": {"release": {"gradle": "app/build.gradle", "changelog": "CHANGELOG.md"}}
+  }
+}

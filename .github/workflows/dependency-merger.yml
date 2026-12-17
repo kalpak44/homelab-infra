@@ -1,0 +1,83 @@
+name: Dependency Merger
+
+# Merges green bot pull requests across every repository in .github/dependency-merger.json,
+# cuts the releases they need, and hands what is red to a repair agent. It replaced a copy
+# of an agent in each repository, which ran on hosted runners and held its own key.
+
+on:
+  schedule:
+    - cron: "20 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Report what would be merged and released, change nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One sweep at a time: two would merge into the same repositories and race on lockfiles.
+concurrency:
+  group: dependency-merger
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: self-hosted
+    timeout-minutes: 170
+    env:
+      GH_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+      WORK: ${{ runner.temp }}/dependency-merger-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Merge what is green
+        id: merge
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORK" && chmod 700 "$WORK"
+          python3 .github/scripts/dependency_merger.py "$WORK"
+
+      - name: Count what is red
+        id: red
+        run: echo "count=$(jq length "$WORK/red.json" 2>/dev/null || echo 0)" >> "$GITHUB_OUTPUT"
+
+      # Gets no Vault credentials and no SSH key: it edits application repositories from
+      # their CI logs, and never needs the homelab.
+      - name: Install pinned Codex CLI
+        if: steps.red.outputs.count != '0' && env.DRY_RUN != 'true'
+        run: |
+          set -euo pipefail
+          npm install --prefix "$WORK/tools" --ignore-scripts --no-audit --no-fund @openai/codex@0.171.0
+          echo "$WORK/tools/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Repair what is red
+        if: steps.red.outputs.count != '0' && env.DRY_RUN != 'true'
+        env:
+          DEEPSEEK_APIKEY: ${{ secrets.DEEPSEEK_APIKEY }}
+          DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL || 'deepseek-v4-flash' }}
+        run: python3 .github/scripts/run_agent.py dependency-repair "$WORK"
+
+      - name: Summary
+        if: always()
+        run: |
+          cat "$WORK/merger.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          if [ -f "$WORK/summary.md" ]; then
+            { echo; echo "## Repair agent"; echo; cat "$WORK/summary.md"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Fail when the merger hit an error
+        if: steps.merge.outcome == 'failure'
+        run: exit 1
+
+      - name: Discard the working directory
+        if: always()
+        run: |
+          chmod -R u+w -- "$WORK" 2>/dev/null || true
+          rm -rf -- "$WORK"

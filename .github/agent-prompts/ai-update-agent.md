@@ -194,8 +194,8 @@ Then act at the layer that owns the component:
   once that condition holds on running systems.
 - **Applications:** the managed repositories under `terraform/github/<repo>/` and their
   images in `gitops/clusters/homelab/apps/`.
-  - If Dependabot already has an open PR with the fix, that repository's own maintenance
-    agent merges it; check that it is moving and leave it.
+  - If Dependabot already has an open PR with the fix, the hourly Dependency Merger merges
+    it; check that it is moving and leave it.
   - Otherwise clone the repository with the job's `GH_TOKEN` and make the smallest change
     that removes the vulnerable version: the base image tag, the dependency, or the config
     directive.
@@ -204,11 +204,9 @@ Then act at the layer that owns the component:
     repository's CI is the gate.
   - Push the change to a `cve/<id>` branch as
     `homelab-infra <homelab-infra@users.noreply.github.com>`, and open a pull request naming
-    the CVE. Wait for the check named in its `PR_CHECK_WORKFLOW` to pass on the head commit,
-    or for the repository's own `pull_request` workflow where it has no such variable.
-    Then squash-merge it yourself. A repository with no PR check gets the PR, a report,
-    and no merge. Wait for the pipeline on the default branch, and confirm
-    that the deployment picked up the new image.
+    the CVE, with the label `ai-maintenance` (create the label if it is missing). The
+    hourly Dependency Merger merges it once that repository's CI passes, so do not merge
+    it yourself. Confirm on a later run that the deployment picked up the new image.
   - Do not edit that repository's `.github/`. Terraform owns it here.
   - When a pipeline you cannot repair blocks the release, for example because of an
     exhausted Actions budget, report it. Do not publish around it.

@@ -172,7 +172,7 @@ def execute_codex(args, instructions, env, directory, timeout=9600, heartbeat=30
 
 def main():
     kind, location = sys.argv[1:]
-    if kind not in {'update', 'security'}:
+    if kind not in {'update', 'security', 'dependency-repair'}:
         raise ValueError('Unknown agent kind')
     directory = Path(location).resolve()
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -200,10 +200,14 @@ def main():
         env.update(HOME=str(home), CODEX_HOME=str(config), AGENT_SOURCE=str(ROOT),
                    AGENT_DIRECTORY=str(directory), GOFLAGS='-modcacherw',
                    GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0='core.hooksPath', GIT_CONFIG_VALUE_0=str(hooks))
-        instructions = (ROOT / '.github/agent-prompts/maintenance-contract.md').read_text()
-        instructions += '\n\n' + (ROOT / f'.github/agent-prompts/ai-{kind}-agent.md').read_text()
+        # The repair agent works on application repositories, not the homelab, so it gets
+        # neither the infrastructure contract nor the Vault access that contract describes.
+        instructions = '' if kind == 'dependency-repair' else (
+            (ROOT / '.github/agent-prompts/maintenance-contract.md').read_text() + '\n\n')
+        instructions += (ROOT / f'.github/agent-prompts/ai-{kind}-agent.md').read_text()
         instructions += '\n\nRun settings: ' + json.dumps({
             'kind': kind, 'dry_run': env.get('DRY_RUN', 'false'),
+            'red': str(directory / 'red.json'),
             'report': str(directory / 'result.md'), 'completion_marker': str(directory / 'SUCCESS'),
             'working_minutes': 150})
         code = execute_codex(['codex', 'exec', '--json', '--ephemeral', '--sandbox', 'danger-full-access',
