@@ -1,0 +1,25 @@
+# Managed by homelab-infra — terraform/github/home-media-tv/dependabot.yml
+# Edits made here in the target repo are overwritten by `just deploy github home-media-tv`.
+#
+# Opens the PRs the dependency merger reviews and merges. `github-actions` is absent on
+# purpose: the workflows here are generated, so the next sync reverts a merged bump.
+version: 2
+
+updates:
+  # The server uses the standard library alone; this watches the go directive.
+  - package-ecosystem: gomod
+    directory: /media-server
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Sofia
+    open-pull-requests-limit: 10
+
+  # The Go build image; the shipped image is scratch and has nothing to bump.
+  - package-ecosystem: docker
+    directory: /media-server
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Sofia
+    open-pull-requests-limit: 10

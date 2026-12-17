@@ -1,0 +1,83 @@
+# ==============================================================================
+# Portainer Stack: Home media server for the TV
+# ==============================================================================
+#
+# Purpose
+# -------
+# Serves the torrents stack's downloads to the TV client in kalpak44/home-media-tv:
+# paged folder listings, streaming with Range requests (seeking), and image
+# thumbnails. One static Go binary on scratch; it idles at a few MB of memory.
+#
+# Data flow
+# ---------
+#
+#   qBittorrent writes      /mnt/data/downloads
+#   File Browser manages    /mnt/data/downloads  (read-write)
+#   media-server reads      /mnt/data/downloads  (read-only, as /media)
+#       │
+#       │  http://192.168.1.7:8090/api/...
+#       ▼
+#   TV client (Settings → Address: http://192.168.1.7:8090)
+#
+# Portainer deployment
+# --------------------
+#
+#   1. In Portainer, open "Stacks" and select "Add stack", named "media".
+#   2. Paste or upload this file.
+#   3. Optionally set the MEDIA_TOKEN stack variable; the TV then needs the
+#      same value under Settings → Access token. Empty serves the LAN openly.
+#   4. Deploy the stack, then check http://192.168.1.7:8090/api/health.
+#
+# Security notes
+# --------------
+#
+# - The downloads directory is mounted read-only: nothing reachable through this
+#   server can modify or delete media.
+# - The container runs as 1000:1000, the owner the torrents stack gives the
+#   downloads, with a read-only filesystem and no capabilities.
+# - Without MEDIA_TOKEN anyone on the LAN can read every file in the downloads.
+#   Do not publish this port through the Cloudflare tunnel.
+#
+# Image versioning
+# ----------------
+#
+# Pinned to the short commit SHA that home-media-tv's pipeline publishes after
+# the image starts read-only and serves a listing and a ranged read. Move the
+# tag by hand to the SHA of a newer green run on main.
+#
+# ==============================================================================
+
+version: "3.8"
+
+services:
+  media-server:
+    image: ghcr.io/kalpak44/home-media-tv-server:a872049
+    container_name: media-server
+    restart: unless-stopped
+
+    # The owner of /mnt/data/downloads, as set up by the torrents stack.
+    user: "1000:1000"
+
+    ports:
+      # Media API, streaming and thumbnails:
+      #   http://<docker-host-ip>:8090
+      - "8090:8080"
+
+    volumes:
+      # The same directory File Browser exposes, read-only here.
+      - /mnt/data/downloads:/media:ro
+
+    environment:
+      # Empty disables the token; set it as a Portainer stack variable.
+      MEDIA_TOKEN: "${MEDIA_TOKEN:-}"
+      TZ: "Europe/Sofia"
+
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    # Streaming is I/O, not CPU; these caps leave the host to qBittorrent and Jellyfin.
+    mem_limit: 64m
+    cpus: 0.5
