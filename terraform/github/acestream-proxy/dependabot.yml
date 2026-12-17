@@ -1,0 +1,46 @@
+# Managed by homelab-infra — terraform/github/acestream-proxy/dependabot.yml
+# Edits made here in the target repo are overwritten by `just deploy github acestream-proxy`.
+#
+# Opens the PRs the dependency merger reviews and merges. `github-actions` is absent on
+# purpose: the workflows here are generated, so the next sync reverts a merged bump.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Sofia
+    open-pull-requests-limit: 10
+    # npm refuses versions younger than three days; without this the update fails with
+    # "No files were updated!".
+    cooldown:
+      default-days: 3
+    # Without this, a transitive package moves only when an advisory forces it.
+    allow:
+      - dependency-type: all
+    # Majors stay outside the group, so each arrives as its own PR and a break stays
+    # attributable.
+    groups:
+      npm-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Sofia
+    open-pull-requests-limit: 10
+    ignore:
+      # The Node major is pinned in the Dockerfile, publish.yml and package.json engines,
+      # and a tag-only bump ships a runtime the check never ran. Review this whenever the
+      # image scan reports fixable findings against `node`.
+      - dependency-name: node
+        update-types:
+          - version-update:semver-major
