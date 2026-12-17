@@ -78,11 +78,11 @@ spec:
             # The supervisor release every VM installs, with the checksums it verifies the
             # download against; bumped with the images. An empty version offers none.
             - name: KEWBI_SUPERVISOR_VERSION
-              value: "1a2c50cf95bbc4477a3c3524232d43691bd76827"
+              value: "b7d9b18014c84bfe9c744b61bd78a54f0d2c81fa"
             - name: KEWBI_SUPERVISOR_AMD64_SHA256
-              value: "4f832f429bf66e1943ceabeba577f9f4c16c4cda743e124fb18a4e5b0cb1e6be"
+              value: "3fada996f3c80c46389dad126020f17cee6efff64bcf591e8462ba1d9ee51ae9"
             - name: KEWBI_SUPERVISOR_ARM64_SHA256
-              value: "52bb82852802fc5ff8ae4fb062bef895a860be48c16e3cfe5d31c57897d8086b"
+              value: "1143d303855d85d8b4f3236493584306445a7538ef004c5a90ac388de2339c7f"
             # What each VM's supervisor runs as the harness; bumped with the other images.
             - name: KEWBI_HARNESS_IMAGE
               value: ghcr.io/kalpak44/kewbi-harness:1a2c50c
