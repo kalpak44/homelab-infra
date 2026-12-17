@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: song-radar
-          image: ghcr.io/kalpak44/song-radar:22df191
+          image: ghcr.io/kalpak44/song-radar:d0d99fb
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
