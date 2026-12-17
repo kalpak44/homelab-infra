@@ -1,32 +1,23 @@
 # ==============================================================================
-# Portainer Stack: AceStream (Engine + acexy + playlist proxy)
+# Portainer Stack: AceStream (Outpace engine + playlist proxy)
 # ==============================================================================
 #
 # Purpose
 # -------
-# Three-tier AceStream IPTV setup for WebOS / Kodi / VLC clients on the LAN.
+# Two-tier AceStream IPTV setup for WebOS / Kodi / VLC clients on the LAN.
 # The playlist proxy is an authenticated UI for manually curating playlists
 # from live AceStream search results. It serves each playlist and its matching
 # XMLTV document through a random, bearer-token-style playlist ID.
 #
-#   1. AceStream Engine
-#      P2P streaming engine. Its HTTP admin API on 6878 is NEVER published to
-#      the host — reachable only from other containers in this stack's Docker
-#      network. P2P port 8621/tcp+udp IS published for swarm health.
+#   1. Outpace engine (outpace-stream/outpace-engine)
+#      Open-source AceStream-compatible P2P engine. Clients stream straight
+#      from it on host port 6879; viewers of one stream share one download,
+#      so no multiplexer sits in front of it. Peer port 8621/tcp is published.
 #
-#   2. acexy
-#      Small Go proxy in front of the engine. Solves three AceStream limits:
-#        - Only one client per stream (acexy multiplexes so N clients can
-#          watch the same infohash concurrently).
-#        - Manual pid assignment per client (acexy generates one automatically).
-#        - Fragile transmission — momentary engine hiccup drops every client
-#          (acexy insulates the clients from those errors).
-#      Only endpoint exposed: /ace/getstream.
-#
-#   3. playlist proxy (kalpak44/acestream-proxy)
+#   2. playlist proxy (kalpak44/acestream-proxy)
 #      Authenticated Node.js UI for searching the engine, curating categories
 #      and channels, and serving playlists. Each generated channel URL already
-#      points at acexy — no post-processing needed.
+#      points at the engine — no post-processing needed.
 #
 # Data flow
 # ---------
@@ -38,13 +29,10 @@
 #   playlist proxy :6880  ── http://engine:6878/search ───────────┐
 #       │  /<playlist-id>/playlist.m3u8 points at ▼                │
 #       ▼                                                          │
-#   acexy :6879                                                    │
-#       │                                                         │
-#       ▼                                                         │
-#   acestream-engine :6878 (internal bridge network only)  ◄──────┘
+#   outpace engine :6878 (published on the host as :6879)  ◄──────┘
 #       │
 #       ▼
-#   AceStream P2P swarm (via published TCP+UDP :8621)
+#   AceStream P2P swarm (via published TCP :8621)
 #
 # Portainer deployment
 # --------------------
@@ -63,22 +51,21 @@
 # Security notes
 # --------------
 #
-# - The AceStream engine admin API on port 6878 is NEVER published to the
-#   host. Only acexy (in the same Docker network) can reach it. Do NOT add
-#   a `ports:` entry to the engine service.
-# - P2P port 8621/tcp+udp IS published for swarm health. It speaks the
-#   BitTorrent-family protocol, not HTTP; there is no admin surface on it.
-# - When exposing this stack over the Cloudflare tunnel later, publish
-#   only the playlist proxy (:6880) and acexy (:6879). Never publish the
-#   engine's HTTP port. Add a Cloudflare Access policy (email/IP allowlist)
-#   on both public hostnames.
+# - The engine API has no authentication and has mutating routes, and it is
+#   published on the LAN as :6879 so clients can stream. Any LAN host can
+#   therefore stop streams or start broadcasts; keep it off the internet.
+# - Peer port 8621/tcp speaks the peer protocol, not HTTP; there is no admin
+#   surface on it. The engine has no UDP listener; DHT uses outbound UDP.
+# - When exposing this stack over the Cloudflare tunnel later, publish only
+#   the playlist proxy (:6880), behind a Cloudflare Access policy. Never
+#   route the engine (:6879) through the tunnel; stream access from outside
+#   needs a proxy that exposes /ace/getstream alone.
 #
 # Image versioning
 # ----------------
 #
-# Engine + playlist proxy are pinned to specific short-sha tags for
-# reproducibility. Acexy is on :latest — pin to a specific tag before going
-# public.
+# The engine is pinned to a release tag and the playlist proxy to a short-sha
+# tag.
 #
 # ==============================================================================
 
@@ -89,119 +76,62 @@ networks:
     driver: bridge
 
 volumes:
+  # The engine's node identity; it must survive recreation of the container.
+  outpace-data:
+
   # Persists curated playlists, settings, and generated M3U/XML files.
   acestream-playlist-data:
 
 services:
   # ============================================================================
-  # AceStream Engine
+  # Outpace engine
   # ============================================================================
   #
-  # The P2P streaming engine. HTTP admin API on 6878 is intentionally NOT
-  # published to the host — it is reachable only from other containers in
-  # the `acestream` network via the Docker DNS name `engine`.
+  # The P2P streaming engine. The playlist proxy reaches it as `engine:6878`;
+  # IPTV clients stream from it on host port 6879.
   #
   engine:
-    image: ghcr.io/kalpak44/acestream-engine:274465d
+    image: ghcr.io/outpace-stream/outpace-engine:1.5.1
     container_name: acestream-engine
     restart: unless-stopped
+    stop_grace_period: 30s
 
     networks:
       - acestream
 
-    expose:
-      - "6878"
-
     ports:
-      # P2P port for AceStream peer traffic. Publishing improves swarm health.
-      # This port is BitTorrent family; it does NOT expose the admin API.
+      # Client-facing stream endpoint. WebOS / IPTV players hit:
+      #   http://192.168.1.7:6879/ace/getstream?infohash=<hash>
+      # 6879 keeps the URLs in existing playlists valid.
+      - "6879:6878/tcp"
+      # The engine self-announces 8621, so the host side must stay 8621 too.
       - "8621:8621/tcp"
-      - "8621:8621/udp"
 
-    # The engine caches stream chunks in /dev/shm. Default 64 MB is too small.
-    shm_size: "2g"
+    environment:
+      OUTPACE_BIND: 0.0.0.0:6878
+      OUTPACE_PEER_LISTEN: 0.0.0.0:8621
+      OUTPACE_DATA_DIR: /var/lib/outpace
+      # Serves /ace/getstream, the route every playlist entry points at.
+      OUTPACE_ACE_COMPAT: "1"
+      # Serves /search, which the playlist proxy calls; it is off by default.
+      OUTPACE_COMPAT_ACESTREAM_SERVICES: "1"
 
-    # The engine's disk cache. On the 500 GB data disk rather than inside the
-    # container, where it filled the VM's 20 GB root disk.
     volumes:
-      - /mnt/data/acestream/cache:/root/.ACEStream/.acestream_cache
-
-    # Passed through as extra args to the engine binary (via the image's
-    # entrypoint, which always prepends --client-console). Without both limits
-    # the disk cache is never trimmed. Do not reintroduce --cache-max-bytes:
-    # the engine has no such flag and caps nothing with it.
-    command:
-      - "--disk-cache-limit"
-      - "10737418240"     # 10 GiB
-      - "--live-disk-cache-size"
-      - "10737418240"     # 10 GiB
+      - outpace-data:/var/lib/outpace
 
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:6878/webui/api/service?method=get_version || exit 1"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:6878/healthz"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 30s
 
   # ============================================================================
-  # acexy
-  # ============================================================================
-  #
-  # Stream multiplexer + resilience layer in front of the engine. This is the
-  # only component that talks to the engine's HTTP API.
-  #
-  acexy:
-    image: ghcr.io/javinator9889/acexy:latest
-    container_name: acestream-acexy
-    restart: unless-stopped
-
-    networks:
-      - acestream
-
-    depends_on:
-      engine:
-        condition: service_healthy
-
-    ports:
-      # Client-facing stream endpoint. WebOS / IPTV players hit:
-      #   http://192.168.1.7:6879/ace/getstream?infohash=<hash>
-      - "6879:8080"
-
-    environment:
-      # acexy talks to the engine using the compose network DNS name.
-      ACEXY_HOST: engine
-      ACEXY_PORT: "6878"
-      ACEXY_SCHEME: http
-
-      # acexy listens on all interfaces on port 8080 inside the container;
-      # published on the host as 6879.
-      ACEXY_LISTEN_ADDR: ":8080"
-
-      # MPEG-TS mode (default). HLS mode is marked non-tested upstream.
-      # Set to "true" to switch to HLS output if you need it.
-      ACEXY_M3U8: "false"
-
-      # Per-stream client-facing buffer. Upstream default is 4.2MiB, which
-      # only holds ~1 s at 4K HDR bitrates and stutters on flaky swarms.
-      # 32MiB gives ~10 s at 25 Mbit/s and ~4-5 s at 60 Mbit/s. Bump to
-      # 64MiB if 4K HDR still stalls. Cost: RAM per active stream × clients.
-      ACEXY_BUFFER_SIZE: "4MiB"
-
-      # How long acexy waits for the engine to start returning bytes before
-      # giving up (default 1s). P2P swarms often need a few seconds to warm
-      # up, especially on 4K streams.
-      ACEXY_NO_RESPONSE_TIMEOUT: "3s"
-
-      # How long a stalled client can stay connected before being evicted
-      # (default 5s). Slightly higher to survive brief TV-side hiccups.
-      ACEXY_CLIENT_EVICTION_TIMEOUT: "10s"
-
-  # ============================================================================
   # Playlist proxy (kalpak44/acestream-proxy)
   # ============================================================================
   #
   # Authenticated UI for searching the engine and manually curating playlists.
-  # Every generated stream URL points at acexy. Playlist state is persisted in
+  # Every generated stream URL points at the engine. Playlist state is persisted in
   # the named volume below.
   #
   # Endpoints:
@@ -239,7 +169,7 @@ services:
       ACESTREAM_SEARCH_URL: "http://engine:6878/search"
 
       # MPEG-TS base URL baked into generated M3U entries. This must be the
-      # client-reachable acexy URL, not the internal Docker name.
+      # client-reachable engine URL, not the internal Docker name.
       ACESTREAM_STREAM_BASE: "http://192.168.1.7:6879/ace/getstream"
       ACESTREAM_PAGE_SIZE: "50"
 
