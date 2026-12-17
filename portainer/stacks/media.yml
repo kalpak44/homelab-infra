@@ -58,7 +58,7 @@ version: "3.8"
 
 services:
   media-server:
-    image: ghcr.io/kalpak44/home-media-tv-server:3883f84
+    image: ghcr.io/kalpak44/home-media-tv-server:5fab7d6
     container_name: media-server
     restart: unless-stopped
 
