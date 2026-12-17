@@ -140,7 +140,7 @@ services:
   #   GET  http://192.168.1.7:6880/<playlist-id>/epg.xml       — XMLTV EPG
   #
   playlist:
-    image: ghcr.io/kalpak44/acestream-proxy:3d05d07
+    image: ghcr.io/kalpak44/acestream-proxy:1ea6645
     container_name: acestream-playlist
     restart: unless-stopped
 
