@@ -5,15 +5,17 @@
 # Purpose
 # -------
 # Serves the torrents stack's downloads to the TV client in kalpak44/home-media-tv:
-# paged folder listings, streaming with Range requests (seeking), and image
-# thumbnails. One static Go binary on scratch; it idles at a few MB of memory.
+# paged folder listings, streaming with Range requests (seeking), image
+# thumbnails, and from the TV's photo viewer: rotating and deleting photos.
+# One static Go binary on scratch; it idles at a few MB of memory.
 #
 # Data flow
 # ---------
 #
 #   qBittorrent writes      /mnt/data/downloads
 #   File Browser manages    /mnt/data/downloads  (read-write)
-#   media-server reads      /mnt/data/downloads  (read-only, as /media)
+#   media-server reads      /mnt/data/downloads  (as /media; writes only photo
+#                                                 rotations and /.trash)
 #       │
 #       │  http://192.168.1.7:8090/api/...
 #       ▼
@@ -31,11 +33,16 @@
 # Security notes
 # --------------
 #
-# - The downloads directory is mounted read-only: nothing reachable through this
-#   server can modify or delete media.
+# - Writes are limited to two things: a JPEG's EXIF orientation tag (lossless),
+#   and moving a file into /mnt/data/downloads/.trash, which is erased after
+#   MEDIA_TRASH_DAYS. Nothing is deleted outright except by that clean-up or by
+#   "Empty trash" in the TV's Settings.
+# - Rotating or trashing a file that qBittorrent is still seeding breaks that
+#   torrent's piece check; it reports the file as changed or missing.
 # - The container runs as 1000:1000, the owner the torrents stack gives the
 #   downloads, with a read-only filesystem and no capabilities.
-# - Without MEDIA_TOKEN anyone on the LAN can read every file in the downloads.
+# - Without MEDIA_TOKEN anyone on the LAN can read every file in the downloads
+#   and rotate or trash photos.
 #   Do not publish this port through the Cloudflare tunnel.
 #
 # Image versioning
@@ -51,7 +58,7 @@ version: "3.8"
 
 services:
   media-server:
-    image: ghcr.io/kalpak44/home-media-tv-server:a872049
+    image: ghcr.io/kalpak44/home-media-tv-server:b538a26
     container_name: media-server
     restart: unless-stopped
 
@@ -64,12 +71,17 @@ services:
       - "8090:8080"
 
     volumes:
-      # The same directory File Browser exposes, read-only here.
-      - /mnt/data/downloads:/media:ro
+      # The same directory File Browser exposes. Read-write for rotating and trashing photos;
+      # append :ro and set MEDIA_WRITE to 0 to make the TV read-only again.
+      - /mnt/data/downloads:/media
 
     environment:
       # Empty disables the token; set it as a Portainer stack variable.
       MEDIA_TOKEN: "${MEDIA_TOKEN:-}"
+      # Rotation edits only a JPEG's orientation tag; delete moves files to /.trash.
+      MEDIA_WRITE: "1"
+      # Trashed files are erased this many days later, checked hourly.
+      MEDIA_TRASH_DAYS: "30"
       TZ: "Europe/Sofia"
 
     read_only: true
