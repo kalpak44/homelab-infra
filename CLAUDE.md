@@ -19,7 +19,8 @@ file per resource** on Cloudflare R2 (S3-compatible backend). No monolithic root
     - `zones/<zone>/<concern>/` - per-zone state: `internal/` (`*.internal` A records), `email/`, `edge/` (WAF,
       redirects, zone settings)
 - `terraform/proxmox/` - LXC containers and VMs on the Proxmox node
-- `terraform/github/<repo>/` - GitHub repo settings + DeepSeek PR agent, one dir per managed repo
+- `terraform/github/<repo>/` - GitHub repo settings and generated `.github/`, one dir per managed repo;
+      their bot PRs are merged centrally by `.github/workflows/dependency-merger.yml`
 - `terraform/stripe/<account>/<concern>/` - one Stripe account per app, one state per concern (`tax/`, `webhooks/`)
 - `terraform/auth0/<tenant>/` - one Auth0 tenant per app: sign-in, MFA, its mail and custom domain
 - `terraform/modules/{proxmox-lxc,proxmox-vm}/` - reusable primitives
@@ -82,7 +83,7 @@ homelab-infra/
 │   ├── proxmox/
 │   │   └── <service>/              # 10 dirs (adguard-lxc, vault-lxc, ..., k3s-cluster)
 │   ├── github/
-│   │   └── <repo>/                 # repo settings + DeepSeek maintenance agent (workflow + agent-prompts/)
+│   │   └── <repo>/                 # repo settings + generated .github/ (workflows/, dependabot.yml)
 │   ├── stripe/<account>/<concern>/ # one Stripe account per app; tax, webhooks
 │   ├── auth0/<tenant>/             # one Auth0 tenant per app
 │   └── modules/{proxmox-lxc,proxmox-vm}/
@@ -109,9 +110,11 @@ homelab-infra/
 ├── .github/workflows/
 │   ├── ai-update-agent.yml         # daily 06:00 UTC; source pins and health
 │   ├── ai-security-agent.yml       # daily 22:00 UTC; CrowdSec traffic/rules
+│   ├── dependency-merger.yml       # hourly; merges green bot PRs across managed repos
 │   ├── secrets-sync.yml            # manual Vault-to-Actions credential synchronization
 │   └── gitops-bump-images.yml      # GitOps image updates (daily + dispatch)
 └── .github/agent-prompts/
+    ├── ai-dependency-repair-agent.md # fixes red bot PRs from CI logs, never runs repo code
     ├── ai-security-agent.md        # what the security agent may and may not do
     └── ai-update-agent.md          # what the update agent may and may not do
 ```
@@ -155,4 +158,4 @@ There is one dropdown entry, one dir, one description per resource. When adding 
 
 See `.claude/rules/workflows.md` for the workflow-specific checklist,
 `.claude/rules/dns-{public,private}.md` for the DNS record patterns, and
-`.claude/rules/github-repos.md` for managing a GitHub repo + its DeepSeek PR agent.
+`.claude/rules/github-repos.md` for managing a GitHub repo and the central dependency merger.

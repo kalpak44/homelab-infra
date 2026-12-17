@@ -8,15 +8,20 @@ There is no custom planner, proposal schema or migration controller.
 |----------|----------------|----------------|
 | AI Update Agent | 06:00 | Infrastructure health, upgrades and required host/configuration/data migrations |
 | AI Security Agent | 22:00 | Traffic-based CrowdSec defenses, CrowdSec upgrades, AdGuard blocklist candidates |
+| Dependency Merger | hourly at :20 | Merges green bot PRs in the managed repositories; hands red ones to a repair agent |
 
-Both also support manual dispatch and share a concurrency group. The security prompt is
+The two daily agents support manual dispatch and share a concurrency group. The Dependency
+Merger is described in [Managed repositories](<11 - Managed repositories.md#dependency-merger>):
+its sweep is a plain script, and only its repair step runs Codex, with no Vault or SSH access. The security prompt is
 schedule-independent: it derives its evidence interval from actual UTC runtime and the
 previous successful assessment when available, and reports retention/coverage gaps. Codex researches official
 migration guidance, checkpoints affected services, edits and validates source, deploys,
 checks actual health/versions and repairs regressions. It targets newest stable releases,
 including majors and intermediate upgrades. No human review is required. Short downtime
 for major upgrades is allowed. Application image workflows retain their ownership.
-The update agent also moves release-pinned Portainer stack images (TorrServer) and
+The update agent also researches newly disclosed CVEs against what actually runs, patches the
+owning layer, and fixes application repositories through `ai-maintenance` pull requests the
+Dependency Merger merges once green. It also moves release-pinned Portainer stack images (TorrServer) and
 redeploys the stack through Portainer's API, since its git auto-update is off.
 
 ## Choose fixes using ownership and evidence

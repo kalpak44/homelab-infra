@@ -5,7 +5,7 @@
     "kalpak44": {},
     "kewbi": {},
     "noco-google-connector-web-page": {},
-    "song-radar": {},
+    "song-radar": {"watch": ["source-check.yml"]},
     "mite-assistant-mcp": {"rollout": true},
     "mac-calendar-mcp": {"release": {"manifests": ["package.json"]}},
     "code-viewer-bot": {"release": {"manifests": ["package.json"], "changelog": "CHANGELOG.md"}},

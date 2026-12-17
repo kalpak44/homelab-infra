@@ -10,9 +10,8 @@
 # hour is not a reason to block a merge, and a check that fails for reasons the branch
 # did not cause is a check people learn to ignore.
 #
-# The `name:` below is matched verbatim by the agent workflow's `workflow_run.workflows`
-# list, which takes no wildcard. Renaming this without adding the new name there leaves
-# the agent asleep through every failed run.
+# The central dependency merger watches this file by name and hands a failure on main
+# to its repair agent. Renaming it means renaming it in that merger's configuration.
 #
 # The action versions here are bumped by hand, in this file. `github-actions` is absent
 # from dependabot.yml because a bump merged into a generated workflow is reverted by the
@@ -22,8 +21,7 @@ name: Source check
 
 on:
   schedule:
-    # 04:00 UTC, two hours before the agent's own sweep, so a source that broke overnight
-    # is already reported by the time it looks for work.
+    # Daily; the merger's next hourly sweep picks up a failure.
     - cron: "0 4 * * *"
   workflow_dispatch: {}
 

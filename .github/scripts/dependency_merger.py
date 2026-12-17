@@ -21,7 +21,7 @@ BOT_EMAIL = 'homelab-infra@users.noreply.github.com'
 AI_LABEL = 'ai-maintenance'
 # A PR whose branch already carries this many repair commits is left for a human.
 MAX_REPAIRS = 3
-MARKER = '<!-- ai-repair-queued -->'
+MARKER = '<!-- ai-repair-queued {} -->'
 FAILED = {'failure', 'timed_out', 'cancelled', 'action_required', 'startup_failure', 'stale'}
 REBASE_WAIT = 25 * 60
 POLL = 30
@@ -96,17 +96,17 @@ def mergeable(full, number):
     return pr
 
 
-def already_queued(full, sha):
+def already_queued(full, sha, what):
     comments = gh(f'repos/{full}/commits/{sha}/comments?per_page=100')
-    return any(MARKER in c['body'] for c in comments)
+    return any(MARKER.format(what) in c['body'] for c in comments)
 
 
-def mark_queued(full, sha):
+def mark_queued(full, sha, what):
     """One repair attempt per failed commit: the marker is what stops an hourly run handing
     the same red commit to the model again while its fix is pending or after it gave up."""
     if not DRY_RUN:
         gh(f'repos/{full}/commits/{sha}/comments', 'POST',
-           {'body': f'{MARKER} Queued for the central repair agent.'})
+           {'body': f'{MARKER.format(what)} Queued for the central repair agent.'})
 
 
 def repair_commits(full, number):
@@ -205,7 +205,7 @@ def sweep_repo(full, cfg, red, log, budget_end):
                        '(Actions budget or runner); no code fix can help')
         elif state == 'failure':
             attempts = repair_commits(full, pr['number'])
-            if already_queued(full, pr['head']['sha']):
+            if already_queued(full, pr['head']['sha'], 'pull-request'):
                 log.append(f'- #{pr["number"]} red; this commit was already handed to the repair agent')
             elif attempts >= MAX_REPAIRS:
                 log.append(f'- #{pr["number"]} NEEDS A HUMAN: still red after {attempts} repairs')
@@ -214,7 +214,7 @@ def sweep_repo(full, cfg, red, log, budget_end):
                             'title': pr['title'], 'branch': pr['head']['ref'],
                             'sha': pr['head']['sha'], 'failed_runs': failed,
                             'check_workflow': check_workflow, 'repairs_so_far': attempts})
-                mark_queued(full, pr['head']['sha'])
+                mark_queued(full, pr['head']['sha'], 'pull-request')
                 log.append(f'- #{pr["number"]} red; queued for repair (attempt {attempts + 1})')
         elif state == 'success':
             if merge(full, pr, log):
@@ -226,7 +226,10 @@ def sweep_repo(full, cfg, red, log, budget_end):
         if cfg.get('rollout') and check_workflow:
             dispatch(full, check_workflow, default)
             log.append(f'- rolled out the batch: started {check_workflow} on {default}')
-    check_default_branch(full, default, check_workflow, red, log)
+    # A scheduled check that calls the outside world, such as one exercising third-party
+    # APIs, fails on main with no PR behind it; `watch` hands those to the repair agent too.
+    for workflow in [check_workflow, *cfg.get('watch', [])]:
+        check_default_branch(full, default, workflow, red, log)
 
 
 def check_default_branch(full, default, check_workflow, red, log):
@@ -249,11 +252,11 @@ def check_default_branch(full, default, check_workflow, red, log):
     day_ago = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() - 86400))
     recent = [p for p in gh(f'repos/{full}/pulls?state=closed&sort=updated&direction=desc&per_page=50')
               if labelled(p) and (p.get('merged_at') or '') > day_ago]
-    if len(recent) >= MAX_REPAIRS or already_queued(full, run['head_sha']):
+    if len(recent) >= MAX_REPAIRS or already_queued(full, run['head_sha'], check_workflow):
         log.append(f'- {default} NEEDS A HUMAN: red at {run["head_sha"][:7]} after '
                    f'{len(recent)} repair PRs in 24h')
         return
-    mark_queued(full, run['head_sha'])
+    mark_queued(full, run['head_sha'], check_workflow)
     red.append({'repo': full, 'kind': 'default_branch', 'branch': default,
                 'sha': run['head_sha'], 'failed_runs': [run['id']],
                 'check_workflow': check_workflow})

@@ -1,8 +1,6 @@
 locals {
   repository       = "kalpak44"
   default_branch   = "main"
-  agent_workflow   = ".github/workflows/ai-maintenance-agent.yml"
-  agent_prompt     = ".github/agent-prompts/ai-maintenance-agent.md"
   publish_workflow = ".github/workflows/publish.yml"
   dependabot_file  = ".github/dependabot.yml"
 }
@@ -55,30 +53,7 @@ resource "github_repository_dependabot_security_updates" "this" {
   depends_on = [github_repository_vulnerability_alerts.this]
 }
 
-# --- DeepSeek credentials -----------------------------------------------------------
-# Two stores, deliberately. Workflow runs triggered by a Dependabot PR read from the
-# Dependabot secret store, not the Actions one — the same key has to live in both or
-# the agent gets an empty DEEPSEEK_APIKEY on exactly the PRs it is meant to handle.
-
-resource "github_actions_secret" "deepseek" {
-  repository  = github_repository.this.name
-  secret_name = "DEEPSEEK_APIKEY"
-  value       = var.deepseek_api_key
-}
-
-resource "github_dependabot_secret" "deepseek" {
-  repository  = github_repository.this.name
-  secret_name = "DEEPSEEK_APIKEY"
-  value       = var.deepseek_api_key
-}
-
-resource "github_actions_variable" "deepseek_model" {
-  repository    = github_repository.this.name
-  variable_name = "DEEPSEEK_MODEL"
-  value         = var.deepseek_model
-}
-
-# Tells the agent which workflow to dispatch when a PR has no check runs at all.
+# Tells the merger which workflow to dispatch when a PR has no check runs at all.
 resource "github_actions_variable" "pr_check_workflow" {
   repository    = github_repository.this.name
   variable_name = "PR_CHECK_WORKFLOW"
@@ -112,35 +87,6 @@ resource "github_actions_secret" "homelab_dispatch" {
 # — so editing publish.yml runs a full build, publish and deploy. That is intended, and
 # it is also why the file is only rewritten when it really changes.
 
-# The policy the agent runs on, kept as prose instead of a heredoc inside the workflow:
-# a thousand lines of prompt buried in YAML is neither readable nor reviewable. The
-# workflow reads it from the checkout, so it has to be in the repo, not only here.
-resource "github_repository_file" "agent_prompt" {
-  repository          = github_repository.this.name
-  branch              = local.default_branch
-  file                = local.agent_prompt
-  content             = file("${path.module}/agent-prompts/ai-maintenance-agent.md")
-  commit_message      = "chore: sync AI maintenance agent prompt from homelab-infra"
-  commit_author       = "homelab-infra"
-  commit_email        = "homelab-infra@users.noreply.github.com"
-  overwrite_on_create = true
-}
-
-resource "github_repository_file" "agent_workflow" {
-  repository          = github_repository.this.name
-  branch              = local.default_branch
-  file                = local.agent_workflow
-  content             = file("${path.module}/workflows/ai-maintenance-agent.yml")
-  commit_message      = "chore: sync AI maintenance agent workflow from homelab-infra"
-  commit_author       = "homelab-infra"
-  commit_email        = "homelab-infra@users.noreply.github.com"
-  overwrite_on_create = true
-
-  # The prompt is what this workflow runs; a scheduled run that lands between the
-  # two files would start the agent with nothing to execute.
-  depends_on = [github_repository_file.agent_prompt]
-}
-
 resource "github_repository_file" "publish_workflow" {
   repository          = github_repository.this.name
   branch              = local.default_branch
@@ -152,8 +98,8 @@ resource "github_repository_file" "publish_workflow" {
   overwrite_on_create = true
 }
 
-# Dependabot is the agent's input side — no dependency PRs, nothing for
-# ai-maintenance-agent.yml to sweep. It lives beside `workflows/` here because it lands
+# Dependabot is the merger's input side — no dependency PRs, nothing for the central
+# dependency merger to sweep. It lives beside `workflows/` here because it lands
 # beside them in the target repo: `workflows/` maps to .github/workflows/, this maps to
 # .github/dependabot.yml.
 resource "github_repository_file" "dependabot" {

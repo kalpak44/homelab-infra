@@ -1,8 +1,6 @@
 locals {
   repository       = "song-radar"
   default_branch   = "main"
-  agent_workflow   = ".github/workflows/ai-maintenance-agent.yml"
-  agent_prompt     = ".github/agent-prompts/ai-maintenance-agent.md"
   publish_workflow = ".github/workflows/publish.yml"
   source_check     = ".github/workflows/source-check.yml"
   dependabot_file  = ".github/dependabot.yml"
@@ -50,33 +48,10 @@ resource "github_repository" "this" {
   archive_on_destroy = true
 }
 
-# --- DeepSeek credentials -----------------------------------------------------------
-# Two stores, deliberately. Workflow runs triggered by a Dependabot PR read from the
-# Dependabot secret store, not the Actions one — the same key has to live in both or
-# the agent gets an empty DEEPSEEK_APIKEY on exactly the PRs it is meant to handle.
-
-resource "github_actions_secret" "deepseek" {
-  repository  = github_repository.this.name
-  secret_name = "DEEPSEEK_APIKEY"
-  value       = var.deepseek_api_key
-}
-
-resource "github_dependabot_secret" "deepseek" {
-  repository  = github_repository.this.name
-  secret_name = "DEEPSEEK_APIKEY"
-  value       = var.deepseek_api_key
-}
-
-resource "github_actions_variable" "deepseek_model" {
-  repository    = github_repository.this.name
-  variable_name = "DEEPSEEK_MODEL"
-  value         = var.deepseek_model
-}
-
-# Tells the agent which workflow to dispatch when a PR has no check runs at all.
+# Tells the merger which workflow to dispatch when a PR has no check runs at all.
 # publish.yml is the repo's single pipeline — `pull_request`, push to main, and
 # `workflow_dispatch`: fmt:check, mvn verify, then SonarCloud with the quality gate
-# waited on. It only publishes an image when the ref is main, so the agent can safely
+# waited on. It only publishes an image when the ref is main, so the merger can safely
 # dispatch it on a dependency PR branch.
 resource "github_actions_variable" "pr_check_workflow" {
   repository    = github_repository.this.name
@@ -85,7 +60,7 @@ resource "github_actions_variable" "pr_check_workflow" {
 }
 
 # --- SonarCloud ---------------------------------------------------------------------
-# publish.yml's analysis step waits on the quality gate, and the agent's second phase
+# publish.yml's analysis step waits on the quality gate, and the central repair agent
 # reads that gate and the open issues from the SonarCloud API.
 #
 # `count` guards the value rather than the resource: an apply from a shell with no
@@ -103,7 +78,7 @@ resource "github_actions_secret" "sonar" {
 }
 
 # GitHub withholds Actions secrets from Dependabot-triggered runs, so without this copy
-# the gate is skipped on exactly the pull requests the agent exists to merge.
+# the gate is skipped on exactly the pull requests the merger exists to merge.
 resource "github_dependabot_secret" "sonar" {
   count = var.sonar_token != "" ? 1 : 0
 
@@ -124,11 +99,10 @@ resource "github_actions_variable" "sonar_organization" {
   value         = var.sonar_organization
 }
 
-# --- The agent's push credential ----------------------------------------------------
-# ai-maintenance-agent.yml authenticates `gh` with this: a merge pushed with the job's
-# own GITHUB_TOKEN starts no push-triggered run, so the merged commit would never build
-# an image. Same credential homelab-infra already uses — Terraform only copies it here,
-# it is not a new secret to rotate.
+# --- Cluster deploy trigger ---------------------------------------------------------
+# publish.yml dispatches homelab-infra's gitops-bump-images with this, and the job's own
+# GITHUB_TOKEN cannot reach another repository. Same credential homelab-infra already
+# uses; Terraform only copies it here.
 resource "github_actions_secret" "gh_admin_token" {
   repository  = github_repository.this.name
   secret_name = "GH_ADMIN_TOKEN"
@@ -143,35 +117,6 @@ resource "github_actions_secret" "gh_admin_token" {
 # A content change here pushes a commit with the PAT, and a PAT push does start
 # workflows — so editing publish.yml runs a full build, publish and scan. That is
 # intended, and it is also why these files are only rewritten when they really change.
-
-# The policy the agent runs on, kept as prose instead of a heredoc inside the workflow:
-# a thousand lines of prompt buried in YAML is neither readable nor reviewable. The
-# workflow reads it from the checkout, so it has to be in the repo, not only here.
-resource "github_repository_file" "agent_prompt" {
-  repository          = github_repository.this.name
-  branch              = local.default_branch
-  file                = local.agent_prompt
-  content             = file("${path.module}/agent-prompts/ai-maintenance-agent.md")
-  commit_message      = "chore: sync AI maintenance agent prompt from homelab-infra"
-  commit_author       = "homelab-infra"
-  commit_email        = "homelab-infra@users.noreply.github.com"
-  overwrite_on_create = true
-}
-
-resource "github_repository_file" "agent_workflow" {
-  repository          = github_repository.this.name
-  branch              = local.default_branch
-  file                = local.agent_workflow
-  content             = file("${path.module}/workflows/ai-maintenance-agent.yml")
-  commit_message      = "chore: sync AI maintenance agent workflow from homelab-infra"
-  commit_author       = "homelab-infra"
-  commit_email        = "homelab-infra@users.noreply.github.com"
-  overwrite_on_create = true
-
-  # The prompt is what this workflow runs; a scheduled run that lands between the
-  # two files would start the agent with nothing to execute.
-  depends_on = [github_repository_file.agent_prompt]
-}
 
 resource "github_repository_file" "publish_workflow" {
   repository          = github_repository.this.name
@@ -190,8 +135,8 @@ resource "github_repository_file" "publish_workflow" {
 }
 
 # The music sources are third-party APIs the build cannot exercise without reaching them,
-# so this runs on its own schedule instead. A failure wakes the agent, which is the point:
-# the sources rot, and the application just stops filing tracks when they do.
+# so this runs on its own schedule instead. A failure goes to the repair agent, which is
+# the point: the sources rot, and the application just stops filing tracks when they do.
 resource "github_repository_file" "source_check" {
   repository          = github_repository.this.name
   branch              = local.default_branch
@@ -203,8 +148,8 @@ resource "github_repository_file" "source_check" {
   overwrite_on_create = true
 }
 
-# Dependabot is the agent's input side — no dependency PRs, nothing for
-# ai-maintenance-agent.yml to sweep. It lives beside `workflows/` here because it lands
+# Dependabot is the merger's input side — no dependency PRs, nothing for the central
+# dependency merger to sweep. It lives beside `workflows/` here because it lands
 # beside them in the target repo: `workflows/` maps to .github/workflows/, this maps to
 # .github/dependabot.yml.
 resource "github_repository_file" "dependabot" {

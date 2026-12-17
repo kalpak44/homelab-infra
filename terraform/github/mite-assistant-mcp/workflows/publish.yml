@@ -4,7 +4,7 @@
 # verify -> image -> scan -> deploy. Only the GHCR push and the rollout are conditional,
 # so a dependency PR is fully validated, Dockerfile included, without publishing.
 #
-# ai-maintenance-agent.yml gates on this file (PR_CHECK_WORKFLOW) and dispatches it for a
+# The dependency merger gates on this file (PR_CHECK_WORKFLOW) and dispatches it for a
 # PR with no checks, so `workflow_dispatch` is load-bearing.
 #
 # Renaming this file breaks the deploy that looks it up by name. Action versions are
@@ -18,8 +18,8 @@ on:
   push:
     branches:
       - main
-    # A sync of the generated agent files must not rebuild the image and roll the cluster.
-    # On `push` only: a pull request whose check never runs is a pull request the agent
+    # A sync of generated files must not rebuild the image and roll the cluster.
+    # On `push` only: a pull request whose check never runs is a pull request the merger
     # will not merge, because it requires a green one. publish.yml is deliberately absent
     # from the list, so a change to this file still builds and rescans.
     paths-ignore:
@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
 
 # Cancelling a push to main would leave the image published and the manifests on the old
-# tag. The agent's closing dispatch queues behind the merge instead of racing it.
+# tag. The merger's closing dispatch queues behind the merge instead of racing it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -54,7 +54,7 @@ jobs:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
       SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
-      # The ref test is not redundant: the agent dispatches this on PR head branches, and
+      # The ref test is not redundant: the merger dispatches this on PR head branches, and
       # without it such a run would publish and roll out an unmerged branch.
       PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
 
@@ -94,7 +94,7 @@ jobs:
       - name: Install from lockfile
         run: npm ci
 
-      # Blocking: the agent merges with no human review, so nothing else catches drift.
+      # Blocking: the merger merges with no human review, so nothing else catches drift.
       # It clears these itself with `npm run format` and `npm run lint:fix`.
       - name: Check formatting
         run: npm run format:check
@@ -381,24 +381,24 @@ jobs:
       # A PAT: this job's token cannot dispatch a workflow in another repo.
       GH_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
     steps:
-      # A bot-PR merge publishes its image but holds the rollout; ai-maintenance-agent.yml
+      # A bot-PR merge publishes its image but holds the rollout; the dependency merger
       # dispatches one rollout when its sweep ends, so ten merges roll out once.
       # Never hold the publish as well: the scheduled deploy reads the tag from the last
       # successful push run, so every commit on main needs an image behind it.
-      - name: Hold the rollout while the agent is mid-batch
+      - name: Hold the rollout while the merger is mid-batch
         id: hold
         if: github.event_name == 'push'
         run: |
           set -euo pipefail
 
-          # The commit's PRs, not its author: the agent's own fix commits make the merger
+          # The commit's PRs, not its author: a repair commit on the branch makes the merger
           # the author of the squash, which would read as human.
           author_type=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
             --jq 'map(select(.merged_at != null)) | .[0].user.type // ""')
 
           if [ "$author_type" = "Bot" ]; then
             echo "held=true" >> "$GITHUB_OUTPUT"
-            echo "Rollout held — bot PR merge, the AI maintenance agent deploys the batch." >> "$GITHUB_STEP_SUMMARY"
+            echo "Rollout held — bot PR merge, the dependency merger deploys the batch." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # Both inputs are required: this run is still in_progress, so a lookup would

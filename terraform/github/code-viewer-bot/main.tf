@@ -1,8 +1,6 @@
 locals {
   repository       = "code-viewer-bot"
   default_branch   = "main"
-  agent_workflow   = ".github/workflows/ai-maintenance-agent.yml"
-  agent_prompt     = ".github/agent-prompts/ai-maintenance-agent.md"
   release_workflow = ".github/workflows/release.yml"
   dependabot_file  = ".github/dependabot.yml"
 }
@@ -36,29 +34,6 @@ resource "github_repository" "this" {
   archive_on_destroy = true
 }
 
-# --- DeepSeek credentials -----------------------------------------------------------
-# Two stores, deliberately. Workflow runs triggered by a Dependabot PR read from the
-# Dependabot secret store, not the Actions one — the same key has to live in both or
-# the agent gets an empty DEEPSEEK_APIKEY on exactly the PRs it is meant to handle.
-
-resource "github_actions_secret" "deepseek" {
-  repository  = github_repository.this.name
-  secret_name = "DEEPSEEK_APIKEY"
-  value       = var.deepseek_api_key
-}
-
-resource "github_dependabot_secret" "deepseek" {
-  repository  = github_repository.this.name
-  secret_name = "DEEPSEEK_APIKEY"
-  value       = var.deepseek_api_key
-}
-
-resource "github_actions_variable" "deepseek_model" {
-  repository    = github_repository.this.name
-  variable_name = "DEEPSEEK_MODEL"
-  value         = var.deepseek_model
-}
-
 # release.yml is the repo's PR check and its publisher in one: it verifies on every pull
 # request and releases only for a `v*` tag, so the gate that guards a merge and the
 # pipeline that ships can never be two files that drift apart.
@@ -70,10 +45,11 @@ resource "github_actions_variable" "pr_check_workflow" {
 
 # --- SonarCloud ---------------------------------------------------------------------
 # release.yml's analysis step waits on the quality gate, so a failing gate fails the check
-# the agent refuses to merge without. The agent also reads the gate from the API to learn
-# which rule failed, because sonar-scanner exits 3 without naming one. The step is guarded
-# on `SONAR_TOKEN != '' && SONAR_PROJECT_KEY != ''`, which means a missing project key
-# silently downgrades the gate to nothing. Check the step ran, not that the check passed.
+# the merger refuses to merge without. The repair agent reads the gate from the API to
+# learn which rule failed, because sonar-scanner exits 3 without naming one. The step is
+# guarded on `SONAR_TOKEN != '' && SONAR_PROJECT_KEY != ''`, which means a missing project
+# key silently downgrades the gate to nothing. Check the step ran, not that the check
+# passed.
 #
 # `count` guards the value rather than the resource: an apply with SONAR_TOKEN unset in the
 # environment would otherwise overwrite the stored secret with an empty string and disable
@@ -86,9 +62,9 @@ resource "github_actions_secret" "sonar" {
   value       = var.sonar_token
 }
 
-# The same key in the second store, for the same reason DEEPSEEK_APIKEY is in both: GitHub
-# withholds Actions secrets from Dependabot-triggered runs, so on exactly the PRs the agent
-# is meant to merge the guard above would see an empty token and skip the analysis.
+# The same key in the second store: GitHub withholds Actions secrets from
+# Dependabot-triggered runs, so without it the guard above skips the analysis on exactly
+# the PRs the merger merges, and the check goes green with no gate.
 resource "github_dependabot_secret" "sonar" {
   count = var.sonar_token != "" ? 1 : 0
 
@@ -109,45 +85,7 @@ resource "github_actions_variable" "sonar_organization" {
   value         = var.sonar_organization
 }
 
-# --- The agent itself ---------------------------------------------------------------
-
-# --- The agent's git credential -----------------------------------------------------
-# The agent authenticates `gh` with this instead of GITHUB_TOKEN, so that a push it makes
-# — to a PR branch or to main — actually raises workflow runs. GitHub starts none for a
-# GITHUB_TOKEN push. Same credential homelab-infra already uses; Terraform only copies it
-# here, it is not a new secret to rotate.
-resource "github_actions_secret" "homelab_dispatch" {
-  repository  = github_repository.this.name
-  secret_name = "GH_ADMIN_TOKEN"
-  value       = var.github_token
-}
-
-# The policy the agent runs on, kept as prose instead of a heredoc inside the workflow:
-# a thousand lines of prompt buried in YAML is neither readable nor reviewable. The
-# workflow reads it from the checkout, so it has to be in the repo, not only here.
-resource "github_repository_file" "agent_prompt" {
-  repository          = github_repository.this.name
-  branch              = local.default_branch
-  file                = local.agent_prompt
-  content             = file("${path.module}/agent-prompts/ai-maintenance-agent.md")
-  commit_message      = "chore: sync AI maintenance agent prompt from homelab-infra"
-  commit_author       = "homelab-infra"
-  commit_email        = "homelab-infra@users.noreply.github.com"
-  overwrite_on_create = true
-}
-
-resource "github_repository_file" "agent_workflow" {
-  repository          = github_repository.this.name
-  branch              = local.default_branch
-  file                = local.agent_workflow
-  content             = file("${path.module}/workflows/ai-maintenance-agent.yml")
-  commit_message      = "chore: sync AI maintenance agent workflow from homelab-infra"
-  commit_author       = "homelab-infra"
-  commit_email        = "homelab-infra@users.noreply.github.com"
-  overwrite_on_create = true
-
-  depends_on = [github_repository_file.agent_prompt, github_actions_secret.homelab_dispatch]
-}
+# --- The workflows --------------------------------------------------------------------
 
 resource "github_repository_file" "release_workflow" {
   repository          = github_repository.this.name

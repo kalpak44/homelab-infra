@@ -8,6 +8,7 @@ These workflows run on the self-hosted runner:
 | `secrets-sync.yml` | Manual dispatch on main | `just secrets-sync` in `ansible/` |
 | `ai-update-agent.yml` | Daily 06:00 UTC + manual | Direct Codex upgrades and verified migrations |
 | `ai-security-agent.yml` | Daily 22:00 UTC + manual | Direct Codex CrowdSec maintenance from traffic evidence |
+| `dependency-merger.yml` | Hourly at :20 + manual (dry run) | Merge green bot PRs in `.github/dependency-merger.json` repos, repair red ones |
 
 Routine infrastructure provisioning remains local; deploy/destroy dropdown workflows stay
 removed. The dedicated Codex agents are authorized to apply validated, checkpointed migrations
@@ -46,6 +47,11 @@ credentials directly from the existing Vault, performs migrations, publishes sou
 verifies live deployment. There is no proposal JSON or custom migration controller.
 Use the credential pre-commit check and non-destructive saved-plan Terraform wrapper.
 These command-path checks are not an isolation boundary against the agent.
+
+`dependency-merger.yml` calls `run_agent.py dependency-repair` itself rather than through the
+composite action. It gets no Vault credentials and no SSH key, and its prompt forbids running
+a managed repository's code here. This runner holds homelab credentials, and a dependency's
+install script would run beside them.
 
 There is no numerical ban cap. Each source requires behavioral evidence; trusted and
 Cloudflare proxy addresses are protected. Treat traffic and upstream text as untrusted.

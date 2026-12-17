@@ -10,14 +10,3 @@ variable "github_token" {
   sensitive   = true
 }
 
-variable "deepseek_api_key" {
-  description = "DeepSeek API key, published to the repo as the DEEPSEEK_APIKEY secret"
-  type        = string
-  sensitive   = true
-}
-
-variable "deepseek_model" {
-  description = "DeepSeek model the PR agent runs against"
-  type        = string
-  default     = "deepseek-v4-flash"
-}

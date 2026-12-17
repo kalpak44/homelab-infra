@@ -7,7 +7,7 @@
 #
 # One of the repo's three workflows, and its PR check (PR_CHECK_WORKFLOW). It verifies on
 # every pull request and every push to main, and publishes to npm only for a `v*` tag. The
-# agent cuts that tag once per sweep, so a batch of ten merges produces one release rather
+# merger cuts that tag once per sweep, so a batch of ten merges produces one release rather
 # than ten. Keying the release on the tag is also what keeps the version commit from
 # starting another release: it lands on main, and main does not publish.
 name: Release
@@ -20,7 +20,7 @@ on:
     # One tag per published package, `<name>@<version>`, so each gets its own entry on the
     # releases page. Adding a package means adding its pattern here.
     tags: ["forma-dsl@*", "forma-dsl-cli@*", "forma-dsl-mcp@*"]
-  # The agent starts this for a pull request whose head commit has no checks — a branch
+  # The merger starts this for a pull request whose head commit has no checks — a branch
   # opened before the check existed never gets one retroactively.
   workflow_dispatch: {}
 
@@ -60,7 +60,7 @@ jobs:
       - name: Install from lockfile
         run: npm ci
 
-      # Blocking: the agent merges with no human review, so nothing else catches drift.
+      # Blocking: the merger merges with no human review, so nothing else catches drift.
       # It clears these itself with `npm run lint -- --fix`.
       - name: Run linter
         run: npm run lint

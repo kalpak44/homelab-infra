@@ -7,8 +7,8 @@
 #
 # Renaming this file means renaming it in homelab-infra too, in three places: the `apps`
 # list in gitops/Justfile, which finds the last successful run here to read a tag from,
-# the PR_CHECK_WORKFLOW variable in terraform/github/kalpak44, which the PR agent
-# dispatches when a pull request has no checks, and the `paths` filters below.
+# the PR_CHECK_WORKFLOW variable in terraform/github/kalpak44, which the dependency
+# merger dispatches when a pull request has no checks, and the `paths` filters below.
 #
 # The repo holds two independent things, and the jobs below follow that split rather than
 # interleaving them:

@@ -1,101 +1,85 @@
 # 11. Managed repositories
 
-Reference for Terraform-managed GitHub repositories and their application release agents.
+Reference for Terraform-managed GitHub repositories, the central dependency merger that sweeps them,
+and the container-image release agents.
 These target-repository pipelines are separate from the homelab
 [daily infrastructure agents](<9 - Daily maintenance agents.md>).
 
 ## Managed GitHub repos
 
-`terraform/github/<repo>/` manages the settings of a GitHub repository and installs a DeepSeek-backed agent into it -
-either the [PR agent](#what-the-agent-does) or, for the container-image repos, the [release agent](#release-agent).
+`terraform/github/<repo>/` manages the settings of a GitHub repository and, for most, every file under its
+`.github/`. Their bot PRs are merged by the central [dependency merger](#dependency-merger) in this repository; the
+container-image repos instead carry a [release agent](#release-agent).
 One directory per repo, one R2 state file each (`homelab/github/<repo>.tfstate`) - same per-resource model as the other
 layers.
 
 | Repo                                      | Terraform dir                           | What it manages |
 |-------------------------------------------|-----------------------------------------|------------------------------------------------------------------------------------|
-| `kalpak44/bunker-party`                   | `github/bunker-party`                   | squash-only merges, `DEEPSEEK_APIKEY`, and **every workflow the repo has**: the AI maintenance agent (shared publishing variant — repairs the branch, reads the Sonar gate and the image scan, never tags), `publish.yml` (its CI *and* its PR check, which publishes `ghcr.io/kalpak44/bunker-party` and dispatches **GitOps - Bump images** for `bunker-game-app` to deploy it) and `dependabot.yml`. Also gets `GH_ADMIN_TOKEN` for that dispatch |
-| `kalpak44/code-viewer-bot`                | `github/code-viewer-bot`                | same, plus **both workflows the repo has**: `release.yml` (its PR check and its publisher — `format:check`, `lint`, jest with per-path coverage floors and a waited-on SonarCloud gate; for a `v*` tag it also builds four platform VSIX files, cuts the GitHub release and publishes to the VS Code Marketplace) and `ai-maintenance-agent.yml`, identical to `mac-calendar-mcp`'s. Also gets `VSCE_PAT`, `GH_ADMIN_TOKEN` and `SONAR_TOKEN` in both secret stores |
-| `kalpak44/deepaudit`                      | `github/deepaudit`                      | repo settings, `DEEPSEEK_API_KEY` and `DEEPSEEK_MODEL` - and nothing else. The repo owns its own `.github/`, so it gets no generated workflow and no PR agent: `ci.yml` and the manual `audit.yml` are edited in the repo itself |
-| `kalpak44/forma-dsl`                      | `github/forma-dsl`                      | same, plus **all three workflows the repo has**: `release.yml` (its PR check and its publisher — `lint`, `typecheck`, the build across Node 20.19/22.13/24, coverage thresholds, the tarball-contents check and a waited-on SonarCloud gate; for a `v*` tag it publishes `forma-dsl` to npm through trusted publishing — no token — and cuts the GitHub release), `pages.yml` (the editor and reference docs to GitHub Pages) and `ai-maintenance-agent.yml`, identical to `mac-calendar-mcp`'s bar the manifest path. Also gets `GH_ADMIN_TOKEN` and `SONAR_TOKEN` in both secret stores |
-| `kalpak44/jacred-tv-client`               | `github/jacred-tv-client`               | squash-only merges, `DEEPSEEK_APIKEY`, and **every workflow the repo has**: the AI maintenance agent (shared releasing variant - repairs the branch, merges bot PRs, cuts one tag per sweep) and `release.yml` (its PR check *and* its publisher - Gradle build with lint as the gate; for a `v*` tag it signs the APK with the key in `ANDROID_KEYSTORE_BASE64` and attaches it to the release), plus `dependabot.yml`. No SonarCloud: there is no test suite to measure. Also gets `GH_ADMIN_TOKEN` so the tag it cuts raises a run |
-| `kalpak44/kalpak44`                       | `github/kalpak44`                       | squash-only merges, `DEEPSEEK_APIKEY`, and **every file the repo has under `.github/`**: the AI maintenance agent, `publish.yml` (its CI, which publishes `ghcr.io/kalpak44/kalpak44` and dispatches **GitOps - Bump images** for `personal-web-page` to deploy it) and `dependabot.yml`. Also gets `GH_ADMIN_TOKEN` for that dispatch |
-| `kalpak44/kubectl-awscli`                 | `github/kubectl-awscli`                 | repo settings, `DEEPSEEK_APIKEY`, and the **release agent** workflow - not the PR agent |
-| `kalpak44/mac-calendar-mcp`               | `github/mac-calendar-mcp`               | same, plus **both workflows the repo has**: `release.yml` (its PR check and its publisher — `format:check`, `lint`, jest at an 80% coverage threshold, the bundle build and a waited-on SonarCloud gate; releases only for a `v*` tag, carrying the zip) and `ai-maintenance-agent.yml`, which sweeps the bot PRs, repairs pre-existing gate failures on the branch, then cuts **one** tag for the whole sweep. Also gets `GH_ADMIN_TOKEN` (the tag push must start a run) and `SONAR_TOKEN` in both secret stores |
-| `kalpak44/mite-assistant-mcp`             | `github/mite-assistant-mcp`             | same, plus `publish.yml` (its CI, its PR check, and its deploy trigger in one — `format:check`, `lint`, `npm test` at 80% coverage and a waited-on SonarCloud quality gate, then publishes `ghcr.io/kalpak44/mite-assistant-mcp`, scans it with syft + grype into the run summary as a report (0 Critical / 0 High since the move to `node:24-alpine`), and dispatches **GitOps - Bump images** for `mite-assistant-mcp`) and `dependabot.yml`, which proposes at 05:00 Europe/Sofia for the agent's 04:00 UTC sweep. Every merge in that sweep publishes its image but holds the rollout; the agent dispatches one rollout of the batch when it finishes. Also gets `GH_ADMIN_TOKEN` and `SONAR_TOKEN` (both secret stores) |
+| `kalpak44/bunker-party`                   | `github/bunker-party`                   | squash-only merges and **every workflow the repo has**: `publish.yml` (its CI *and* its PR check, which publishes `ghcr.io/kalpak44/bunker-party` and dispatches **GitOps - Bump images** for `bunker-game-app` to deploy it) and `dependabot.yml`. Also gets `GH_ADMIN_TOKEN` for that dispatch |
+| `kalpak44/code-viewer-bot`                | `github/code-viewer-bot`                | same, plus **both workflows the repo has**: `release.yml` (its PR check and its publisher — `format:check`, `lint`, jest with per-path coverage floors and a waited-on SonarCloud gate; for a `v*` tag it also builds four platform VSIX files, cuts the GitHub release and publishes to the VS Code Marketplace) the merger cuts its tags. Also gets `VSCE_PAT` and `SONAR_TOKEN` in both secret stores |
+| `kalpak44/deepaudit`                      | `github/deepaudit`                      | repo settings, `DEEPSEEK_API_KEY` and `DEEPSEEK_MODEL` - and nothing else. The repo owns its own `.github/`, so it gets no generated workflow and is not swept by the merger: `ci.yml` and the manual `audit.yml` are edited in the repo itself |
+| `kalpak44/forma-dsl`                      | `github/forma-dsl`                      | same, plus **all three workflows the repo has**: `release.yml` (its PR check and its publisher — `lint`, `typecheck`, the build across Node 20.19/22.13/24, coverage thresholds, the tarball-contents check and a waited-on SonarCloud gate; for a `v*` tag it publishes `forma-dsl` to npm through trusted publishing — no token — and cuts the GitHub release), `pages.yml` (the editor and reference docs to GitHub Pages); the merger cuts its tags. Also gets `SONAR_TOKEN` in both secret stores |
+| `kalpak44/jacred-tv-client`               | `github/jacred-tv-client`               | squash-only merges and **every workflow the repo has**: `release.yml` (its PR check *and* its publisher - Gradle build with lint as the gate; for a `v*` tag it signs the APK with the key in `ANDROID_KEYSTORE_BASE64` and attaches it to the release), plus `dependabot.yml`. No SonarCloud: there is no test suite to measure. The merger cuts its tags and its CHANGELOG entry |
+| `kalpak44/kalpak44`                       | `github/kalpak44`                       | squash-only merges and **every file the repo has under `.github/`**: `publish.yml` (its CI, which publishes `ghcr.io/kalpak44/kalpak44` and dispatches **GitOps - Bump images** for `personal-web-page` to deploy it) and `dependabot.yml`. Also gets `GH_ADMIN_TOKEN` for that dispatch |
+| `kalpak44/kubectl-awscli`                 | `github/kubectl-awscli`                 | repo settings, `DEEPSEEK_APIKEY`, and the **release agent** workflow; not swept by the merger |
+| `kalpak44/mac-calendar-mcp`               | `github/mac-calendar-mcp`               | same, plus **both workflows the repo has**: `release.yml` (its PR check and its publisher — `format:check`, `lint`, jest at an 80% coverage threshold, the bundle build and a waited-on SonarCloud gate; releases only for a `v*` tag, carrying the zip) and the merger cuts **one** tag per sweep. Also gets `SONAR_TOKEN` in both secret stores |
+| `kalpak44/mite-assistant-mcp`             | `github/mite-assistant-mcp`             | same, plus `publish.yml` (its CI, its PR check, and its deploy trigger in one — `format:check`, `lint`, `npm test` at 80% coverage and a waited-on SonarCloud quality gate, then publishes `ghcr.io/kalpak44/mite-assistant-mcp`, scans it with syft + grype into the run summary as a report (0 Critical / 0 High since the move to `node:24-alpine`), and dispatches **GitOps - Bump images** for `mite-assistant-mcp`) and `dependabot.yml`, Every bot merge publishes its image but holds the rollout; the merger dispatches one rollout of the batch when it finishes. Also gets `GH_ADMIN_TOKEN` and `SONAR_TOKEN` (both secret stores) |
 | `kalpak44/noco-google-connector-web-page` | `github/noco-google-connector-web-page` | same, plus `publish.yml` (its PR check, which validates `site/public` and deploys it to GitHub Pages from main) and the repo's Pages setting. No cluster deployment or DNS record |
-| `kalpak44/postgres-awscli`                | `github/postgres-awscli`                | repo settings, `DEEPSEEK_APIKEY`, and the **release agent** workflow - not the PR agent |
-| `kalpak44/song-radar`                     | `github/song-radar`                     | squash-only merges, `DEEPSEEK_APIKEY`, `SONAR_TOKEN`, and **every workflow the repo has**: the AI maintenance agent (shared publishing variant) and `publish.yml` (its CI *and* its PR check - `fmt:check`, `mvn verify` with JaCoCo and a waited-on SonarCloud gate, then `ghcr.io/kalpak44/song-radar` built by jib and a report-only syft/grype scan), plus `dependabot.yml` covering maven and npm. No cluster deploy yet |
-| `kalpak44/kewbi`                  | `github/kewbi`                  | squash-only merges, `DEEPSEEK_APIKEY`, `SONAR_TOKEN` (both secret stores), and **every file under `.github/`**: the AI maintenance agent (shared publishing variant), `publish.yml` (its CI *and* its PR check - `fmt:check`, `mvn verify` with an 80% jacoco line floor and a waited-on SonarCloud gate, plus `apps/web` (React + Tailwind on Vite: vitest at an 80% line floor, its own waited-on SonarCloud gate `kewbi-web`, type check, build), then `ghcr.io/kalpak44/kewbi-api` (Spring Boot buildpacks, no Dockerfile), `ghcr.io/kalpak44/kewbi-web`, `ghcr.io/kalpak44/kewbi-site` (`apps/site`, the static public site at `workspaced.online`, link-checked) and `ghcr.io/kalpak44/kewbi-harness` (opencode, the agent each workspace pod runs, smoke-tested locked down) from one commit, a report-only scan of each, and **GitOps - Bump images** for `kewbi` to deploy the web app at `kewbi.internal.pavel-usanli.online/` and the API under `/api/v1/`) and `dependabot.yml`. Created by Terraform rather than imported. Also gets `GH_ADMIN_TOKEN` so the agent's merges start a run |
+| `kalpak44/postgres-awscli`                | `github/postgres-awscli`                | repo settings, `DEEPSEEK_APIKEY`, and the **release agent** workflow; not swept by the merger |
+| `kalpak44/song-radar`                     | `github/song-radar`                     | squash-only merges, `SONAR_TOKEN`, and **every workflow the repo has**: `publish.yml` (its CI *and* its PR check - `fmt:check`, `mvn verify` with JaCoCo and a waited-on SonarCloud gate, then `ghcr.io/kalpak44/song-radar` built by jib and a report-only syft/grype scan), plus `dependabot.yml` covering maven and npm, and `source-check.yml`, whose failures on main the merger hands to the repair agent. No cluster deploy yet |
+| `kalpak44/kewbi`                  | `github/kewbi`                  | squash-only merges, `SONAR_TOKEN` (both secret stores), and **every file under `.github/`**: `publish.yml` (its CI *and* its PR check - `fmt:check`, `mvn verify` with an 80% jacoco line floor and a waited-on SonarCloud gate, plus `apps/web` (React + Tailwind on Vite: vitest at an 80% line floor, its own waited-on SonarCloud gate `kewbi-web`, type check, build), then `ghcr.io/kalpak44/kewbi-api` (Spring Boot buildpacks, no Dockerfile), `ghcr.io/kalpak44/kewbi-web`, `ghcr.io/kalpak44/kewbi-site` (`apps/site`, the static public site at `workspaced.online`, link-checked) and `ghcr.io/kalpak44/kewbi-harness` (opencode, the agent each workspace pod runs, smoke-tested locked down) from one commit, a report-only scan of each, and **GitOps - Bump images** for `kewbi` to deploy the web app at `kewbi.internal.pavel-usanli.online/` and the API under `/api/v1/`) and `dependabot.yml`. Created by Terraform rather than imported. Also gets `GH_ADMIN_TOKEN` for that dispatch |
 
-**CI stays with the repo, mostly.** This layer ships the agent and points it at the repo's own check via the
-`PR_CHECK_WORKFLOW` variable (`publish.yml` / `pr-check.yml`) - for most repos it does not manage the check itself. A
-repo with no `pull_request` workflow will never have a green check, so the agent will never merge anything there.
+**The merge gate is the repo's own check.** The `PR_CHECK_WORKFLOW` variable names it (`publish.yml` or
+`release.yml`), and the merger requires it to pass on a PR's head commit. A repo with no `pull_request` workflow
+never has a green check, so the merger never merges anything there.
 
 Three repos are the exception. The two `*-awscli` container-image repos: their build workflow *is* managed here,
-because the agent that bumps the tool versions and the workflow that publishes the resulting image are the same file -
+because the release agent that bumps the tool versions and the workflow that publishes the resulting image are the same file -
 see [Release agent](#release-agent) below. And `kalpak44/kalpak44`, whose `publish.yml` is both its CI and its cluster
 deploy trigger; every file it has under `.github/` is generated from `github/kalpak44/` so the workflow and the
 `gitops/Justfile` entry it has to agree with cannot drift apart.
 
 Deploy: `just deploy github <repo>` (or the **GitHub - Deploy** workflow).
 
-### What the agent does
+### Dependency merger
 
-Terraform pushes two files into the managed repo: `.github/workflows/ai-maintenance-agent.yml` and the prompt it runs,
-`.github/agent-prompts/ai-maintenance-agent.md`. The workflow only decides whether there is work and hands the agent its
-context; every policy decision is in the prompt.
+`.github/workflows/dependency-merger.yml` runs hourly at :20 on the self-hosted runner and sweeps every repo listed in
+`.github/dependency-merger.json`. The sweep itself is a plain script, `.github/scripts/dependency_merger.py`, with no
+model in it: every merge follows from check results, so it is reproducible from the API.
 
-It runs in **two modes**, decided by a short `triage` job before a runner is spent on the agent at all:
+For each repo it walks the open bot PRs, plus those labelled `ai-maintenance`, oldest first:
 
-| Trigger | Mode | What it does |
-|---|---|---|
-| `schedule` daily 06:00 UTC, or `workflow_dispatch` | sweep | walks the open bot dependency PRs |
-| `workflow_run` on a **failed** pipeline run | repair | fixes the cause and finishes what that run was doing |
+1. a PR whose head has no runs gets `PR_CHECK_WORKFLOW` dispatched on its branch;
+2. a green PR is squash-merged and confirmed before the next one;
+3. once a merge has moved the base, the next PR is rebased with `@dependabot rebase` and re-checked before it
+   is merged;
+4. a red PR goes to the repair agent, and a conflicting one is rebased.
 
-**Sweep.** The agent installs the [Codex CLI](https://github.com/openai/codex), points it at DeepSeek, and hands it the
-`gh` CLI plus the prompt. It then walks the open **bot-authored** PRs oldest first and, for each one in turn:
+Afterwards it cuts one patch release per sweep in the releasing repos, using the manifests or `build.gradle`
+named in the JSON, and dispatches `mite-assistant-mcp`'s batched rollout once. It also checks each default branch's
+pipeline, and song-radar's `source-check.yml`.
 
-1. reads the diff and decides whether it is a safe dependency bump,
-2. updates the branch if it is behind, and dispatches the repo's own `PR_CHECK_WORKFLOW` if the head commit has no
-   checks (a PR opened before that workflow existed never gets one retroactively),
-3. waits for every check to conclude,
-4. merges with `gh pr merge --squash` **only** if all checks succeeded,
-5. confirms the merge landed before moving to the next PR,
-6. leaves a short comment explaining the decision.
+**Green comes from Actions workflow runs, not check runs.** `GH_ADMIN_TOKEN` is fine-grained, and that token type
+cannot be granted `checks:read`. Every gate here runs as a workflow, Sonar included.
 
-It then reads the SonarCloud quality gate and the image scan on every sweep, including one that found no PR at all.
+**A run whose failed jobs ran no step is BLOCKED, not red.** That is an exhausted Actions budget or a missing runner,
+and no commit can fix it, so it is reported instead of handed to the model.
 
-**Repair.** A failed run wakes the agent with that run's id, workflow, branch, commit and failure count. It reads the
-failing step, classifies the cause — infrastructure, code, configuration or credential — and acts on the
-classification: an infrastructure failure is re-run once and nothing is edited; a credential or workflow fault is
-reported and left alone, because no commit here can fix either; a code fault is repaired on the PR branch when the
-failure was on one, and directly on the default branch when it was not, with the repository's own validation run
-locally first, since nothing else stands between that commit and what ships.
+**Red goes to the repair agent.** That is Codex with DeepSeek, run through `run_agent.py dependency-repair`, with
+`ai-dependency-repair-agent.md` as its prompt and no Vault or SSH access. It fixes from the CI log and the Sonar API,
+and never runs the repository's code on the runner, which holds homelab credentials. It pushes to the PR branch, or
+to an `ai/fix-<sha7>` PR labelled `ai-maintenance` for a red default branch. The next sweep merges the fix once CI
+passes.
 
-It finishes the job rather than the run: it waits for the pipeline its fix started, confirms what that pipeline was
-supposed to produce actually exists, and — where the repo releases by tag — cuts the next version to complete a release
-that failed, because the broken tag cannot be moved.
-
-Human-authored PRs and branches are never touched. The merge policy lives in the prompt, not in bash.
-
-**Why it cannot loop.** The agent pushes with a PAT, so its own fixes start pipeline runs, and a fix that does not work
-would wake it again. `triage` counts how many runs of that workflow have already failed on that commit — derived from
-the commit, never stored — and abandons the repair past `AI_MAX_FIX_ROUNDS` (3 by default). The agent's own workflow is
-also absent from the `workflow_run` trigger list, so a failed repair cannot trigger another one.
+**Why it cannot loop.** Each failed commit is handed over once, marked by a commit comment. A PR is left for a human
+after three repair commits, and a default branch after three merged repair PRs in 24 hours.
 
 **Why sequential.** Dependency PRs almost always touch the same lockfile. `gh pr merge --auto` arms them all at once and
-they collide; merging one at a time means each PR rebases onto the previous merge instead of conflicting.
+they collide; merging one at a time and re-checking on the new base avoids that.
 
-**Why no branch ruleset.** The agent is the gate - it refuses to merge without a green check. A ruleset was tried and
+**Why no branch ruleset.** The merger is the gate - it refuses to merge without a green check. A ruleset was tried and
 removed: its `pull_request` rule also blocks Terraform from committing the workflow files it manages
 (`409 Changes must be made through a pull request`), which needs an admin bypass actor to work around.
-
-**Wire protocol.** DeepSeek serves the OpenAI Responses API at `/v1/responses`, which is the only protocol Codex still
-speaks - `wire_api = "chat"` was removed upstream. They talk directly, with no proxy in between.
-
-**Both secret stores.** The key is written to the Actions *and* Dependabot stores. Runs triggered from a Dependabot PR
-read from the Dependabot store, so a key present only in the Actions store would be empty on exactly the PRs that
-matter.
 
 ### Release agent
 
@@ -233,7 +217,7 @@ The built-in `GITHUB_TOKEN` cannot manage other repositories, so this layer need
 | Classic     | `repo` + `workflow`                                                                   |
 | Fine-grained | Administration, Contents, Secrets, Dependabot secrets, Variables, Workflows - all *write* |
 
-> `terraform destroy` on this layer removes the secrets, the agent workflow file and any ruleset. The repository itself
+> `terraform destroy` on this layer removes the secrets and the generated files. The repository itself
 > is **archived, not deleted** (`archive_on_destroy = true`).
 
 ---

@@ -8,7 +8,7 @@
 # this build under us (CWE-829).
 name: Build, Publish, Deploy
 
-# This is also the workflow the AI maintenance agent gates on (PR_CHECK_WORKFLOW), and it
+# This is also the workflow the dependency merger gates on (PR_CHECK_WORKFLOW), and it
 # dispatches it for a pull request whose head commit has no checks, so `workflow_dispatch`
 # is load-bearing.
 on:
@@ -59,7 +59,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
-    # The agent dispatches this workflow on pull request branches too, and the
+    # The merger dispatches this workflow on pull request branches too, and the
     # github-pages environment only accepts deployments from main.
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
