@@ -33657,3 +33657,47 @@
 # 2026-12-17 six requests in 9s on agent.kewbi.ai; .env and Symfony profiler
 # probes, all 404
 162.243.122.122
+# 2026-12-18 167 requests in 22h on www.pavel-usanli.online; 166 distinct paths,
+# 163 denied; secret-file, PHP and VCS probes; 170 CrowdSec alerts
+16.171.16.145
+# 2026-12-18 31 requests on bunker.pavel-usanli.online; 27 denied, 23 distinct paths;
+# secret-file, PHP, profiler and backup probes; 32 CrowdSec alerts
+43.156.188.104
+# 2026-12-18 20 requests on kewbi.ai; 18 denied, 19 distinct paths; prefixed
+# WordPress discovery and admin probes; 38 CrowdSec alerts
+157.230.98.155
+# 2026-12-18 19 requests on www.pavel-usanli.online; 17 denied, 18 distinct paths;
+# prefixed WordPress discovery and admin probes; 36 CrowdSec alerts
+136.107.87.25
+# 2026-12-18 six prefixed WordPress discovery probes on www in the interval;
+# rotating User-Agents, all denied; 7 CrowdSec alerts
+157.245.53.71
+# 2026-12-18 seven prefixed WordPress discovery probes on www; rotating
+# User-Agents, all denied; 3 CrowdSec alerts
+206.189.40.99
+# 2026-12-18 two repeated VCS config probes on planner in the interval; both
+# denied; 2 CrowdSec alerts
+85.11.167.33
+# 2026-12-18 unauthorized WP-Safe-Scanner/1.0 User-Agent requested / on
+# mite-assistant; 404
+129.221.133.200
+# 2026-12-18 unauthorized Palo Alto Networks scanner User-Agent requested security
+# discovery path on bunker; 403
+147.185.132.97
+# 2026-12-18 unauthorized Palo Alto Networks scanner User-Agent requested security
+# discovery path on www; 404
+205.210.31.161
+# 2026-12-18 unauthorized Palo Alto Networks scanner User-Agent requested security
+# discovery path on www; 403
+205.210.31.38
+# 2026-12-18 unauthorized CMS-Checker/1.0 scanner User-Agent requested / on www; 200
+34.46.29.162
+# 2026-12-18 unauthorized CMS-Checker/1.0 scanner User-Agent requested / on www; 200
+34.122.224.141
+# 2026-12-18 unauthorized CMS-Checker/1.0 scanner User-Agent requested / on www; 200
+34.145.115.123
+# 2026-12-18 unauthorized CMS-Checker/1.0 scanner User-Agent requested / on www; 200
+136.69.183.35
+# 2026-12-18 unauthorized NetcraftSurveyAgent/1.0 scanner User-Agent requested /
+# on www; 200
+52.18.14.92

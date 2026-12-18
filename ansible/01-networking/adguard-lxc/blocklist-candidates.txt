@@ -57,6 +57,10 @@
 ||arc.msn.com^
 ! 2026-12-15 Windows activity/telemetry endpoint; HaGeZi native.winoffice exact-host match
 ||activity.windows.com^
+! 2026-12-18 Logitech Options+ device telemetry pipeline endpoint; operator Logitech
+||datapipeline.logitech.io^
+! 2026-12-18 Microsoft Application Insights telemetry ingestion endpoint; CNAME api.monitor.azure.com
+||api.applicationinsights.io^
 
 ! === malicious ===
 ! 2026-12-09 Newly registered phishing SSO lookalike; HaGeZi threat-intelligence exact-host match
