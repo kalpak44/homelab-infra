@@ -64,8 +64,9 @@
 # Image versioning
 # ----------------
 #
-# The engine is pinned to a release tag and the playlist proxy to the short commit
-# SHA its pipeline tags each build with, so updating either is an edit here.
+# The engine is pinned to a release tag. The playlist proxy tracks :latest, which
+# its pipeline publishes only after the image starts and serves /login; use
+# "Re-pull image" when updating the stack in Portainer to pick up a new build.
 #
 # ==============================================================================
 
@@ -140,7 +141,7 @@ services:
   #   GET  http://192.168.1.7:6880/<playlist-id>/epg.xml       — XMLTV EPG
   #
   playlist:
-    image: ghcr.io/kalpak44/acestream-proxy:de684b7
+    image: ghcr.io/kalpak44/acestream-proxy:latest
     container_name: acestream-playlist
     restart: unless-stopped
 
