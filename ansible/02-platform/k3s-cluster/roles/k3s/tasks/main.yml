@@ -82,6 +82,20 @@
       imageMaximumGCAge: "{{ k3s_image_maximum_gc_age }}"
   notify: Restart k3s
 
+# The kubelet flags for these are deprecated; the drop-in file is the supported place.
+- name: Retain container logs long enough for the daily traffic audit
+  ansible.builtin.copy:
+    dest: /var/lib/rancher/k3s/agent/etc/kubelet.conf.d/51-container-log.conf
+    owner: root
+    group: root
+    mode: "0600"
+    content: |
+      apiVersion: kubelet.config.k8s.io/v1beta1
+      kind: KubeletConfiguration
+      containerLogMaxSize: "{{ k3s_container_log_max_size }}"
+      containerLogMaxFiles: {{ k3s_container_log_max_files }}
+  notify: Restart k3s
+
 - name: Ensure the journald drop-in directory exists
   ansible.builtin.file:
     path: /etc/systemd/journald.conf.d
