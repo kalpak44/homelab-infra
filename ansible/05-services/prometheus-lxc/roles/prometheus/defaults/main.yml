@@ -84,7 +84,8 @@ node_exporter_scrape_hosts: "{{ (groups['proxmox_host'] + groups['lxc'] + groups
 
 # Probed through blackbox_exporter as the `probes` job. Entries sharing a service form one
 # timeline on the Service health dashboard, down when any of them fails. An https target
-# also fails on an expired or untrusted certificate.
+# also fails on an expired or untrusted certificate. An optional interval overrides
+# prometheus_scrape_interval for that probe.
 prometheus_probes:
   - service: adguard
     module: http_2xx
@@ -112,7 +113,9 @@ prometheus_probes:
     module: tcp_connect
     target: postgres.internal.pavel-usanli.online:5432
   # Out through Cloudflare and back in over the tunnel, so it covers the whole public path.
-  # The certificate checked is Cloudflare's edge certificate, not the origin's.
+  # The certificate checked is Cloudflare's edge certificate, not the origin's. Each probe
+  # lands in Traefik's access log as a public request, hence once a minute.
   - service: personal-web-page
     module: http_2xx
     target: https://www.pavel-usanli.online/
+    interval: 60s

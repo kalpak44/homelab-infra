@@ -33,11 +33,20 @@ scrape_configs:
 {% endfor %}
 
   # Each target is handed to blackbox_exporter as ?target=, so the instance label keeps the
-  # probed address rather than the exporter's.
-  - job_name: probes
+  # probed address rather than the exporter's. The interval is per job, so each distinct
+  # probe interval gets a job of its own, relabelled to `probes` for the dashboards.
+{% set ns = namespace(probes=[]) %}
+{% for p in prometheus_probes %}
+{% set ns.probes = ns.probes + [{'interval': prometheus_scrape_interval} | combine(p)] %}
+{% endfor %}
+{% for interval, probes in ns.probes | groupby('interval') %}
+  - job_name: probes{{ '' if interval == prometheus_scrape_interval else '-' ~ interval }}
+{% if interval != prometheus_scrape_interval %}
+    scrape_interval: {{ interval }}
+{% endif %}
     metrics_path: /probe
     static_configs:
-{% for p in prometheus_probes %}
+{% for p in probes %}
       - targets: ["{{ p.target }}"]
         labels:
           service: {{ p.service }}
@@ -51,6 +60,9 @@ scrape_configs:
         target_label: instance
       - target_label: __address__
         replacement: 127.0.0.1:{{ blackbox_exporter_port }}
+      - target_label: job
+        replacement: probes
+{% endfor %}
 {% for job in prometheus_extra_scrape_jobs %}
 
   - job_name: {{ job.name }}
