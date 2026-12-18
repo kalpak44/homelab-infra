@@ -59,7 +59,7 @@
 # - When exposing this stack over the Cloudflare tunnel later, publish only
 #   the playlist proxy (:6880), behind a Cloudflare Access policy. Never
 #   route the engine (:6879) through the tunnel; stream access from outside
-#   needs a proxy that exposes /ace/getstream alone.
+#   needs a proxy that exposes /streams/ace/ alone.
 #
 # Image versioning
 # ----------------
@@ -102,7 +102,7 @@ services:
 
     ports:
       # Client-facing stream endpoint. WebOS / IPTV players hit:
-      #   http://192.168.1.7:6879/ace/getstream?infohash=<hash>
+      #   http://192.168.1.7:6879/streams/ace/ih:<hash>
       # 6879 keeps the URLs in existing playlists valid.
       - "6879:6878/tcp"
       # The engine self-announces 8621, so the host side must stay 8621 too.
@@ -112,7 +112,8 @@ services:
       OUTPACE_BIND: 0.0.0.0:6878
       OUTPACE_PEER_LISTEN: 0.0.0.0:8621
       OUTPACE_DATA_DIR: /var/lib/outpace
-      # Serves /ace/getstream, the route every playlist entry points at.
+      # Serves /ace/getstream, which the proxy's browser player starts sessions through
+      # to get their statistics URL.
       OUTPACE_ACE_COMPAT: "1"
       # Serves /search, which the playlist proxy calls; it is off by default.
       OUTPACE_COMPAT_ACESTREAM_SERVICES: "1"
@@ -169,9 +170,9 @@ services:
       # mounted data volume and therefore survive image upgrades.
       ACESTREAM_SEARCH_URL: "http://engine:6878/search"
 
-      # MPEG-TS base URL baked into generated M3U entries. This must be the
-      # client-reachable engine URL, not the internal Docker name.
-      ACESTREAM_STREAM_BASE: "http://192.168.1.7:6879/ace/getstream"
+      # The engine as players reach it, written into every playlist entry. It must be
+      # the client-reachable address, not the internal Docker name.
+      ACESTREAM_ENGINE_URL: "http://192.168.1.7:6879"
       ACESTREAM_PAGE_SIZE: "50"
 
       # Used in the M3U's url-tvg header for the matching per-playlist XMLTV.
