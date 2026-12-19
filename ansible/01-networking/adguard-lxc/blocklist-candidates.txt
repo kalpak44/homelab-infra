@@ -15,6 +15,8 @@
 
 ! 2026-12-07 Adobe Experience Cloud tag-management endpoint; EasyPrivacy exact-host match
 ||assets.adobedtm.com^
+! 2026-12-19 Luigi's Box on-site search/analytics endpoint; EasyPrivacy luigisbox.tech third-party rule
+||live.luigisbox.tech^
 
 ! === tracking ===
 
@@ -28,6 +30,10 @@
 ||bg.tv.wiselg.com^
 ! 2026-12-11 Facebook SDK/event-tracking endpoint; EasyPrivacy exact-host match
 ||connect.facebook.net^
+! 2026-12-19 Mail.ru redirect/tracking endpoint; EasyPrivacy r.mail.ru script rule
+||krf.r.mail.ru^
+! 2026-12-19 Mail.ru tracking CNAME resolving to krf.r.mail.ru; EasyPrivacy r.mail.ru script rule
+||privacy-cs.mail.ru^
 
 ! === telemetry ===
 
@@ -61,6 +67,8 @@
 ||datapipeline.logitech.io^
 ! 2026-12-18 Microsoft Application Insights telemetry ingestion endpoint; CNAME api.monitor.azure.com
 ||api.applicationinsights.io^
+! 2026-12-19 Apple diagnostics/analytics endpoint; HaGeZi native.apple exact-host match
+||internalcheck.apple.com^
 
 ! === malicious ===
 ! 2026-12-09 Newly registered phishing SSO lookalike; HaGeZi threat-intelligence exact-host match

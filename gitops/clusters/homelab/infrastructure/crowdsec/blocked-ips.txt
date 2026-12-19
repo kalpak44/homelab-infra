@@ -33701,3 +33701,47 @@
 # 2026-12-18 unauthorized NetcraftSurveyAgent/1.0 scanner User-Agent requested /
 # on www; 200
 52.18.14.92
+# 2026-12-19 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# agent.kewbi.ai; 404
+147.185.133.156
+# 2026-12-19 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# agent.kewbi.ai; 404
+147.185.133.235
+# 2026-12-19 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# www.kewbi.ai; 403
+147.185.133.39
+# 2026-12-19 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# www.pavel-usanli.online; 403
+147.185.133.93
+# 2026-12-19 unauthorized Palo Alto Networks scanner User-Agent requested /; 403
+205.210.31.87
+# 2026-12-19 unauthorized CMS-Checker/1.0 scanner User-Agent requested / on
+# www.pavel-usanli.online; 200
+34.170.192.164
+# 2026-12-19 165 requests in 26s on www.pavel-usanli.online; 165 distinct paths,
+# all denied, mostly .env/config/PHP; 129 CrowdSec alerts
+3.236.234.196
+# 2026-12-19 119 requests in 23s on bunker.pavel-usanli.online; 102 distinct paths,
+# 110 GET and 9 POST, all denied; WordPress plugin/admin/API probing; 6 CrowdSec alerts
+93.123.109.165
+# 2026-12-19 19 requests in 4s on www.pavel-usanli.online; 18 distinct paths, 17 denied;
+# prefixed WordPress wlwmanifest and xmlrpc probing; 36 CrowdSec alerts
+34.48.24.98
+# 2026-12-19 seven prefixed WordPress wp-includes/js/json2.js probes on www in 57s;
+# rotating User-Agents, all denied; 2 CrowdSec alerts
+157.245.144.77
+# 2026-12-19 two repeated /.git/config probes in one second on bunker, both denied;
+# empty User-Agent and returning under an active crawling ban from 2026-12-07
+195.178.110.247
+# 2026-12-19 33 requests in 2s on www.pavel-usanli.online; 33 distinct paths, 25 denied;
+# source-map and config probing; 2 CrowdSec alerts
+34.34.247.45
+# 2026-12-19 47 requests in 2s on www.pavel-usanli.online; 47 distinct paths, 25 denied;
+# source-map and config probing; 3 CrowdSec alerts
+34.96.39.183
+# 2026-12-19 9 requests in 1s on planner.pavel-usanli.online; 9 distinct paths, 2 denied;
+# .env, config, manifest and runtime-config probing, 7 allowed; 3 CrowdSec alerts
+34.96.41.147
+# 2026-12-19 9 requests in 1s on bunker.pavel-usanli.online; 9 distinct paths, 2 denied;
+# .env, config, manifest and runtime-config probing, 7 allowed; 3 CrowdSec alerts
+136.124.37.38
