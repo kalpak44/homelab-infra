@@ -33745,3 +33745,78 @@
 # 2026-12-19 9 requests in 1s on bunker.pavel-usanli.online; 9 distinct paths, 2 denied;
 # .env, config, manifest and runtime-config probing, 7 allowed; 3 CrowdSec alerts
 136.124.37.38
+# 2026-12-20 1280 requests in 3m28s on www.pavel-usanli.online; 660 distinct paths,
+# 1279 denied, mostly .env, VCS, PHP and backup probing; 817 CrowdSec alerts
+35.187.112.47
+# 2026-12-20 19 requests in 6s on www.pavel-usanli.online; 18 distinct paths, 17 denied;
+# prefixed WordPress wlwmanifest and xmlrpc probing; 36 CrowdSec alerts
+136.107.30.77
+# 2026-12-20 29 requests in 6m18s on www.pavel-usanli.online; 29 distinct cache.php
+# PHP probes with duplicated path segments, all denied; 4 CrowdSec alerts
+152.42.254.167
+# 2026-12-20 five prefixed WordPress wp-includes/js/json2.js probes on www in 38s;
+# rotating User-Agents, all denied; 7 CrowdSec alerts
+178.128.57.230
+# 2026-12-20 five prefixed WordPress wp-includes/js/json2.js probes on www in 55s;
+# rotating User-Agents, all denied; 3 CrowdSec alerts
+152.42.198.176
+# 2026-12-20 Kestrel/1.0 scanner made 60 requests in 4s across kewbi hosts; 57 distinct
+# paths including .env, .git/config and JS source maps, 27 denied; 3 CrowdSec alerts
+34.34.225.17
+# 2026-12-20 Kestrel/1.0 scanner made 60 requests in 10s across kewbi hosts; 57 distinct
+# paths including .env, .git/config and JS source maps, 27 denied; 3 CrowdSec alerts
+34.96.41.221
+# 2026-12-20 Kestrel/2.0 scanner made 51 requests in 4s across kewbi hosts; 45 distinct
+# paths including .env, .git/config and JS source maps, 25 denied; 4 CrowdSec alerts
+34.96.50.237
+# 2026-12-20 Kestrel/2.0 scanner made 50 requests in 5s across kewbi hosts; 44 distinct
+# paths including .env, .git/config and JS source maps, 24 denied; 4 CrowdSec alerts
+34.96.41.98
+# 2026-12-20 Kestrel/2.0 scanner made 48 requests in 4s across kewbi hosts; 42 distinct
+# paths including .env, .git/config and JS source maps, 26 denied; 4 CrowdSec alerts
+34.96.50.208
+# 2026-12-20 Kestrel/1.0 scanner made 23 requests in 1s on app.kewbi.ai; 23 distinct
+# paths including .env, config and JS source maps, 22 denied; 3 CrowdSec alerts
+136.124.36.114
+# 2026-12-20 unauthorized Palo Alto Networks scanner User-Agent requested / on kewbi
+# and /.well-known/security.txt on bunker, both 403; 2 CrowdSec alerts
+205.210.31.16
+# 2026-12-20 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# agent.kewbi.ai; 404; 1 CrowdSec alert
+205.210.31.17
+# 2026-12-20 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# app.kewbi.ai; 403; 1 CrowdSec alert
+205.210.31.48
+# 2026-12-20 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# kewbi.ai; 403; 1 CrowdSec alert
+205.210.31.49
+# 2026-12-20 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# www.kewbi.ai; 403; 1 CrowdSec alert
+147.185.133.24
+# 2026-12-20 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# app.kewbi.ai; 403; 1 CrowdSec alert
+147.185.133.36
+# 2026-12-20 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# kewbi.ai; 403; 1 CrowdSec alert
+147.185.133.102
+# 2026-12-20 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# app.kewbi.ai; 403; 1 CrowdSec alert
+147.185.133.144
+# 2026-12-20 Vite dev-server probes /@vite/client and /@id/__vite-browser-external
+# across three kewbi hosts; all 5 requests denied, generic bare User-Agent
+45.138.12.47
+# 2026-12-20 unauthorized cms-scanner/2.0 User-Agent requested /robots.txt and / on
+# www.pavel-usanli.online
+51.81.82.245
+# 2026-12-20 unauthorized MTSScanner/s13 User-Agent requested /robots.txt and / on
+# www.pavel-usanli.online
+104.168.233.81
+# 2026-12-20 unauthorized NMMapper-ReconBot/1.0 User-Agent requested / on
+# mite-assistant.pavel-usanli.online; 404
+167.86.76.26
+# 2026-12-20 repeated WordPress /wp-login.php probes twice in one second on bunker,
+# both 403; 2 CrowdSec alerts
+2604:a880:800:14:0:4:d09:6000
+# 2026-12-20 repeated WordPress /wp-login.php probes twice in one second on
+# mite-assistant, both 403; 2 CrowdSec alerts
+2604:a880:4:1d0:0:4:106a:5000
