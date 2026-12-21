@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mite-assistant-mcp
-          image: ghcr.io/kalpak44/mite-assistant-mcp:8d9c7a2
+          image: ghcr.io/kalpak44/mite-assistant-mcp:f5bf3b4
           imagePullPolicy: IfNotPresent
           # The image's USER is the named `node`, which the kubelet cannot verify as
           # non-root, so the uid it resolves to has to be stated here.
