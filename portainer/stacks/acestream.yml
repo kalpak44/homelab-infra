@@ -117,6 +117,12 @@ services:
       OUTPACE_ACE_COMPAT: "1"
       # Serves /search, which the playlist proxy calls; it is off by default.
       OUTPACE_COMPAT_ACESTREAM_SERVICES: "1"
+      # Doubles the startup reserve so a high-bitrate channel rides out a stale upstream
+      # without stalling; starts take up to a minute where peers hold enough history.
+      OUTPACE_PREBUFFER_MS: "60000"
+      OUTPACE_PREBUFFER_TIMEOUT_MS: "60000"
+      # 60 seconds of a 20+ Mbit/s channel exceeds the default 128 MiB cap.
+      OUTPACE_PREBUFFER_BYTES: "268435456"
 
     volumes:
       - outpace-data:/var/lib/outpace
