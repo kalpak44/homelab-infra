@@ -13,3 +13,4 @@ inband_rules:
   - custom/block-recon-artifacts
   - custom/block-phishing-kit
   - custom/vpatch-CVE-2026-114938
+  - custom/block-campaign-artifacts

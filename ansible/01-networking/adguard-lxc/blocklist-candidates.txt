@@ -17,6 +17,10 @@
 ||assets.adobedtm.com^
 ! 2026-12-19 Luigi's Box on-site search/analytics endpoint; EasyPrivacy luigisbox.tech third-party rule
 ||live.luigisbox.tech^
+! 2026-12-22 Notino API resolving to Exponea analytics; Frogeye first-party tracker list
+||api.campaigns.notino.com^
+! 2026-12-22 Exponea analytics CNAME target for api.campaigns.notino.com
+||notino-api.exponea.com^
 
 ! === tracking ===
 

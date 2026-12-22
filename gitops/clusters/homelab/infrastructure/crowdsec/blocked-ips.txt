@@ -33820,3 +33820,329 @@
 # 2026-12-20 repeated WordPress /wp-login.php probes twice in one second on
 # mite-assistant, both 403; 2 CrowdSec alerts
 2604:a880:4:1d0:0:4:106a:5000
+# 2026-12-22 prefixed WordPress wp-includes probing on www.pavel-usanli.online; 3
+# requests, 3 denied
+103.253.147.80
+# 2026-12-22 167 requests in 28s on www.pavel-usanli.online; 163 distinct
+# credential/config/VCS probes, 166 denied
+13.50.251.217
+# 2026-12-22 repeated WordPress probing on www.pavel-usanli.online; 115 requests, 115
+# denied
+130.131.217.153
+# 2026-12-22 prefixed WordPress wp-includes probing on www.pavel-usanli.online; 5
+# requests, 5 denied
+134.209.98.4
+# 2026-12-22 58 requests across 3 hosts in 15s; 7 distinct credential/config/VCS probes,
+# 37 denied
+136.124.32.174
+# 2026-12-22 71 requests across 3 hosts in 23s; 8 distinct credential/config/VCS probes,
+# 53 denied
+136.124.33.181
+# 2026-12-22 152 requests across 3 hosts in 41s; 9 distinct credential/config/VCS
+# probes, 53 denied
+136.124.36.165
+# 2026-12-22 81 requests across 2 hosts in 8s; 5 distinct credential/config/VCS probes,
+# 40 denied
+136.124.36.255
+# 2026-12-22 169 requests across 3 hosts in 34s; 5 distinct credential/config/VCS
+# probes, 14 denied
+136.124.36.61
+# 2026-12-22 repeated credential/VCS probes (/.env and /.git/config) on kewbi.ai; 43
+# requests, 24 denied
+136.124.37.11
+# 2026-12-22 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# agent.kewbi.ai; 404
+147.185.133.135
+# 2026-12-22 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# www.pavel-usanli.online; 404
+147.185.133.42
+# 2026-12-22 prefixed WordPress wlwmanifest and xmlrpc probing on
+# www.pavel-usanli.online; 20 requests, 18 denied
+157.230.173.75
+# 2026-12-22 169 requests in 35s on www.kewbi.ai; 163 distinct credential/config/VCS
+# probes, 165 denied
+16.16.70.95
+# 2026-12-22 repeated credential/VCS probes (/.env and /_profiler/phpinfo) on
+# agent.kewbi.ai; 12 requests, 11 denied
+161.35.14.28
+# 2026-12-22 prefixed WordPress wlwmanifest and xmlrpc probing on
+# www.pavel-usanli.online; 20 requests, 18 denied
+165.227.54.90
+# 2026-12-22 167 requests in 57s on app.kewbi.ai; 163 distinct credential/config/VCS
+# probes, 166 denied
+18.116.97.132
+# 2026-12-22 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# bunker.pavel-usanli.online; 403
+198.235.24.15
+# 2026-12-22 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# www.pavel-usanli.online; 403
+198.235.24.162
+# 2026-12-22 unauthorized Palo Alto Networks scanner User-Agent requested / on kewbi.ai;
+# 403
+198.235.24.58
+# 2026-12-22 unauthorized Palo Alto Networks scanner User-Agent requested / on
+# agent.kewbi.ai; 404
+205.210.31.171
+# 2026-12-22 unauthorized Palo Alto Networks scanner User-Agent requested / on kewbi.ai;
+# 403
+205.210.31.40
+# 2026-12-22 unauthorized wpcore-pwn/2.0.0 scanner User-Agent probed WordPress paths on
+# www.pavel-usanli.online; 7 requests, 6 denied
+217.216.72.78
+# 2026-12-22 unauthorized CensysInspect scanner User-Agent made 6 requests on
+# www.pavel-usanli.online; 2 denied
+2602:80d:1006::7d
+# 2026-12-22 unauthorized CensysInspect scanner User-Agent made 2 requests on
+# www.pavel-usanli.online; 2 denied
+2602:80d:1008::1b
+# 2026-12-22 unauthorized CensysInspect scanner User-Agent made 2 requests on
+# www.pavel-usanli.online; 2 denied
+2602:80d:1008::79
+# 2026-12-22 repeated WordPress probing on bunker.pavel-usanli.online; 2 requests, 2
+# denied
+2604:a880:800:14:0:4:127d:e000
+# 2026-12-22 167 requests in 39s on agent.kewbi.ai; 163 distinct credential/config/VCS
+# probes, 167 denied
+3.80.137.122
+# 2026-12-22 169 requests across 3 hosts in 20s; 7 distinct credential/config/VCS
+# probes, 61 denied
+34.1.135.72
+# 2026-12-22 177 requests across 3 hosts in 16s; 8 distinct credential/config/VCS
+# probes, 47 denied
+34.1.232.24
+# 2026-12-22 repeated credential/VCS probes (/.env and /.git/config) on
+# www.pavel-usanli.online; 120 requests, 91 denied
+34.34.225.141
+# 2026-12-22 99 requests across 3 hosts in 20s; 5 distinct credential/config/VCS probes,
+# 35 denied
+34.34.225.69
+# 2026-12-22 109 requests across 2 hosts in 40s; 12 distinct credential/config/VCS
+# probes, 75 denied
+34.34.226.183
+# 2026-12-22 repeated credential/VCS probes (/.env and /.git/config) on
+# www.pavel-usanli.online; 106 requests, 16 denied
+34.34.226.198
+# 2026-12-22 126 requests across 2 hosts in 33s; 15 distinct credential/config/VCS
+# probes, 88 denied
+34.34.226.32
+# 2026-12-22 100 requests across 2 hosts in 21s; 10 distinct credential/config/VCS
+# probes, 88 denied
+34.34.226.42
+# 2026-12-22 repeated credential/VCS probes (/.env and /.git/config) on
+# www.pavel-usanli.online; 77 requests, 30 denied
+34.34.226.45
+# 2026-12-22 154 requests across 3 hosts in 38s; 7 distinct credential/config/VCS
+# probes, 61 denied
+34.34.233.131
+# 2026-12-22 117 requests across 2 hosts in 12s; 12 distinct credential/config/VCS
+# probes, 80 denied
+34.34.247.104
+# 2026-12-22 118 requests across 2 hosts in 10s; 12 distinct credential/config/VCS
+# probes, 80 denied
+34.34.247.115
+# 2026-12-22 133 requests across 2 hosts in 21s; 12 distinct credential/config/VCS
+# probes, 81 denied
+34.34.247.147
+# 2026-12-22 repeated credential/VCS probes (/.env and /config.json) on
+# mite-assistant.pavel-usanli.online; 5 requests, 5 denied
+34.34.247.21
+# 2026-12-22 115 requests across 3 hosts in 14s; 5 distinct credential/config/VCS
+# probes, 41 denied
+34.34.247.74
+# 2026-12-22 82 requests across 2 hosts in 16s; 9 distinct credential/config/VCS probes,
+# 77 denied
+34.34.253.228
+# 2026-12-22 144 requests across 3 hosts in 41s; 9 distinct credential/config/VCS
+# probes, 111 denied
+34.4.209.157
+# 2026-12-22 144 requests across 3 hosts in 21s; 8 distinct credential/config/VCS
+# probes, 49 denied
+34.4.231.45
+# 2026-12-22 660 requests in 4s on planner.pavel-usanli.online; 577 distinct
+# credential/config/VCS probes, 501 denied
+34.53.164.103
+# 2026-12-22 86 requests across 3 hosts in 13s; 13 distinct credential/config/VCS
+# probes, 55 denied
+34.96.39.16
+# 2026-12-22 57 requests across 3 hosts in 13s; 7 distinct credential/config/VCS probes,
+# 36 denied
+34.96.39.55
+# 2026-12-22 226 requests across 3 hosts in 18s; 7 distinct credential/config/VCS
+# probes, 121 denied
+34.96.39.85
+# 2026-12-22 92 requests across 3 hosts in 21s; 5 distinct credential/config/VCS probes,
+# 60 denied
+34.96.41.239
+# 2026-12-22 55 requests across 3 hosts in 9s; 7 distinct credential/config/VCS probes,
+# 55 denied
+34.96.45.169
+# 2026-12-22 repeated credential/VCS probes (/.env and /.git/config) on
+# www.pavel-usanli.online; 56 requests, 27 denied
+34.96.49.166
+# 2026-12-22 repeated credential/VCS probes (/.env and /config.json) on
+# bunker.pavel-usanli.online; 5 requests, 2 denied
+34.96.49.17
+# 2026-12-22 repeated credential/VCS probes (/.env and /.git/config) on
+# bunker.pavel-usanli.online; 14 requests, 11 denied
+34.96.49.18
+# 2026-12-22 106 requests across 2 hosts in 17s; 8 distinct credential/config/VCS
+# probes, 59 denied
+34.96.50.73
+# 2026-12-22 repeated credential/VCS probes (/.env and /.git/config) on app.kewbi.ai; 52
+# requests, 26 denied
+34.96.51.13
+# 2026-12-22 99 requests across 2 hosts in 13s; 10 distinct credential/config/VCS
+# probes, 64 denied
+34.96.51.130
+# 2026-12-22 repeated credential/VCS probes (/.env and /.git/config) on kewbi.ai; 54
+# requests, 23 denied
+34.96.51.206
+# 2026-12-22 119 requests across 3 hosts in 34s; 7 distinct credential/config/VCS
+# probes, 13 denied
+34.96.52.32
+# 2026-12-22 148 requests across 3 hosts in 30s; 6 distinct credential/config/VCS
+# probes, 18 denied
+34.96.52.78
+# 2026-12-22 122 requests across 4 hosts in 34s; 7 distinct credential/config/VCS
+# probes, 38 denied
+34.96.52.88
+# 2026-12-22 repeated credential/VCS probes (/.env and /.git/config) on kewbi.ai; 55
+# requests, 24 denied
+34.96.62.112
+# 2026-12-22 87 requests across 3 hosts in 15s; 6 distinct credential/config/VCS probes,
+# 43 denied
+34.96.62.172
+# 2026-12-22 84 requests across 2 hosts in 5s; 5 distinct credential/config/VCS probes,
+# 42 denied
+34.96.62.32
+# 2026-12-22 86 requests across 3 hosts in 16s; 9 distinct credential/config/VCS probes,
+# 83 denied
+34.96.62.73
+# 2026-12-22 184 requests across 3 hosts in 16s; 9 distinct credential/config/VCS
+# probes, 67 denied
+34.96.62.78
+# 2026-12-22 133 requests across 2 hosts in 14s; 14 distinct credential/config/VCS
+# probes, 83 denied
+35.206.193.199
+# 2026-12-22 74 requests across 3 hosts in 2s; 7 distinct credential/config/VCS probes,
+# 56 denied
+35.207.157.71
+# 2026-12-22 131 requests across 2 hosts in 19s; 12 distinct credential/config/VCS
+# probes, 79 denied
+35.207.220.230
+# 2026-12-22 164 requests across 3 hosts in 18s; 7 distinct credential/config/VCS
+# probes, 52 denied
+35.207.6.65
+# 2026-12-22 163 requests across 3 hosts in 6s; 8 distinct credential/config/VCS probes,
+# 47 denied
+35.207.77.237
+# 2026-12-22 139 requests across 3 hosts in 26s; 7 distinct credential/config/VCS
+# probes, 106 denied
+35.209.84.117
+# 2026-12-22 151 requests across 3 hosts in 9s; 7 distinct credential/config/VCS probes,
+# 37 denied
+35.209.96.49
+# 2026-12-22 109 requests across 3 hosts in 3s; 10 distinct credential/config/VCS
+# probes, 71 denied
+35.210.100.65
+# 2026-12-22 176 requests across 3 hosts in 8s; 7 distinct credential/config/VCS probes,
+# 65 denied
+35.210.181.239
+# 2026-12-22 128 requests across 2 hosts in 4s; 12 distinct credential/config/VCS
+# probes, 78 denied
+35.210.214.126
+# 2026-12-22 99 requests across 2 hosts in 3s; 9 distinct credential/config/VCS probes,
+# 63 denied
+35.210.98.42
+# 2026-12-22 109 requests across 3 hosts in 11s; 10 distinct credential/config/VCS
+# probes, 71 denied
+35.211.120.205
+# 2026-12-22 120 requests across 2 hosts in 15s; 10 distinct credential/config/VCS
+# probes, 70 denied
+35.212.153.113
+# 2026-12-22 139 requests across 3 hosts in 21s; 9 distinct credential/config/VCS
+# probes, 128 denied
+35.212.199.111
+# 2026-12-22 60 requests across 4 hosts in 11s; 6 distinct credential/config/VCS probes,
+# 52 denied
+35.212.212.249
+# 2026-12-22 67 requests across 4 hosts in 11s; 7 distinct credential/config/VCS probes,
+# 60 denied
+35.212.227.55
+# 2026-12-22 134 requests across 2 hosts in 1h40m; 12 distinct credential/config/VCS
+# probes, 98 denied
+35.212.55.199
+# 2026-12-22 147 requests across 3 hosts in 19s; 7 distinct credential/config/VCS
+# probes, 40 denied
+35.212.65.56
+# 2026-12-22 51 requests across 2 hosts in 7s; 10 distinct credential/config/VCS probes,
+# 48 denied
+35.213.192.212
+# 2026-12-22 52 requests across 2 hosts in 9s; 10 distinct credential/config/VCS probes,
+# 49 denied
+35.213.193.225
+# 2026-12-22 136 requests across 2 hosts in 30s; 15 distinct credential/config/VCS
+# probes, 86 denied
+35.213.214.59
+# 2026-12-22 134 requests across 2 hosts in 10s; 14 distinct credential/config/VCS
+# probes, 83 denied
+35.214.182.24
+# 2026-12-22 170 requests across 3 hosts in 13s; 7 distinct credential/config/VCS
+# probes, 53 denied
+35.214.195.195
+# 2026-12-22 116 requests across 2 hosts in 10s; 12 distinct credential/config/VCS
+# probes, 80 denied
+35.214.217.212
+# 2026-12-22 130 requests across 2 hosts in 10s; 12 distinct credential/config/VCS
+# probes, 78 denied
+35.214.40.185
+# 2026-12-22 121 requests across 3 hosts in 17s; 9 distinct credential/config/VCS
+# probes, 55 denied
+35.215.138.62
+# 2026-12-22 162 requests across 4 hosts in 24s; 7 distinct credential/config/VCS
+# probes, 82 denied
+35.215.152.89
+# 2026-12-22 194 requests across 3 hosts in 20s; 9 distinct credential/config/VCS
+# probes, 53 denied
+35.215.26.57
+# 2026-12-22 132 requests across 2 hosts in 16s; 14 distinct credential/config/VCS
+# probes, 82 denied
+35.215.27.41
+# 2026-12-22 58 requests across 3 hosts in 10s; 7 distinct credential/config/VCS probes,
+# 51 denied
+35.215.30.51
+# 2026-12-22 157 requests across 3 hosts in 13s; 7 distinct credential/config/VCS
+# probes, 43 denied
+35.215.8.193
+# 2026-12-22 125 requests across 2 hosts in 16s; 12 distinct credential/config/VCS
+# probes, 91 denied
+35.216.67.88
+# 2026-12-22 141 requests across 3 hosts in 28s; 5 distinct credential/config/VCS
+# probes, 38 denied
+35.216.98.127
+# 2026-12-22 145 requests across 3 hosts in 7s; 5 distinct credential/config/VCS probes,
+# 42 denied
+35.217.13.219
+# 2026-12-22 140 requests across 2 hosts in 5s; 17 distinct credential/config/VCS
+# probes, 90 denied
+35.217.2.16
+# 2026-12-22 108 requests across 2 hosts in 4s; 10 distinct credential/config/VCS
+# probes, 71 denied
+35.217.49.38
+# 2026-12-22 129 requests across 2 hosts in 23s; 12 distinct credential/config/VCS
+# probes, 77 denied
+35.219.131.162
+# 2026-12-22 201 requests across 3 hosts in 34s; 10 distinct credential/config/VCS
+# probes, 60 denied
+35.219.184.184
+# 2026-12-22 repeated WordPress probing on kewbi.ai; 2 requests, 2 denied
+46.101.157.122
+# 2026-12-22 165 requests in 30s on www.pavel-usanli.online; 163 distinct
+# credential/config/VCS probes, 165 denied
+54.158.243.237
+# 2026-12-22 165 requests in 47s on www.pavel-usanli.online; 163 distinct
+# credential/config/VCS probes, 165 denied
+54.91.81.104
+# 2026-12-22 unauthorized CensysInspect scanner User-Agent made 4 requests on
+# www.pavel-usanli.online; 3 denied
+66.132.159.158

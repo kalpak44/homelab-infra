@@ -1,0 +1,20 @@
+# Credential, configuration, database and log probing observed across the public apps.
+# Static sites answer unknown paths with index.html, so probes can return 200 even when
+# no application here serves the requested file.
+name: custom/block-campaign-artifacts
+description: "Request for campaign credential, config, backup or log artifacts"
+rules:
+  - zones:
+      - URI
+    transform:
+      - lowercase
+    match:
+      type: regex
+      value: '(^|/)\.env[^/]*([?#/]|$)|(^|/)[^/]*\.env\.[^/]*([?#/]|$)|(^|/)env\.backup([?#/]|$)|(^|/)\.secrets([?#/]|$)|(^|/)secrets\.(py|ts|rb)([?#/]|$)|(^|/)credentials\.(js|py|ts|rb)([?#/]|$)|(^|/)[^/]*cloud-config([.][^/]*)?([?#/]|$)|(^|/)\.git\.bak/|(^|/)cvs/|(^|/)_darcs/|(^|/)\.gitlab-ci/variables\.yml([?#/]|$)|(^|/)\.ssh/(authorized_keys|known_hosts)([?#/]|$)|(^|/)\.aws/[^/]*(credential|config|token|key)[^/]*([?#/]|$)|(^|/)awsconfig\.json([?#/]|$)|(^|/)aws[-_.]?(config|credentials?)[^/]*([?#/]|$)|(^|/)aws\.env\.json([?#/]|$)|(^|/)aws_s3_config\.json([?#/]|$)|(^|/)awsconfiguration\.json([?#/]|$)|(^|/)s3-credentials[^/]*([?#/]|$)|(^|/)google-services\.json([?#/]|$)|(^|/)google-api-private-key\.json([?#/]|$)|(^|/)service[-_]?account[-_]?credentials\.json([?#/]|$)|(^|/)application_default_credentials\.json([?#/]|$)|(^|/)firebase-(config|credentials)[^/]*\.json([?#/]|$)|(^|/)oauth-credentials\.json([?#/]|$)|(^|/)amplifyconfiguration\.json([?#/]|$)|(^|/)dockerrun\.aws\.json([?#/]|$)|(^|/)(\.composer-auth\.json|\.chalice/config\.json|\.chef/config\.rb|\.cpbackup-exclude\.conf|\.ftpconfig|\.remote-sync\.json|sftp(-config)?\.json|ftpsync\.settings|filezilla\.xml|recentservers\.xml|ssh-config\.json|robomongo\.json|\.esmtprc|\.msmtprc|_netrc|database_credentials\.inc|secret_token\.rb|oauth-private\.key|privatekey\.key|host\.key|key\.pem|authorized_keys)([?#/]|$)|(^|/)\.vscode/(launch|tasks)\.json([?#/]|$)|(^|/)\.vscode-server/|(^|/)\.idea/webservers\.xml([?#/]|$)|(^|/)\.[a-z0-9_]*history([?#/]|$)|(^|/)(firebase-debug|npm-debug|production|development|access|error|errors)\.log([?#/]|$)|(^|/)(logs?|var/log)/[^/]*\.log([?#/]|$)|(^|/)[^/]*\.sql(\.gz)?([?#/]|$)|(^|/)(backups?|dump|database)\.(zip|tar\.gz|tar|tgz|7z|rar)([?#/]|$)|(^|/)[^/]*\.tfvars([?#/]|$)|(^|/)[^/]*\.sqlite3?([?#/]|$)|(^|/)(database|db)\.(bak|old|orig|save)([?#/]|$)|(^|/)(cpanel\.config|app/etc/local\.xml([.][^/]*)?|properties/launchsettings\.json|deployment-config\.json)([?#/]|$)|(^|/)wp-config([._-][^/]*)?([?#/]|$)|(^|/)web\.config([.][^/]*)?([?#/]|$)|(^|/)app\.config([.][^/]*)?([?#/]|$)|(^|/)config\.(dev|prod|production|staging|local|development)\.[^/]*([?#/]|$)|(^|/)configs?\.json([.][^/]*)?([?#/]|$)|(^|/)configprops([?#/]|$)|(^|/)configuration\.(json|ya?ml)([?#/]|$)|(^|/)config/(database|databases|storage)\.ya?ml([?#/]|$)|(^|/)database\.ya?ml([?#/]|$)|(^|/)config\.(properties|py|rb|ts|xml)([.][^/]*)?([?#/]|$)|(^|/)application\.properties([?#/]|$)|(^|/)kibana\.yml([?#/]|$)|(^|/)keycloak\.json([?#/]|$)|(^|/)settings\.xml([?#/]|$)|(^|/)(buildspec|appspec)\.ya?ml([?#/]|$)|(^|/)var/task/amplify\.ya?ml([?#/]|$)|(^|/)tokens?\.json([?#/]|$)|(^|/)[^/]*gitlab-ci\.ya?ml([?#/]|$)'
+labels:
+  type: scan
+  service: http
+  behavior: "http:scan"
+  confidence: 3
+  spoofable: 0
+  label: "Credential, config and backup artifact probing"
