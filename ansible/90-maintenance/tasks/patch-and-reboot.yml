@@ -2,6 +2,14 @@
 # Patch one host and reboot it only if the packages asked for it. Imported by every play
 # in ../os-update.yml so the policy is written once.
 
+# Release packages such as Grafana's are hundreds of megabytes each, and apt keeps old
+# versions indefinitely. The cache is disposable, so clear it before an upgrade can run
+# a small guest's root filesystem out of space.
+- name: Clean cached package archives
+  ansible.builtin.command:
+    cmd: apt-get clean
+  changed_when: false
+
 - name: Refresh package metadata
   ansible.builtin.command:
     cmd: apt-get update
