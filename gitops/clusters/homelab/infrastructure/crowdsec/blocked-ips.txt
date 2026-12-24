@@ -34146,3 +34146,214 @@
 # 2026-12-22 unauthorized CensysInspect scanner User-Agent made 4 requests on
 # www.pavel-usanli.online; 3 denied
 66.132.159.158
+# 2026-12-24 95 requests across 2 hosts in 21s; 9 distinct credential/config/VCS probes,
+# 72 denied
+104.199.135.117
+# 2026-12-24 111 requests across 3 hosts in 13s; 9 distinct credential/config/VCS
+# probes, 73 denied
+136.107.245.231
+# 2026-12-24 57 requests across 3 hosts in 10s; 7 distinct credential/config/VCS probes,
+# 34 denied
+136.107.25.59
+# 2026-12-24 269 requests across 3 hosts in 58s; 10 distinct credential/config/VCS
+# probes, 62 denied
+136.110.123.41
+# 2026-12-24 218 requests across 3 hosts in 36s; 8 distinct credential/config/VCS
+# probes, 171 denied
+136.124.34.130
+# 2026-12-24 unauthorized CMS-Checker/1.0 scanner requested / on www; 200
+136.64.201.173
+# 2026-12-24 55 requests across 3 hosts in 11s; 8 distinct credential/config/VCS probes,
+# 41 denied
+136.66.1.32
+# 2026-12-24 100 requests across 2 hosts in 12s; 9 distinct credential/config/VCS
+# probes, 64 denied
+136.72.0.58
+# 2026-12-24 repeated case-variant /wordpress and /wp HEAD probes on www over 70m; 9
+# requests, 8 denied
+14.246.0.185
+# 2026-12-24 unauthorized Palo Alto Networks scanner requested / on mite-assistant; 403
+147.185.132.82
+# 2026-12-24 unauthorized Palo Alto Networks scanner requested /.well-known/security.txt
+# on www; 403
+147.185.133.129
+# 2026-12-24 unauthorized Palo Alto Networks scanner requested /.well-known/security.txt
+# on bunker; 403
+147.185.133.228
+# 2026-12-24 Joomla and WordPress asset probes on www in one second; 3 requests, 2
+# denied
+168.138.179.139
+# 2026-12-24 unauthorized DefaultsExposed/1.0 security scanner made a HEAD / request on
+# kewbi.ai; 200
+18.171.58.215
+# 2026-12-24 .env, proc/self/environ and LiteLLM key probes on planner; 11 requests, 11
+# denied
+195.178.110.10
+# 2026-12-24 PHP webshell and WordPress probes on www in 0.6s; 8 requests, 7 denied
+196.251.121.213
+# 2026-12-24 unauthorized Palo Alto Networks scanner requested / on kewbi; 403
+198.235.24.179
+# 2026-12-24 AuditSentinel/1.0 scanner, 120 requests in 20s on kewbi; 54 AppSec matches,
+# 107 denied
+2.10.42.153
+# 2026-12-24 unauthorized Palo Alto Networks scanner requested / on www; 403
+205.210.31.141
+# 2026-12-24 unauthorized Palo Alto Networks scanner requested / on mite-assistant; 403
+205.210.31.15
+# 2026-12-24 unauthorized visionheight.com/scan scanner made 2 root requests on
+# app.kewbi.ai; both 200
+2600:1f16:743:ac01::1:3
+# 2026-12-24 unauthorized CensysInspect scanner, 2 requests (/, /favicon.svg) on app; 0
+# denied
+2602:80d:1006::4a
+# 2026-12-24 unauthorized CensysInspect scanner, 1 request (/) on www; 0 denied
+2602:80d:1006::6b
+# 2026-12-24 unauthorized CensysInspect scanner, 2 requests (/) on kewbi; 2 denied
+2602:80d:1008::78
+# 2026-12-24 AuditSentinel/1.0 scanner, 10 requests in 19s on kewbi; 6 AppSec matches, 8
+# denied
+2a01:cb08:89ed:6500:752e:6383:968d:870b
+# 2026-12-24 268 requests across 3 hosts in 44s; 8 distinct credential/config/VCS
+# probes, 48 denied
+34.101.34.26
+# 2026-12-24 132 requests across 2 hosts in 16s; 14 distinct credential/config/VCS
+# probes, 81 denied
+34.102.96.144
+# 2026-12-24 284 requests across 3 hosts in 13s; 8 distinct credential/config/VCS
+# probes, 48 denied
+34.118.24.208
+# 2026-12-24 175 requests across 4 hosts in 34s; 6 distinct credential/config/VCS
+# probes, 147 denied
+34.125.11.170
+# 2026-12-24 194 requests across 3 hosts in 1.2m; 6 distinct credential/config/VCS
+# probes, 68 denied
+34.129.17.113
+# 2026-12-24 116 requests across 2 hosts in 30s; 15 distinct credential/config/VCS
+# probes, 96 denied
+34.151.167.226
+# 2026-12-24 160 requests across 3 hosts in 10s; 5 distinct credential/config/VCS
+# probes, 35 denied
+34.155.116.19
+# 2026-12-24 63 requests across 3 hosts in 4s; 6 distinct credential/config/VCS probes,
+# 60 denied
+34.158.232.241
+# 2026-12-24 19 requests across 1 host in 5s; 17 distinct credential/config/VCS probes,
+# 17 denied
+34.170.183.21
+# 2026-12-24 129 requests across 2 hosts in 7s; 13 distinct credential/config/VCS
+# probes, 79 denied
+34.175.198.230
+# 2026-12-24 73 requests across 3 hosts in 5s; 8 distinct credential/config/VCS probes,
+# 57 denied
+34.175.245.224
+# 2026-12-24 98 requests across 3 hosts in 13s; 8 distinct credential/config/VCS probes,
+# 71 denied
+34.185.101.244
+# 2026-12-24 103 requests across 2 hosts in 17s; 11 distinct credential/config/VCS
+# probes, 77 denied
+34.20.252.60
+# 2026-12-24 133 requests across 3 hosts in 16s; 10 distinct credential/config/VCS
+# probes, 40 denied
+34.21.63.216
+# 2026-12-24 MerchantSecurityScanner/1.0, 35 requests in 10s; 30 AppSec matches, 30
+# denied
+34.216.177.152
+# 2026-12-24 310 requests across 3 hosts in 17s; 11 distinct credential/config/VCS
+# probes, 47 denied
+34.32.209.219
+# 2026-12-24 114 requests across 2 hosts in 18s; 13 distinct credential/config/VCS
+# probes, 79 denied
+34.34.225.201
+# 2026-12-24 99 requests across 2 hosts in 17s; 9 distinct credential/config/VCS probes,
+# 62 denied
+34.34.233.4
+# 2026-12-24 66 requests across 3 hosts in 13s; 8 distinct credential/config/VCS probes,
+# 50 denied
+34.34.234.101
+# 2026-12-24 109 requests across 2 hosts in 18s; 11 distinct credential/config/VCS
+# probes, 85 denied
+34.34.234.39
+# 2026-12-24 103 requests across 2 hosts in 17s; 8 distinct credential/config/VCS
+# probes, 69 denied
+34.34.246.120
+# 2026-12-24 88 requests across 3 hosts in 18s; 9 distinct credential/config/VCS probes,
+# 67 denied
+34.34.246.122
+# 2026-12-24 109 requests across 2 hosts in 32s; 13 distinct credential/config/VCS
+# probes, 74 denied
+34.34.253.132
+# 2026-12-24 60 requests across 3 hosts in 14s; 8 distinct credential/config/VCS probes,
+# 37 denied
+34.34.253.240
+# 2026-12-24 297 requests across 3 hosts in 55s; 10 distinct credential/config/VCS
+# probes, 65 denied
+34.35.174.216
+# 2026-12-24 67 requests across 2 hosts in 16s; 8 distinct credential/config/VCS probes,
+# 62 denied
+34.35.81.150
+# 2026-12-24 131 requests across 2 hosts in 6s; 15 distinct credential/config/VCS
+# probes, 80 denied
+34.65.151.109
+# 2026-12-24 226 requests across 3 hosts in 36s; 10 distinct credential/config/VCS
+# probes, 188 denied
+34.66.12.123
+# 2026-12-24 660 requests across 1 host in 4s; 577 distinct credential/config/VCS
+# probes, 577 denied
+34.78.84.47
+# 2026-12-24 169 requests across 3 hosts in 19s; 6 distinct credential/config/VCS
+# probes, 34 denied
+34.96.39.172
+# 2026-12-24 110 requests across 2 hosts in 21s; 13 distinct credential/config/VCS
+# probes, 84 denied
+34.96.41.103
+# 2026-12-24 265 requests across 3 hosts in 55s; 8 distinct credential/config/VCS
+# probes, 48 denied
+34.96.45.141
+# 2026-12-24 10 requests across 2 hosts in 2s; 5 distinct credential/config/VCS probes,
+# 9 denied
+34.96.49.232
+# 2026-12-24 17 requests probing env/config/manifest paths on mite-assistant in 23s; 17
+# denied
+34.96.50.168
+# 2026-12-24 84 requests across 3 hosts in 12s; 11 distinct credential/config/VCS
+# probes, 58 denied
+34.96.52.24
+# 2026-12-24 98 requests across 2 hosts in 36s; 13 distinct credential/config/VCS
+# probes, 73 denied
+34.96.61.18
+# 2026-12-24 17 requests probing env/config/manifest paths on bunker in 17s; 6 denied
+34.96.61.221
+# 2026-12-24 228 requests across 3 hosts in 36s; 10 distinct credential/config/VCS
+# probes, 109 denied
+34.96.62.249
+# 2026-12-24 113 requests across 2 hosts in 27s; 13 distinct credential/config/VCS
+# probes, 77 denied
+34.96.62.55
+# 2026-12-24 115 requests across 2 hosts in 16s; 11 distinct credential/config/VCS
+# probes, 78 denied
+34.96.63.48
+# 2026-12-24 unauthorized CMS-Checker/1.0 scanner requested / on www; 200
+35.184.171.64
+# 2026-12-24 95 requests across 3 hosts in 28s; 9 distinct credential/config/VCS probes,
+# 78 denied
+35.196.113.76
+# 2026-12-24 unauthorized websonar/0 scanner probed / and /.env on app.kewbi.ai; 2
+# requests, 1 denied
+35.205.142.30
+# 2026-12-24 77 requests across 3 hosts in 27s; 8 distinct credential/config/VCS probes,
+# 66 denied
+35.229.226.189
+# 2026-12-24 112 requests across 2 hosts in 9s; 11 distinct credential/config/VCS
+# probes, 74 denied
+35.231.156.27
+# 2026-12-24 118 requests across 2 hosts in 7s; 14 distinct credential/config/VCS
+# probes, 83 denied
+35.234.103.168
+# 2026-12-24 Joomla and WordPress asset probes on www in 4s; 2 requests, 2 denied
+35.243.175.50
+# 2026-12-24 60 requests across 2 hosts in 12s; 8 distinct credential/config/VCS probes,
+# 43 denied
+35.243.99.59
+# 2026-12-24 MerchantSecurityScanner/1.0, 40 requests in 10s; 39 AppSec matches, 39
+# denied
+54.203.144.188
