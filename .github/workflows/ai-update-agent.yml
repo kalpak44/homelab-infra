@@ -43,6 +43,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      # Runs every time rather than at the agent's discretion. A failure is left for the
+      # agent to find and report, so it does not skip the rest of the maintenance.
+      - name: Bump syft and grype pins in managed repositories
+        continue-on-error: true
+        env:
+          HOOKS: ${{ runner.temp }}/scanner-hooks-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          trap 'rm -f .env; rm -rf "$HOOKS"' EXIT
+          # The deploy inputs (R2, DeepSeek, Sonar) live in the bootstrap record, not in Actions.
+          python3 ansible/03-vault/operator-secrets/secrets.py restore-env
+          mkdir -p "$HOOKS"
+          printf '#!/bin/sh\nexec python3 "%s/.github/scripts/check_credentials.py"\n' \
+            "$GITHUB_WORKSPACE" > "$HOOKS/pre-commit"
+          chmod 700 "$HOOKS/pre-commit"
+          # Checkout keeps no credentials, so the recipe's push authenticates for this step only.
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=2 \
+            GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0="$HOOKS" \
+            GIT_CONFIG_KEY_1=http.https://github.com/.extraheader \
+            GIT_CONFIG_VALUE_1="AUTHORIZATION: basic $auth"
+          DRY_RUN=$([ "$DRY_RUN" = true ] && echo 1 || echo 0) \
+            just --justfile terraform/Justfile bump-scanners
       - uses: ./.github/actions/infra-agent
         env:
           AGENT_DIRECTORY: ${{ runner.temp }}/infra-agent-update-${{ github.run_id }}-${{ github.run_attempt }}

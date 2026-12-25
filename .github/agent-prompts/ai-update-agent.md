@@ -243,8 +243,9 @@ precondition is missing, so the next run does not research it again.
 
 The syft and grype versions, with their installer checksums, are pinned in the generated
 workflows under `terraform/github/<repo>/workflows/`. No dependency updater reaches them,
-so they are yours. Compare the pins with the latest non-prerelease of `anchore/syft` and
-`anchore/grype` in every audit, and when either moved run
+so they are yours. The workflow runs `bump-scanners` as a step before you start, so usually
+they are already current. Compare the pins with the latest non-prerelease of `anchore/syft` and
+`anchore/grype` in every audit, and when either still lags (that step failed) run
 `just --justfile terraform/Justfile bump-scanners` (use `DRY_RUN=1` first to see which
 repositories it touches). The recipe verifies each binary, rewrites only the pins that
 move, commits and pushes here, then applies every affected repository so the new workflow
