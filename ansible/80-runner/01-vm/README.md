@@ -26,6 +26,7 @@ The command loads only this directory’s `.env`. It does not read the root `.en
 | `RUNNER_GW` | Ansible variable `runner_gw`. Default: `192.168.1.1`. |
 | `RUNNER_MEMORY` | Ansible variable `runner_memory`, in MiB. Default: `6144`; a change restarts the VM. |
 | `RUNNER_CORES` | Ansible variable `runner_cores`. Default: `4`. |
+| `RUNNER_CPU` | Ansible variable `runner_cpu`, the Proxmox CPU type. Default: `host`, for SSE4.2 and newer; a change restarts the VM. |
 | `RUNNER_STORAGE` | Ansible variable `runner_storage`. Default: `local-lvm`. |
 | `CLOUD_IMAGE_DEST` | Ansible variable `cloud_image_dest`. Default: `/var/lib/vz/template/iso/noble-server-cloudimg-amd64.img`. |
 

@@ -8,6 +8,9 @@
     runner_gw: "{{ lookup('ansible.builtin.env', 'RUNNER_GW') | default('192.168.1.1', true) }}"
     runner_memory: "{{ lookup('ansible.builtin.env', 'RUNNER_MEMORY') | default('6144', true) }}"
     runner_cores: "{{ lookup('ansible.builtin.env', 'RUNNER_CORES') | default('4', true) }}"
+    # The host's own CPU, not QEMU's baseline, which lacks SSE4.2 that Bun in kewbi's
+    # harness image needs; the runner VM never migrates, so nothing is lost by it.
+    runner_cpu: "{{ lookup('ansible.builtin.env', 'RUNNER_CPU') | default('host', true) }}"
     runner_storage: "{{ lookup('ansible.builtin.env', 'RUNNER_STORAGE') | default('local-lvm', true) }}"
     cloud_image_dest: "{{ lookup('ansible.builtin.env', 'CLOUD_IMAGE_DEST') | default('/var/lib/vz/template/iso/noble-server-cloudimg-amd64.img', true) }}"
     operator_public_key: "{{ lookup('ansible.builtin.env', 'OPERATOR_PUBLIC_KEY') }}"
@@ -30,7 +33,7 @@
       block:
         - name: qm create
           ansible.builtin.command:
-            cmd: "qm create {{ runner_id }} --name github-runner --memory {{ runner_memory }} --cores {{ runner_cores }} --net0 virtio,bridge=vmbr0 --ostype l26"
+            cmd: "qm create {{ runner_id }} --name github-runner --memory {{ runner_memory }} --cores {{ runner_cores }} --cpu {{ runner_cpu }} --net0 virtio,bridge=vmbr0 --ostype l26"
         - name: qm importdisk
           ansible.builtin.command:
             cmd: "qm importdisk {{ runner_id }} {{ cloud_image_dest }} {{ runner_storage }}"
@@ -53,14 +56,15 @@
       ansible.builtin.command: "qm config {{ runner_id }}"
       register: runner_vm_config
       changed_when: false
-    # Memory set on a running VM without hotplug stays pending until the guest restarts.
-    - name: "Size runner VM {{ runner_id }} to {{ runner_cores }} cores and {{ runner_memory }} MiB"
-      ansible.builtin.command: "qm set {{ runner_id }} --memory {{ runner_memory }} --cores {{ runner_cores }}"
+    # Memory or a CPU type set on a running VM stays pending until the guest restarts.
+    - name: "Size runner VM {{ runner_id }} to {{ runner_cores }} {{ runner_cpu }} cores and {{ runner_memory }} MiB"
+      ansible.builtin.command: "qm set {{ runner_id }} --memory {{ runner_memory }} --cores {{ runner_cores }} --cpu {{ runner_cpu }}"
       when: >-
         ('memory: ' ~ runner_memory) not in runner_vm_config.stdout_lines or
-        ('cores: ' ~ runner_cores) not in runner_vm_config.stdout_lines
+        ('cores: ' ~ runner_cores) not in runner_vm_config.stdout_lines or
+        ('cpu: ' ~ runner_cpu) not in runner_vm_config.stdout_lines
       register: runner_resized
-    - name: Restart the runner VM to apply its new size
+    - name: Restart the runner VM to apply its new size or CPU type
       ansible.builtin.command: "qm reboot {{ runner_id }}"
       when: runner_resized.changed and runner_vm_status.rc == 0
     - name: Ensure runner VM is started
