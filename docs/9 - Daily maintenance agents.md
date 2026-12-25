@@ -96,7 +96,7 @@ failures before claiming success. Existing RBAC and security controls must be pr
 
 - `run_agent.py`: temporary Codex home, Markdown invocation, timeout and sanitized report.
 - `check_credentials.py`: pre-commit check for credential files, private keys and known
-  secret literals, including Vault archive values. It fails closed if the check cannot run.
+  secret literals, including Vault archive values, in the lines a commit adds. It fails closed if the check cannot run.
   Archive access here is only leak detection; values are not injected into the agent.
 - `terraform_apply.py <layer/resource>`: save a resource plan, reject all deletions and
   replacements, apply that exact plan and remove the private plan afterward. Codex fetches

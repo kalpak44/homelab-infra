@@ -36,7 +36,12 @@ def check():
         forbidden = ((path.name.startswith('.env') and path.name != '.env.example') or
                      path.suffix in {'.tfstate', '.tfplan', '.pem', '.key', '.p12'} or
                      path.name.startswith(('id_rsa', 'id_ed25519')))
-        literal = any(value in data for value in secrets)
+        # Only lines this commit adds: a value already public in the file's unchanged text
+        # cannot leak again, and matching it there blocks every edit to that file.
+        diff = subprocess.check_output(['git', 'diff', '--cached', '--text', '-U0', '--', name])
+        added = b'\n'.join(line[1:] for line in diff.splitlines()
+                           if line.startswith(b'+') and not line.startswith(b'+++'))
+        literal = any(value in added for value in secrets)
         private_key = re.search(rb'-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----', data)
         if forbidden or literal or private_key:
             print('Credential check rejected staged file: ' + name)

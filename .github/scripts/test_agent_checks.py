@@ -48,6 +48,15 @@ class Checks(unittest.TestCase):
                                         cwd=folder, env=env, capture_output=True, text=True)
                 self.assertEqual(result.returncode, expected)
                 self.assertNotIn(env['TEST_PASSWORD'], result.stdout + result.stderr)
+            # A value already committed in unchanged text does not block an unrelated edit.
+            path.write_text('fixture-private-credential-123\n')
+            git('add', 'source.txt')
+            git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x')
+            path.write_text('fixture-private-credential-123\nsafe edit\n')
+            git('add', 'source.txt')
+            result = subprocess.run(['python3', str(HERE / 'check_credentials.py')],
+                                    cwd=folder, env=env, capture_output=True)
+            self.assertEqual(result.returncode, 0)
             path.write_text('safe source')
             git('add', 'source.txt')
             (Path(folder) / '.env').write_text('SAFE=fixture')
