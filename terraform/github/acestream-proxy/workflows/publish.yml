@@ -32,8 +32,8 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ghcr.io/${{ github.repository }}
   # Pinned so the report cannot change without a commit to attribute it to.
-  SYFT_VERSION: v1.57.2
-  GRYPE_VERSION: v0.122.1
+  SYFT_VERSION: v1.58.0
+  GRYPE_VERSION: v0.124.0
 
 jobs:
   verify:
