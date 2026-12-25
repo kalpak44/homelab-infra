@@ -10,11 +10,14 @@
 # XMLTV document through a random, bearer-token-style playlist ID.
 #
 #   1. Outpace engine (outpace-stream/outpace-engine)
-#      Open-source AceStream-compatible P2P engine. Clients stream straight
-#      from it on host port 6879; viewers of one stream share one download,
-#      so no multiplexer sits in front of it. Peer port 8621/tcp is published.
+#      Open-source AceStream-compatible P2P engine. Viewers of one stream
+#      share one download. Peer port 8621/tcp is published.
 #
-#   2. playlist proxy (kalpak44/acestream-proxy)
+#   2. engine gate (nginx)
+#      Publishes the engine to players on host port 6879, read-only: GET and
+#      HEAD alone, and never the settings, reload or broadcast routes.
+#
+#   3. playlist proxy (kalpak44/acestream-proxy)
 #      Authenticated Node.js UI for searching the engine, curating categories
 #      and channels, and serving playlists. Each generated channel URL already
 #      points at the engine — no post-processing needed.
@@ -29,7 +32,7 @@
 #   playlist proxy :6880  ── http://engine:6878/search ───────────┐
 #       │  /<playlist-id>/playlist.m3u8 points at ▼                │
 #       ▼                                                          │
-#   outpace engine :6878 (published on the host as :6879)  ◄──────┘
+#   engine gate :6879 (GET/HEAD) ──► outpace engine :6878  ◄──────┘
 #       │
 #       ▼
 #   AceStream P2P swarm (via published TCP :8621)
@@ -51,9 +54,10 @@
 # Security notes
 # --------------
 #
-# - The engine API has no authentication and has mutating routes, and it is
-#   published on the LAN as :6879 so clients can stream. Any LAN host can
-#   therefore stop streams or start broadcasts; keep it off the internet.
+# - The engine API has no authentication, and from 1.6.0 PATCH /properties
+#   can change where it writes and which program it runs as FFmpeg. Only the
+#   gate is published, so the LAN reaches nothing but reads; the playlist
+#   proxy calls the engine directly on the internal network.
 # - Peer port 8621/tcp speaks the peer protocol, not HTTP; there is no admin
 #   surface on it. The engine has no UDP listener; DHT uses outbound UDP.
 # - When exposing this stack over the Cloudflare tunnel later, publish only
@@ -92,7 +96,7 @@ services:
   # IPTV clients stream from it on host port 6879.
   #
   engine:
-    image: ghcr.io/outpace-stream/outpace-engine:1.5.1
+    image: ghcr.io/outpace-stream/outpace-engine:1.6.0
     container_name: acestream-engine
     restart: unless-stopped
     stop_grace_period: 30s
@@ -101,10 +105,6 @@ services:
       - acestream
 
     ports:
-      # Client-facing stream endpoint. WebOS / IPTV players hit:
-      #   http://192.168.1.7:6879/streams/ace/ih:<hash>
-      # 6879 keeps the URLs in existing playlists valid.
-      - "6879:6878/tcp"
       # The engine self-announces 8621, so the host side must stay 8621 too.
       - "8621:8621/tcp"
 
@@ -133,6 +133,53 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+
+  # ============================================================================
+  # Engine gate
+  # ============================================================================
+  #
+  # WebOS / IPTV players stream from http://192.168.1.7:6879/streams/ace/ih:<hash>;
+  # 6879 keeps the URLs in existing playlists valid. Every player request is a GET,
+  # so refusing other methods costs playback nothing and closes the settings API.
+  #
+  engine-gate:
+    image: nginx:1.29-alpine
+    container_name: acestream-engine-gate
+    restart: unless-stopped
+
+    networks:
+      - acestream
+
+    depends_on:
+      engine:
+        condition: service_healthy
+
+    ports:
+      - "6879:6879/tcp"
+
+    # `$$` is a literal `$` to Compose; nginx needs its own variables intact.
+    command:
+      - /bin/sh
+      - -c
+      - |
+        cat > /etc/nginx/conf.d/default.conf <<'EOF'
+        server {
+          listen 6879;
+          location ~ ^/(properties|engine|broadcast) { return 403; }
+          location / {
+            limit_except GET { deny all; }
+            proxy_pass http://engine:6878;
+            proxy_http_version 1.1;
+            proxy_set_header Host $$http_host;
+            proxy_set_header Connection "";
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_read_timeout 1h;
+            proxy_send_timeout 1h;
+          }
+        }
+        EOF
+        exec nginx -g 'daemon off;'
 
   # ============================================================================
   # Playlist proxy (kalpak44/acestream-proxy)
