@@ -1,0 +1,286 @@
+---
+# A second runner on the same VM, for kewbi's private repository. It runs as its own user
+# with rootless Docker: membership of the `docker` group is root, and root on this VM
+# reads the homelab runner's Vault token and SSH key.
+- name: Install and register the kewbi runner
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    runner_version: "{{ lookup('ansible.builtin.env', 'RUNNER_VERSION') | default('2.338.2', true) }}"
+    runner_user: "{{ lookup('ansible.builtin.env', 'RUNNER_USER') | default('kewbi-runner', true) }}"
+    runner_labels: "{{ lookup('ansible.builtin.env', 'RUNNER_LABELS') | default('kewbi', true) }}"
+    github_token: "{{ lookup('ansible.builtin.env', 'GITHUB_TOKEN') | default('', true) }}"
+    github_repo: "{{ lookup('ansible.builtin.env', 'GITHUB_REPO') | default('kalpak44/kewbi', true) }}"
+    runner_home: "/home/{{ runner_user }}"
+    runner_dir: "{{ runner_home }}/actions-runner"
+  pre_tasks:
+    - name: Read this component’s connection credentials
+      ansible.builtin.import_tasks: ../../shared/connection.yml
+    - name: Check required inputs
+      ansible.builtin.assert:
+        that:
+          - github_token | length > 0
+          - github_repo | length > 0
+        fail_msg: Set GITHUB_TOKEN (runner administration on the repository) before running.
+  tasks:
+    # --- Docker, rootless ----------------------------------------------------------------
+
+    - name: Add the Docker apt keyring
+      ansible.builtin.shell:
+        cmd: >
+          curl -fsSL https://download.docker.com/linux/ubuntu/gpg |
+          gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+        creates: /usr/share/keyrings/docker-archive-keyring.gpg
+
+    - name: Add the Docker apt repository
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/docker.list
+        content: |
+          deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu noble stable
+        mode: '0644'
+
+    # acl lets Ansible hand its temporary files to an unprivileged become_user.
+    - name: Install Docker, the rootless helpers and Maven
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-ce-rootless-extras
+          - docker-buildx-plugin
+          - uidmap
+          - dbus-user-session
+          - acl
+          - maven
+        state: present
+        update_cache: true
+
+    # Nothing on this VM may use the root daemon; its socket is the escalation path.
+    - name: Disable the rootful Docker daemon
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        state: stopped
+        enabled: false
+      loop: [docker.socket, docker.service]
+
+    # Ubuntu 24.04 denies unprivileged user namespaces unless a profile grants them.
+    - name: Allow rootlesskit to create user namespaces
+      ansible.builtin.copy:
+        dest: /etc/apparmor.d/usr.bin.rootlesskit
+        content: |
+          abi <abi/4.0>,
+          include <tunables/global>
+
+          "/usr/bin/rootlesskit" flags=(unconfined) {
+            userns,
+
+            include if exists <local/usr.bin.rootlesskit>
+          }
+        mode: '0644'
+      register: rootlesskit_profile
+
+    - name: Load the rootlesskit profile
+      ansible.builtin.command: apparmor_parser -r /etc/apparmor.d/usr.bin.rootlesskit
+      when: rootlesskit_profile.changed
+
+    # --- The runner user -----------------------------------------------------------------
+
+    - name: Create the runner user
+      ansible.builtin.user:
+        name: "{{ runner_user }}"
+        shell: /bin/bash
+        create_home: true
+      register: runner_account
+
+    # Group and world access to the homelab runner's home would expose its credentials.
+    - name: Close the other homes to the runner user
+      ansible.builtin.file:
+        path: "{{ item }}"
+        mode: '0750'
+      loop: [/home/ubuntu, "{{ runner_home }}"]
+
+    - name: Read the runner user's subordinate ids
+      ansible.builtin.command: "grep -c '^{{ runner_user }}:' /etc/subuid /etc/subgid"
+      register: runner_subids
+      changed_when: false
+      failed_when: false
+
+    - name: Give the runner user subordinate ids
+      ansible.builtin.command: >-
+        usermod --add-subuids 300000-365535 --add-subgids 300000-365535 {{ runner_user }}
+      when: "':0' in runner_subids.stdout"
+
+    # Linger keeps the user's systemd manager, and so its Docker daemon, up without a login.
+    - name: Keep the runner user's services running without a session
+      ansible.builtin.command: "loginctl enable-linger {{ runner_user }}"
+      args:
+        creates: "/var/lib/systemd/linger/{{ runner_user }}"
+
+    - name: Wait for the runner user's runtime directory
+      ansible.builtin.wait_for:
+        path: "/run/user/{{ runner_account.uid }}/bus"
+
+    - name: Set up rootless Docker for the runner user
+      ansible.builtin.command: dockerd-rootless-setuptool.sh install
+      args:
+        creates: "{{ runner_home }}/.config/systemd/user/docker.service"
+      become_user: "{{ runner_user }}"
+      environment: &user_env
+        XDG_RUNTIME_DIR: "/run/user/{{ runner_account.uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ runner_account.uid }}/bus"
+
+    - name: Start rootless Docker at boot
+      ansible.builtin.systemd:
+        name: docker
+        scope: user
+        state: started
+        enabled: true
+      become_user: "{{ runner_user }}"
+      environment: *user_env
+
+    # Images and build cache from seven builds a run would fill the disk within days.
+    - name: Install the Docker prune service and timer
+      ansible.builtin.copy:
+        dest: "{{ runner_home }}/.config/systemd/user/{{ item.name }}"
+        content: "{{ item.content }}"
+        owner: "{{ runner_user }}"
+        group: "{{ runner_user }}"
+        mode: '0644'
+      loop:
+        - name: docker-prune.service
+          content: |
+            [Unit]
+            Description=Remove Docker images and build cache unused for two days
+            [Service]
+            Type=oneshot
+            Environment=DOCKER_HOST=unix://%t/docker.sock
+            ExecStart=/usr/bin/docker system prune --all --force --filter until=48h
+            ExecStart=/usr/bin/docker builder prune --all --force --filter until=48h
+        - name: docker-prune.timer
+          content: |
+            [Unit]
+            Description=Prune Docker daily
+            [Timer]
+            OnCalendar=daily
+            Persistent=true
+            [Install]
+            WantedBy=timers.target
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Enable the Docker prune timer
+      ansible.builtin.systemd:
+        name: docker-prune.timer
+        scope: user
+        state: started
+        enabled: true
+        daemon_reload: true
+      become_user: "{{ runner_user }}"
+      environment: *user_env
+
+    # --- The runner ----------------------------------------------------------------------
+
+    - name: Create the runner directory
+      ansible.builtin.file:
+        path: "{{ runner_dir }}"
+        state: directory
+        owner: "{{ runner_user }}"
+        group: "{{ runner_user }}"
+        mode: '0755'
+
+    - name: Check the installed runner version
+      ansible.builtin.shell: "{{ runner_dir }}/bin/Runner.Listener --version 2>/dev/null || echo 0.0.0"
+      register: installed_runner_version
+      changed_when: false
+
+    - name: Check for an installed runner service
+      ansible.builtin.stat:
+        path: "{{ runner_dir }}/.service"
+      register: runner_service
+
+    - name: Stop the runner before upgrading
+      ansible.builtin.command: ./svc.sh stop
+      args:
+        chdir: "{{ runner_dir }}"
+      when: runner_service.stat.exists and installed_runner_version.stdout | trim != runner_version
+
+    - name: "Download and extract runner v{{ runner_version }}"
+      ansible.builtin.unarchive:
+        src: "https://github.com/actions/runner/releases/download/v{{ runner_version }}/actions-runner-linux-x64-{{ runner_version }}.tar.gz"
+        dest: "{{ runner_dir }}"
+        remote_src: true
+        owner: "{{ runner_user }}"
+        group: "{{ runner_user }}"
+      when: installed_runner_version.stdout | trim != runner_version
+
+    - name: Check whether the runner is registered
+      ansible.builtin.stat:
+        path: "{{ runner_dir }}/.runner"
+      register: runner_config
+
+    - name: Request a runner registration token
+      ansible.builtin.uri:
+        url: "https://api.github.com/repos/{{ github_repo }}/actions/runners/registration-token"
+        method: POST
+        headers:
+          Authorization: "Bearer {{ github_token }}"
+          Accept: application/vnd.github+json
+        status_code: 201
+      register: registration
+      when: not runner_config.stat.exists
+      no_log: true
+
+    - name: Register the runner
+      ansible.builtin.command:
+        cmd: >-
+          ./config.sh --url https://github.com/{{ github_repo }}
+          --token {{ registration.json.token }} --name kewbi-runner
+          --labels {{ runner_labels }} --unattended --replace
+        chdir: "{{ runner_dir }}"
+      become_user: "{{ runner_user }}"
+      when: not runner_config.stat.exists
+      no_log: true
+
+    # The runner reads .env into every job, which is how jobs find the rootless daemon.
+    - name: Point jobs at the rootless Docker socket
+      ansible.builtin.lineinfile:
+        path: "{{ runner_dir }}/.env"
+        regexp: "^{{ item.key }}="
+        line: "{{ item.key }}={{ item.value }}"
+        create: true
+        owner: "{{ runner_user }}"
+        group: "{{ runner_user }}"
+        mode: '0644'
+      loop:
+        - { key: DOCKER_HOST, value: "unix:///run/user/{{ runner_account.uid }}/docker.sock" }
+        - { key: XDG_RUNTIME_DIR, value: "/run/user/{{ runner_account.uid }}" }
+      register: runner_env
+
+    - name: Install the runner service
+      ansible.builtin.command: "./svc.sh install {{ runner_user }}"
+      args:
+        chdir: "{{ runner_dir }}"
+        creates: "{{ runner_dir }}/.service"
+
+    - name: Restart the runner service
+      ansible.builtin.command: ./svc.sh stop
+      args:
+        chdir: "{{ runner_dir }}"
+      when: runner_env.changed
+      failed_when: false
+
+    - name: Start the runner service
+      ansible.builtin.command: ./svc.sh start
+      args:
+        chdir: "{{ runner_dir }}"
+      changed_when: false
+
+    - name: Check the runner reaches rootless Docker
+      ansible.builtin.command: docker info --format '{{ "{{" }}.SecurityOptions{{ "}}" }}'
+      become_user: "{{ runner_user }}"
+      environment:
+        DOCKER_HOST: "unix:///run/user/{{ runner_account.uid }}/docker.sock"
+      register: runner_docker_info
+      changed_when: false
+      failed_when: "'rootless' not in runner_docker_info.stdout"

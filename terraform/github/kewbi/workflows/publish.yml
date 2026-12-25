@@ -8,6 +8,9 @@
 # they run when the ref being built is main and never on a pull request, so a dependency
 # bump is fully validated without pushing an image or touching the cluster.
 #
+# Every job runs on the self-hosted `kewbi` runner, one at a time: a private repository
+# gets a capped allowance of hosted minutes, and a run that finds none fails with no logs.
+#
 # All seven images are built on every run and share one tag, because the deploy points
 # every image of this repository at the same tag and a missing one would never pull.
 #
@@ -52,7 +55,7 @@ permissions:
 jobs:
   build:
     name: Build API
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kewbi]
 
     permissions:
       contents: read
@@ -88,7 +91,7 @@ jobs:
           # The pom is not at the repository root, where the cache looks by default.
           cache-dependency-path: apps/api/pom.xml
 
-      # Maven comes with the runner image; the repository carries no wrapper.
+      # Maven is installed on the runner; the repository carries no wrapper.
       - name: Check formatting
         run: mvn -B fmt:check
 
@@ -142,7 +145,7 @@ jobs:
 
   vm-manager:
     name: Build VM manager
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kewbi]
 
     permissions:
       contents: read
@@ -214,7 +217,7 @@ jobs:
 
   agent-hub:
     name: Build agent hub
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kewbi]
 
     permissions:
       contents: read
@@ -285,7 +288,7 @@ jobs:
 
   supervisor:
     name: Build supervisor
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kewbi]
     timeout-minutes: 15
 
     permissions:
@@ -376,7 +379,7 @@ jobs:
           fi
   web:
     name: Build web
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kewbi]
 
     permissions:
       contents: read
@@ -457,7 +460,7 @@ jobs:
   # The public site at kewbi.ai: static pages and one stylesheet, no backend.
   site:
     name: Build site
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kewbi]
 
     permissions:
       contents: read
@@ -512,7 +515,7 @@ jobs:
 
   harness:
     name: Build harness
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kewbi]
     timeout-minutes: 20
 
     permissions:
@@ -682,7 +685,7 @@ jobs:
       fail-fast: false
       matrix:
         app: [api, vm-manager, agent-hub, supervisor, web, site, harness]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kewbi]
     timeout-minutes: 15
     permissions:
       contents: read
@@ -737,8 +740,12 @@ jobs:
             return 1
           }
 
-          retry sh syft-install.sh -b /usr/local/bin "${SYFT_VERSION}"
-          retry sh grype-install.sh -b /usr/local/bin "${GRYPE_VERSION}"
+          # The self-hosted runner user cannot write /usr/local/bin.
+          bin="$RUNNER_TEMP/bin"
+          retry sh syft-install.sh -b "$bin" "${SYFT_VERSION}"
+          retry sh grype-install.sh -b "$bin" "${GRYPE_VERSION}"
+          echo "$bin" >> "$GITHUB_PATH"
+          export PATH="$bin:$PATH"
 
           syft version
           grype version
@@ -862,7 +869,7 @@ jobs:
       needs.site.result == 'success' &&
       needs.harness.result == 'success' &&
       needs.build.outputs.tag != ''
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, kewbi]
     timeout-minutes: 10
     steps:
       # The image is in GHCR — point the cluster at it. Both inputs are required: this

@@ -24,6 +24,8 @@ The command loads only this directory’s `.env`. It does not read the root `.en
 | `RUNNER_ID` | Ansible variable `runner_id`. Default: `101`. |
 | `RUNNER_IP` | Ansible variable `runner_ip`. Default: `192.168.1.101`. |
 | `RUNNER_GW` | Ansible variable `runner_gw`. Default: `192.168.1.1`. |
+| `RUNNER_MEMORY` | Ansible variable `runner_memory`, in MiB. Default: `6144`; a change restarts the VM. |
+| `RUNNER_CORES` | Ansible variable `runner_cores`. Default: `4`. |
 | `RUNNER_STORAGE` | Ansible variable `runner_storage`. Default: `local-lvm`. |
 | `CLOUD_IMAGE_DEST` | Ansible variable `cloud_image_dest`. Default: `/var/lib/vz/template/iso/noble-server-cloudimg-amd64.img`. |
 

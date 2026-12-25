@@ -4,7 +4,7 @@
   gather_facts: false
   vars:
     runner_id: "{{ lookup('ansible.builtin.env', 'RUNNER_ID') | default('101', true) }}"
-    runner_disk_gb: "{{ lookup('ansible.builtin.env', 'RUNNER_DISK_GB') | default('20', true) }}"
+    runner_disk_gb: "{{ lookup('ansible.builtin.env', 'RUNNER_DISK_GB') | default('60', true) }}"
   pre_tasks:
     - name: Read this component’s connection credentials
       ansible.builtin.import_tasks: ../../shared/connection.yml

@@ -47,7 +47,8 @@ no scheduled or manually dispatched GitHub workflow for Packer builds.
 The optional runner components are under `ansible/80-runner/01-vm/` through
 `13-register/`. Each has its own `.env` and `just apply` command. Read each component’s README for its inputs and prerequisites. Start with
 `01-vm`, then apply the guest components you need. Terraform and Ansible on the runner also support the dedicated autonomous maintenance
-agents. Routine deploy/destroy workflows remain removed.
+agents. Routine deploy/destroy workflows remain removed. `14-kewbi-runner/` adds a second,
+rootless runner on the same VM for kewbi's private repository.
 
 GitOps image updates, Vault-to-Actions credential synchronization and the two daily
 maintenance agents run through GitHub Actions. See [Daily maintenance agents](<9 - Daily maintenance agents.md>) for schedules and setup. Set up the runner and their

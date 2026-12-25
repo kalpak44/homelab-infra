@@ -22,6 +22,6 @@ The command loads only this directory’s `.env`. It does not read the root `.en
 | `TARGET_PASSWORD` | SSH/sudo password; only for a host without the operator key yet. |
 | `SSH_PRIVATE_KEY` | Base64 operator key, from this `.env` or your shell; used when set. |
 | `RUNNER_ID` | Ansible variable `runner_id`. Default: `101`. |
-| `RUNNER_DISK_GB` | Ansible variable `runner_disk_gb`. Default: `20`. |
+| `RUNNER_DISK_GB` | Ansible variable `runner_disk_gb`. Default: `60`. |
 
 [Ansible stages](../../README.md) · [Setup guide](<../../../docs/1 - Bootstrap.md>)

@@ -6,6 +6,8 @@
     runner_id: "{{ lookup('ansible.builtin.env', 'RUNNER_ID') | default('101', true) }}"
     runner_ip: "{{ lookup('ansible.builtin.env', 'RUNNER_IP') | default('192.168.1.101', true) }}"
     runner_gw: "{{ lookup('ansible.builtin.env', 'RUNNER_GW') | default('192.168.1.1', true) }}"
+    runner_memory: "{{ lookup('ansible.builtin.env', 'RUNNER_MEMORY') | default('6144', true) }}"
+    runner_cores: "{{ lookup('ansible.builtin.env', 'RUNNER_CORES') | default('4', true) }}"
     runner_storage: "{{ lookup('ansible.builtin.env', 'RUNNER_STORAGE') | default('local-lvm', true) }}"
     cloud_image_dest: "{{ lookup('ansible.builtin.env', 'CLOUD_IMAGE_DEST') | default('/var/lib/vz/template/iso/noble-server-cloudimg-amd64.img', true) }}"
     operator_public_key: "{{ lookup('ansible.builtin.env', 'OPERATOR_PUBLIC_KEY') }}"
@@ -28,7 +30,7 @@
       block:
         - name: qm create
           ansible.builtin.command:
-            cmd: "qm create {{ runner_id }} --name github-runner --memory 2048 --cores 2 --net0 virtio,bridge=vmbr0 --ostype l26"
+            cmd: "qm create {{ runner_id }} --name github-runner --memory {{ runner_memory }} --cores {{ runner_cores }} --net0 virtio,bridge=vmbr0 --ostype l26"
         - name: qm importdisk
           ansible.builtin.command:
             cmd: "qm importdisk {{ runner_id }} {{ cloud_image_dest }} {{ runner_storage }}"
@@ -39,7 +41,7 @@
             mode: '0600'
         - name: qm set (disk + cloud-init + IP + operator key)
           ansible.builtin.command:
-            cmd: "qm set {{ runner_id }} --scsihw virtio-scsi-pci --scsi0 {{ runner_storage }}:vm-{{ runner_id }}-disk-0 --ide2 {{ runner_storage }}:cloudinit --boot order=scsi0 --serial0 socket --vga serial0 --ipconfig0 ip={{ runner_ip }}/24,gw={{ runner_gw }} --nameserver "1.1.1.1 1.0.0.1" --ciuser ubuntu --sshkeys /tmp/runner-{{ runner_id }}.pub --cicustom vendor=local:snippets/vm-ssh-password.yaml --onboot 1 --agent enabled=1"
+            cmd: "qm set {{ runner_id }} --scsihw virtio-scsi-pci --scsi0 {{ runner_storage }}:vm-{{ runner_id }}-disk-0 --ide2 {{ runner_storage }}:cloudinit --boot order=scsi0 --serial0 socket --vga serial0 --ipconfig0 ip={{ runner_ip }}/24,gw={{ runner_gw }} --nameserver '1.1.1.1 1.0.0.1' --ciuser ubuntu --sshkeys /tmp/runner-{{ runner_id }}.pub --cicustom vendor=local:snippets/vm-ssh-password.yaml --onboot 1 --agent enabled=1"
         - name: Remove the staged key
           ansible.builtin.file:
             path: "/tmp/runner-{{ runner_id }}.pub"
@@ -47,6 +49,20 @@
         - name: qm start
           ansible.builtin.command:
             cmd: "qm start {{ runner_id }}"
+    - name: Read the runner VM size
+      ansible.builtin.command: "qm config {{ runner_id }}"
+      register: runner_vm_config
+      changed_when: false
+    # Memory set on a running VM without hotplug stays pending until the guest restarts.
+    - name: "Size runner VM {{ runner_id }} to {{ runner_cores }} cores and {{ runner_memory }} MiB"
+      ansible.builtin.command: "qm set {{ runner_id }} --memory {{ runner_memory }} --cores {{ runner_cores }}"
+      when: >-
+        ('memory: ' ~ runner_memory) not in runner_vm_config.stdout_lines or
+        ('cores: ' ~ runner_cores) not in runner_vm_config.stdout_lines
+      register: runner_resized
+    - name: Restart the runner VM to apply its new size
+      ansible.builtin.command: "qm reboot {{ runner_id }}"
+      when: runner_resized.changed and runner_vm_status.rc == 0
     - name: Ensure runner VM is started
       ansible.builtin.command: "qm start {{ runner_id }}"
       register: runner_start
