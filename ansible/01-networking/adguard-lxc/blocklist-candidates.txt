@@ -23,6 +23,12 @@
 ||notino-api.exponea.com^
 ! 2026-12-24 PostHog US analytics ingestion; EasyPrivacy i.posthog.com path rules
 ||us.i.posthog.com^
+! 2026-12-25 Exponea/Bloomreach analytics endpoint; CNAME ubb-api.exponea.com
+||api.exponea.ubb.bg^
+! 2026-12-25 Exponea/Bloomreach analytics CNAME target for api.exponea.ubb.bg
+||ubb-api.exponea.com^
+! 2026-12-25 AT Internet/Piano web analytics collector; EasyPrivacy exact-host match
+||tag.aticdn.net^
 
 ! === tracking ===
 

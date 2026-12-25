@@ -34357,3 +34357,82 @@
 # 2026-12-24 MerchantSecurityScanner/1.0, 40 requests in 10s; 39 AppSec matches, 39
 # denied
 54.203.144.188
+# 2026-12-25 76 requests across 3 hosts in 17s; 13 distinct credential/config/VCS/API
+# probes, 35 4xx responses
+34.34.225.49
+# 2026-12-25 137 requests across 2 hosts in 20s; 20 distinct credential/config/VCS/API
+# probes, 87 4xx responses
+34.51.116.212
+# 2026-12-25 unauthorized CMS-Checker/1.0 scanner requested / on www; 200
+34.63.240.122
+# 2026-12-25 19 requests on www in 4s; 17 distinct WordPress wlwmanifest/xmlrpc probes, 17
+# 4xx responses
+34.75.80.84
+# 2026-12-25 98 requests across 2 hosts in 23s; 20 distinct credential/config/VCS/API
+# probes, 66 4xx responses
+34.92.170.174
+# 2026-12-25 60 requests across 3 hosts in 16s; 13 distinct credential/config/VCS/API
+# probes, 16 4xx responses
+34.96.45.51
+# 2026-12-25 52 requests across 3 hosts in 14s; 12 distinct credential/config/VCS/API
+# probes, 33 4xx responses
+34.96.48.66
+# 2026-12-25 121 requests across 2 hosts in 37s; 20 distinct credential/config/VCS/API
+# probes, 101 4xx responses
+34.97.115.25
+# 2026-12-25 107 requests across 2 hosts in 17s; 20 distinct credential/config/VCS/API
+# probes, 70 4xx responses
+34.102.0.135
+# 2026-12-25 140 requests across 2 hosts in 17s; 20 distinct credential/config/VCS/API
+# probes, 89 4xx responses
+34.130.8.180
+# 2026-12-25 259 requests across 3 hosts in 10s; 12 distinct credential/config/VCS/API
+# probes, 20 4xx responses
+34.154.17.219
+# 2026-12-25 88 requests across 2 hosts in 23s; 20 distinct credential/config/VCS/API
+# probes, 54 4xx responses
+34.176.191.190
+# 2026-12-25 98 requests across 2 hosts in 26s; 20 distinct credential/config/VCS/API
+# probes, 90 4xx responses
+35.189.1.175
+# 2026-12-25 6 repeated HTTP 403 requests for a WordPress plugin readme on www in 1s
+87.58.199.67
+# 2026-12-25 unauthorized InternetMeasurement/1.0 scanner requested / on planner; 200
+87.236.176.223
+# 2026-12-25 8 requests probing /, /wp-json/, /wp-login.php and /feed/ across 2 hosts in
+# 10s; 6 4xx responses
+128.90.157.12
+# 2026-12-25 unauthorized CMS-Checker/1.0 scanner requested / on www; 200
+136.65.103.243
+# 2026-12-25 unauthorized Palo Alto Networks scanner UA probed
+# /.well-known/security.txt on bunker; 403
+147.185.133.63
+# 2026-12-25 7 HTTP 403 requests for wp-includes/js/json2.js across 7 path prefixes on www
+# in 49s
+157.245.198.44
+# 2026-12-25 5 HTTP 403 requests for wp-includes/js/json2.js across 5 path prefixes on www
+# in 153s
+165.22.58.127
+# 2026-12-25 5 HTTP 403 requests for wp-includes/js/json2.js across 5 path prefixes on www
+# in 8s
+165.22.253.126
+# 2026-12-25 7 HTTP 403 requests for wp-includes/js/json2.js across 7 path prefixes on www
+# in 61s
+167.71.209.137
+# 2026-12-25 4 HTTP 403 requests for wp-includes/js/json2.js across 4 path prefixes on www
+# in 63s
+167.99.70.80
+# 2026-12-25 4 HTTP 403 requests for wp-includes/js/json2.js across 4 path prefixes on
+# kewbi.ai in 43s
+178.128.48.92
+# 2026-12-25 unauthorized Palo Alto Networks scanner UA probed
+# /.well-known/security.txt on www; 403
+198.235.24.164
+# 2026-12-25 unauthorized Palo Alto Networks scanner UA probed
+# /.well-known/security.txt on bunker; 403
+205.210.31.34
+# 2026-12-25 6 HTTP 403 requests for wp-includes/js/json2.js across 6 path prefixes on www
+# in 102s
+206.189.91.191
+# 2026-12-25 6 requests on www in 2s; 5 MediaWiki api.php probes, 5 4xx responses
+2a14:c380:d70:24::a
