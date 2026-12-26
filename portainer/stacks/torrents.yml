@@ -131,20 +131,11 @@ services:
       # Anyone who can reach port 5665 may be able to access TorrServer.
       TS_HTTPAUTH: "0"
 
-      # Location of persistent TorrServer configuration inside the container.
-      TS_PATH: "/opt/torrserver/config"
-
-      # Directory where TorrServer writes log files.
-      TS_LOGPATHDIR: "/opt/torrserver/log"
-
-      # Main application log filename.
-      TS_LOGFILE: "ts.log"
-
-      # Web-request log filename.
-      TS_WEBLOGFILE: "tsweb.log"
-
-      # Directory used for torrent metadata and related TorrServer data.
-      TS_TORRENTSDIR: "/opt/torrserver/torrents"
+      # Persistent paths read by the official image entrypoint.
+      TS_CONF_PATH: "/opt/torrserver/config"
+      TS_LOG_PATH: "/opt/torrserver/log/ts.log"
+      TS_WEB_LOG_PATH: "/opt/torrserver/log/tsweb.log"
+      TS_TORR_DIR: "/opt/torrserver/torrents"
 
     volumes:
       # Persistent application configuration.
