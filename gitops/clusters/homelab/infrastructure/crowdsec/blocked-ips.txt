@@ -34436,3 +34436,49 @@
 206.189.91.191
 # 2026-12-25 6 requests on www in 2s; 5 MediaWiki api.php probes, 5 4xx responses
 2a14:c380:d70:24::a
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA requested / on www; 403
+147.185.132.33
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA requested / on planner; 403
+198.235.24.116
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA requested / on mite-assistant; 403
+198.235.24.85
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA requested / on planner; 403
+205.210.31.43
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA requested / on mite-assistant; 404
+216.25.90.31
+# 2026-12-26 unauthorized CensysInspect/1.1 scanner requested / on mite-assistant; 403
+66.132.172.100
+# 2026-12-26 144 requests on www in 28s; 135 CMS/PHP/secret probes, 142 403 responses
+20.122.60.67
+# 2026-12-26 19 requests on mite-assistant in 4s; 17 WordPress wlwmanifest/xmlrpc probes, 17
+# 4xx responses
+34.10.23.111
+# 2026-12-26 19 requests on www in 4s; 17 distinct WordPress wlwmanifest/xmlrpc probes, 17
+# 4xx responses
+34.41.190.136
+# 2026-12-26 14 requests on kewbi.ai; 7 prefixed wp-includes/js/json2.js probes, all 403
+168.144.250.242
+# 2026-12-26 7 prefixed wp-includes/js/json2.js probes on www; all 403
+159.65.130.189
+# 2026-12-26 7 prefixed wp-includes/js/json2.js probes on kewbi.ai; all 403
+159.223.69.50
+# 2026-12-26 6 prefixed wp-includes/js/json2.js probes on www; all 403
+129.212.233.88
+# 2026-12-26 24 secret/config probes across 3 hosts; all 403
+91.92.40.124
+# 2026-12-26 21 secret/config probes across 3 hosts; all 403
+91.92.40.126
+# 2026-12-26 14 Perfex PHP/admin probes in 2s; 13 403, 1 404
+185.44.76.187
+# 2026-12-26 61 requests across 2 hosts in 30s; 10 secret-file probes, 58 403 responses
+34.131.160.95
+# 2026-12-26 44 requests across 3 hosts in 30s; 8 high-risk probes, 41 403 responses
+34.107.34.224
+# 2026-12-26 142 requests across 2 hosts in 30s; 10 secret-file probes, 96 4xx responses
+34.101.53.95
+# 2026-12-26 138 requests across 2 hosts in 30s; 10 secret-file probes, 88 4xx responses
+34.187.68.125
+# 2026-12-26 256 requests across 3 hosts in 28s; secret/config probes, 64 4xx responses
+34.65.137.151
+# 2026-12-26 248 requests across 3 hosts in 35s; secret/config probes, 15 4xx responses
+34.165.203.74

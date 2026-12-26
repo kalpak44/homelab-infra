@@ -81,6 +81,8 @@
 ||api.applicationinsights.io^
 ! 2026-12-19 Apple diagnostics/analytics endpoint; HaGeZi native.apple exact-host match
 ||internalcheck.apple.com^
+! 2026-12-26 Google user-feedback telemetry endpoint; EasyPrivacy exact-host match
+||feedback-pa.googleapis.com^
 
 ! === malicious ===
 ! 2026-12-09 Newly registered phishing SSO lookalike; HaGeZi threat-intelligence exact-host match
