@@ -29,6 +29,8 @@
 ||ubb-api.exponea.com^
 ! 2026-12-25 AT Internet/Piano web analytics collector; EasyPrivacy exact-host match
 ||tag.aticdn.net^
+! 2026-12-27 Seznam.cz analytics hit collector; EasyPrivacy exact-host path rules
+||h.seznam.cz^
 
 ! === tracking ===
 

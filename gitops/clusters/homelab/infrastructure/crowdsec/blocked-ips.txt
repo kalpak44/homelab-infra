@@ -34482,3 +34482,40 @@
 34.65.137.151
 # 2026-12-26 248 requests across 3 hosts in 35s; secret/config probes, 15 4xx responses
 34.165.203.74
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA probed
+# /.well-known/security.txt on bunker; 403
+198.235.24.153
+# 2026-12-26 unauthorized visionheight.com/scan UA made 3 requests
+# on kewbi.ai and www.kewbi.ai; 200, 301, 403
+2600:1f16:743:ac02::1:3
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA requested / on www; 403
+205.210.31.37
+# 2026-12-26 6 requests on www in 5s; 6 distinct wp-includes probes; all 403
+206.189.44.1
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA requested / on www; 403
+147.185.133.84
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA requested / on mite-assistant; 403
+198.235.24.135
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA requested / on mite-assistant; 403
+198.235.24.48
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA requested / on mite-assistant; 403
+198.235.24.39
+# 2026-12-26 5 requests on www in 8s; 3 POST /, .env probe; all 403
+161.248.179.92
+# 2026-12-26 4 requests on mite-assistant in 4s; pam_login/session_login CGI and malformed
+# %3F probes; 3 403, 1 400
+46.19.138.202
+# 2026-12-26 unauthorized Palo Alto Networks scanner UA probed
+# /.well-known/security.txt on www; 403
+198.235.24.22
+# 2026-12-26 20 requests on www in 2s; 17 prefixed wp-includes probes plus xmlrpc.php;
+# 18 403 responses
+143.244.42.106
+# 2026-12-27 unauthorized Palo Alto Networks scanner UA probed
+# /.well-known/security.txt on www; 403
+147.185.133.249
+# 2026-12-27 unauthorized Palo Alto Networks scanner UA requested / on www; 403
+205.210.31.158
+# 2026-12-27 147 requests across 3 hosts in 8s; 128 distinct paths, 122 4xx responses
+# including .env, .git and credential/config probes
+136.107.66.233
