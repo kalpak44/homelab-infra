@@ -143,7 +143,7 @@ services:
   # so refusing other methods costs playback nothing and closes the settings API.
   #
   engine-gate:
-    image: nginx:1.29-alpine
+    image: nginx:1.31.11-alpine
     container_name: acestream-engine-gate
     restart: unless-stopped
 
