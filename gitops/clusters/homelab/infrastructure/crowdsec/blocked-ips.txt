@@ -34519,3 +34519,53 @@
 # 2026-12-27 147 requests across 3 hosts in 8s; 128 distinct paths, 122 4xx responses
 # including .env, .git and credential/config probes
 136.107.66.233
+# 2026-12-28 124 requests on app.kewbi.ai and kewbi.ai in 34s; 115 distinct paths,
+# 95 4xx including .env, .git and actuator probes; no sensitive file served
+35.195.205.79
+# 2026-12-28 143 requests on app.kewbi.ai and kewbi.ai in 30s; 131 distinct paths,
+# 92 4xx including .env, .git and actuator probes; no sensitive file served
+34.155.163.139
+# 2026-12-28 104 requests on app.kewbi.ai and kewbi.ai in 47s; 95 distinct paths,
+# 78 4xx including .env, .git and actuator probes; no sensitive file served
+34.181.214.240
+# 2026-12-28 97 requests on app.kewbi.ai and kewbi.ai in 27s; 90 distinct paths,
+# 89 4xx including .env and .git probes
+34.64.100.53
+# 2026-12-28 61 requests on app.kewbi.ai and kewbi.ai in 20s; 55 distinct paths,
+# 60 4xx including .env and .git probes
+34.116.115.5
+# 2026-12-28 247 requests on www and planner in 38s; 242 distinct paths,
+# 32 4xx including .env, .env.local, .env.production and .git probes
+34.131.41.36
+# 2026-12-28 11 requests on www in 8s; 6 CMS probes including wp-login, wp-json,
+# xmlrpc and Joomla administrator paths; 8 4xx
+54.219.173.218
+# 2026-12-28 37 requests on www and planner in 8s; 33 distinct paths,
+# 30 4xx including .env, .env.local, .env.production and .git probes
+35.234.150.86
+# 2026-12-28 249 requests across www, planner and bunker in 34s; 242 distinct paths,
+# 20 4xx including .env and .git probes
+136.70.251.95
+# 2026-12-28 246 requests across www, planner and bunker in 20s; 238 distinct paths,
+# 13 4xx including .env and .git probes
+34.153.151.221
+# 2026-12-28 201 requests on www and planner in 19s; 197 distinct paths,
+# 43 4xx including .env probe
+34.185.64.238
+# 2026-12-28 242 requests on www and planner in 10s; 238 distinct paths,
+# 22 4xx including .env probe
+34.175.58.167
+# 2026-12-28 two identical .git/config probes on www.kewbi.ai in 0.3s; both 403
+85.11.167.51
+# 2026-12-28 seven PHP probes under /.well-known/ on www in 91s; all 403
+20.122.131.130
+# 2026-12-28 sftp-config.json and .vscode sftp/ftp-sync probes on kewbi.ai in 0.4s; all 403
+89.46.104.174
+# 2026-12-28 sftp-config.json and .vscode sftp/ftp-sync probes on www in 0.4s; all 403
+162.241.203.182
+# 2026-12-28 Joomla and WordPress core-file probes on www in 5s; 404 and 403
+35.185.58.114
+# 2026-12-28 unauthorized CensysInspect scanner UA probed / on www; 403
+2602:80d:1007::5a
+# 2026-12-28 unauthorized CensysInspect scanner UA requested / on www; 1 200, 1 403
+2602:80d:1006::26
