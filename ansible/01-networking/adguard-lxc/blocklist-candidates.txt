@@ -31,6 +31,8 @@
 ||tag.aticdn.net^
 ! 2026-12-27 Seznam.cz analytics hit collector; EasyPrivacy exact-host path rules
 ||h.seznam.cz^
+! 2026-12-29 Amplitude analytics endpoints acr/tel.amplreq.com; known operator SDK
+||amplreq.com^
 
 ! === tracking ===
 
@@ -48,6 +50,10 @@
 ||krf.r.mail.ru^
 ! 2026-12-19 Mail.ru tracking CNAME resolving to krf.r.mail.ru; EasyPrivacy r.mail.ru script rule
 ||privacy-cs.mail.ru^
+! 2026-12-29 Braze customer-engagement tracking image host; known tracking operator
+||braze-images.com^
+! 2026-12-29 Adobe personalization feature API; known tracking operator
+||p13n.adobe.io^
 
 ! === telemetry ===
 
@@ -85,6 +91,8 @@
 ||internalcheck.apple.com^
 ! 2026-12-26 Google user-feedback telemetry endpoint; EasyPrivacy exact-host match
 ||feedback-pa.googleapis.com^
+! 2026-12-29 Google internal Waa telemetry RPC; known telemetry endpoint
+||waa-pa.googleapis.com^
 
 ! === malicious ===
 ! 2026-12-09 Newly registered phishing SSO lookalike; HaGeZi threat-intelligence exact-host match

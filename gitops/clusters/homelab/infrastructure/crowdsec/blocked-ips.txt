@@ -34569,3 +34569,36 @@
 2602:80d:1007::5a
 # 2026-12-28 unauthorized CensysInspect scanner UA requested / on www; 1 200, 1 403
 2602:80d:1006::26
+# 2026-12-28 250 requests across www, planner and bunker in 36s; 243 distinct paths,
+# 54 403 including .env and .git probes; 2xx matched normal SPA fallback sizes
+35.220.201.85
+# 2026-12-28 219 requests on app.kewbi.ai and kewbi.ai in 3m; 139 distinct paths,
+# 97 403 and 27 401 including .env and .git/config probes
+35.199.113.193
+# 2026-12-28 140 requests on www and planner in 7m; 113 distinct paths,
+# 131 403 including .env and config probes
+34.92.127.150
+# 2026-12-28 19 requests on app.kewbi.ai in 3s; 18 distinct paths,
+# 17 403 including WordPress and CMS probes
+34.74.163.108
+# 2026-12-28 six prefixed wp-includes/js/json2.js probes on www in 33s; all 403
+159.223.81.254
+# 2026-12-28 three /wp-login.php probes across bunker, planner and mite-assistant
+# within 1s; all 403
+45.86.202.214
+# 2026-12-28 unauthorized MerchantSecurityScanner/1.0 UA sent 36 requests on www
+# in 10s; 36 distinct paths, 35 403 including .env, .git and CMS probes;
+# root 200 matched normal www root size
+44.249.154.52
+# 2026-12-28 unauthorized CMS-Checker/1.0 UA probed / on bunker; 200 matched
+# normal bunker root size
+136.113.224.244
+# 2026-12-28 unauthorized Palo Alto Networks scanner UA probed
+# /.well-known/security.txt on bunker; 403
+147.185.132.183
+# 2026-12-28 unauthorized Palo Alto Networks scanner UA probed
+# /.well-known/security.txt on bunker; 404
+216.25.90.98
+# 2026-12-28 unauthorized MerchantSecurityScanner/1.0 UA probed / on kewbi.ai;
+# 200 matched normal kewbi.ai root size
+35.88.38.4
