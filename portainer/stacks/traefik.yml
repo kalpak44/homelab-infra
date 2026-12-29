@@ -15,6 +15,7 @@
 #   https://filebrowser.pavel-usanli.online         File Browser (torrents stack)
 #   https://lampa.pavel-usanli.online               Lampa (torrents stack)
 #   https://acestream.pavel-usanli.online           AceStream playlists (acestream stack)
+#   https://couchtube.pavel-usanli.online           CouchTube (couchtube stack)
 #
 # Port 80 only redirects to HTTPS. Every hostname is LAN-only: an unproxied
 # A record to 192.168.1.7, so certificates come from DNS-01, never HTTP-01.

@@ -1,0 +1,84 @@
+# ==============================================================================
+# Portainer Stack: CouchTube (YouTube for the TV)
+# ==============================================================================
+#
+# Purpose
+# -------
+# A self-hosted YouTube front end from kalpak44/couchtube, opened in the TV's
+# browser the way Lampa is: a D-pad UI, 4K and HDR10, dubbed audio tracks,
+# captions and SponsorBlock. Served at https://couchtube.pavel-usanli.online by
+# the traefik stack.
+#
+# Data flow
+# ---------
+#
+#   TV browser ──► couchtube :8080 ──► yt-dlp (subprocess) ──► YouTube
+#                       │
+#                       └── proxies the HLS playlists and segments, because
+#                           YouTube locks stream URLs to the server's IP
+#
+#   Subscriptions, history and settings live in the couchtube-data volume and
+#   are shared by every TV and browser in the house.
+#
+# Portainer deployment
+# --------------------
+#
+#   1. In Portainer, open "Stacks" and select "Add stack", named "couchtube".
+#   2. Paste or upload this file.
+#   3. Deploy the stack, then open https://couchtube.pavel-usanli.online on the
+#      TV, or http://192.168.1.7:8092 where the certificate is rejected.
+#
+# Security notes
+# --------------
+#
+# - No authentication: anyone on the LAN can watch, and change the shared
+#   subscriptions and settings. Do not publish it through the Cloudflare tunnel.
+# - The stream proxy forwards only to *.googlevideo.com, so it is not an open
+#   proxy.
+#
+# Image versioning
+# ----------------
+#
+# Pinned to the short commit SHA that couchtube's pipeline publishes after the
+# image starts and answers for its web app, state, yt-dlp and deno. Move the tag
+# by hand to the SHA of a newer green run on main. yt-dlp is not pinned by the
+# tag: the server updates it at start and daily, since YouTube breaks old ones.
+#
+# ==============================================================================
+
+version: "3.8"
+
+services:
+  couchtube:
+    image: ghcr.io/kalpak44/couchtube:79b04db
+    container_name: couchtube
+    restart: unless-stopped
+
+    ports:
+      # Plain HTTP for TVs that reject the certificate:
+      #   http://<docker-host-ip>:8092
+      - "8092:8080"
+
+    volumes:
+      - couchtube-data:/data
+
+    environment:
+      TZ: "Europe/Sofia"
+
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    # The server idles near 20 MB; each yt-dlp run takes about 100 MB while it
+    # resolves a video, and YTDLP_MAX_PROCS allows two at once.
+    mem_limit: 512m
+
+    # Routed by the traefik stack.
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.couchtube.rule: Host(`couchtube.pavel-usanli.online`)
+      traefik.http.services.couchtube.loadbalancer.server.port: "8080"
+
+volumes:
+  couchtube-data:

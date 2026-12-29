@@ -49,6 +49,7 @@ resource "cloudflare_dns_record" "internal" {
 locals {
   lan_records = {
     "acestream"   = "192.168.1.7"
+    "couchtube"   = "192.168.1.7"
     "filebrowser" = "192.168.1.7"
     "lampa"       = "192.168.1.7"
     "qbittorrent" = "192.168.1.7"

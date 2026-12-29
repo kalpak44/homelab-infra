@@ -1,0 +1,35 @@
+# Managed by homelab-infra — terraform/github/couchtube/dependabot.yml
+# Edits made here in the target repo are overwritten by `just deploy github couchtube`.
+#
+# Opens the PRs the dependency merger reviews and merges. `github-actions` is absent on
+# purpose: the workflows here are generated, so the next sync reverts a merged bump.
+version: 2
+
+updates:
+  # The server uses the standard library alone; this watches the go directive.
+  - package-ecosystem: gomod
+    directory: /server
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Sofia
+    open-pull-requests-limit: 10
+
+  # hls.js and the bundler.
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Sofia
+    open-pull-requests-limit: 10
+
+  # Every stage of the Dockerfile, the runtime base included. yt-dlp's build-arg pin is
+  # not a FROM, so Dependabot cannot see it; the running server updates yt-dlp itself.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Sofia
+    open-pull-requests-limit: 10
