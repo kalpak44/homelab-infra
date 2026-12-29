@@ -90,6 +90,6 @@ services:
     security_opt:
       - no-new-privileges:true
 
-    # Streaming is I/O, not CPU; these caps leave the host to qBittorrent and Jellyfin.
+    # Streaming is I/O, not CPU; these caps leave the host to qBittorrent.
     mem_limit: 64m
     cpus: 0.5

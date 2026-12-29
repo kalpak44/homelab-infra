@@ -1,0 +1,95 @@
+# ==============================================================================
+# Portainer Stack: Traefik for the Portainer VM
+# ==============================================================================
+#
+# Purpose
+# -------
+# The VM's one HTTPS entrypoint. It owns ports 80 and 443 on 192.168.1.7, gets
+# Let's Encrypt certificates through Cloudflare DNS-01, and routes by Host to
+# whichever container opts in with traefik.* labels:
+#
+#   https://portainer.internal.pavel-usanli.online  Portainer (labels set by
+#                                                   ansible/05-services/portainer-vm)
+#   https://torrserver.pavel-usanli.online          TorrServer (torrents stack)
+#
+# Port 80 only redirects to HTTPS. Every hostname is LAN-only: an unproxied
+# A record to 192.168.1.7, so certificates come from DNS-01, never HTTP-01.
+#
+# Routing a container
+# -------------------
+#
+#   labels:
+#     traefik.enable: "true"
+#     traefik.http.routers.<name>.rule: Host(`<name>.pavel-usanli.online`)
+#     traefik.http.services.<name>.loadbalancer.server.port: "<container port>"
+#
+# Containers on host networking are reached at 127.0.0.1, bridge containers at
+# their bridge address, so neither needs a published port for Traefik.
+#
+# Portainer deployment
+# --------------------
+#
+#   1. In Portainer, open "Stacks" and select "Add stack", named "traefik".
+#   2. Paste or upload this file.
+#   3. Set the stack variables:
+#        CF_DNS_API_TOKEN   Cloudflare token with Zone:DNS:Edit; the same value
+#                           as CLOUDFLARE_API_TOKEN in secret/homelab-infra-secrets
+#        LETSENCRYPT_EMAIL  ACME account address
+#   4. Deploy the stack.
+#
+# Host nginx used to hold 80 and 443 for Portainer; `just configure portainer-vm`
+# removes it. Until it has, this stack cannot bind and Portainer stays reachable
+# only through an SSH tunnel: ssh -L 9000:127.0.0.1:9000 root@192.168.1.7.
+#
+# Security notes
+# --------------
+#
+# - The Docker socket is mounted read-only, but the Docker API it exposes is
+#   still root on the VM; nothing else in this container needs to be trusted.
+# - exposedByDefault is off, so only labelled containers are routed.
+# - The dashboard and API are not enabled.
+#
+# Image versioning
+# ----------------
+#
+# Pinned to a Traefik release. Move the tag by hand after reading its changelog.
+#
+# ==============================================================================
+
+services:
+  traefik:
+    image: traefik:v3.8.3
+    container_name: traefik
+    restart: unless-stopped
+
+    # Host networking reaches TorrServer, which must stay on the host network for
+    # DLNA, at 127.0.0.1 without publishing its port.
+    network_mode: host
+
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedByDefault=false
+      - --entryPoints.web.address=:80
+      - --entryPoints.web.http.redirections.entryPoint.to=websecure
+      - --entryPoints.web.http.redirections.entryPoint.scheme=https
+      - --entryPoints.websecure.address=:443
+      - --entryPoints.websecure.http.tls.certResolver=cloudflare
+      - --certificatesResolvers.cloudflare.acme.email=${LETSENCRYPT_EMAIL}
+      - --certificatesResolvers.cloudflare.acme.storage=/acme/acme.json
+      - --certificatesResolvers.cloudflare.acme.dnsChallenge.provider=cloudflare
+      # AdGuard on the LAN answers for our own names; ask Cloudflare directly
+      # whether the challenge record has propagated.
+      - --certificatesResolvers.cloudflare.acme.dnsChallenge.resolvers=1.1.1.1:53
+
+    environment:
+      CF_DNS_API_TOKEN: "${CF_DNS_API_TOKEN}"
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+      # A named volume, not /mnt/data: the portainer-vm role chmods /mnt/data to
+      # 0777, and Traefik refuses an acme.json readable by anyone but its owner.
+      - acme:/acme
+
+volumes:
+  acme:

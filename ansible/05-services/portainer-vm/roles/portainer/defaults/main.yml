@@ -11,6 +11,6 @@ portainer_runtime_dir: /mnt/data/runtime
 # The registry stack on this VM serves plain HTTP.
 portainer_insecure_registries: ["192.168.1.7:5000"]
 portainer_internal_port: 9000
-portainer_tls_enabled: true
-portainer_tls_domain: "portainer.internal.pavel-usanli.online"
-letsencrypt_email: ""
+
+# A container label the traefik stack routes from, so Portainer gets HTTPS there.
+portainer_router_rule: "Host(`portainer.internal.pavel-usanli.online`)"

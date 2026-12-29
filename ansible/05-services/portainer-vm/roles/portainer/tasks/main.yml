@@ -176,75 +176,13 @@
   loop: [containerd, docker]
   when: runtime_moved.rc != 0
 
-- name: Install certbot and Cloudflare DNS plugin
+# The traefik stack owns 80 and 443 and serves Portainer's certificate, so the nginx and
+# certbot that used to front it must be gone before that stack can bind.
+- name: Remove nginx and certbot
   ansible.builtin.apt:
-    name: [certbot, python3-certbot-dns-cloudflare]
-    state: present
-  when: portainer_tls_enabled
-
-- name: Deploy Cloudflare credentials for certbot
-  ansible.builtin.copy:
-    dest: /etc/letsencrypt/cloudflare.ini
-    content: "dns_cloudflare_api_token = {{ cloudflare_api_token }}\n"
-    owner: root
-    group: root
-    mode: "0600"
-  when: portainer_tls_enabled
-  no_log: true
-
-- name: Issue Let's Encrypt certificate
-  ansible.builtin.command:
-    cmd: >
-      certbot certonly
-      --dns-cloudflare
-      --dns-cloudflare-credentials /etc/letsencrypt/cloudflare.ini
-      --dns-cloudflare-propagation-seconds 30
-      --non-interactive
-      --agree-tos
-      --email {{ letsencrypt_email }}
-      -d {{ portainer_tls_domain }}
-    creates: "/etc/letsencrypt/live/{{ portainer_tls_domain }}/fullchain.pem"
-  when: portainer_tls_enabled and letsencrypt_email != ""
-
-- name: Install nginx
-  ansible.builtin.apt:
-    name: nginx
-    state: present
-
-- name: Remove default nginx site
-  ansible.builtin.file:
-    path: /etc/nginx/sites-enabled/default
+    name: [nginx, nginx-common, certbot, python3-certbot-dns-cloudflare]
     state: absent
-  notify: Restart nginx
-
-- name: Deploy nginx configuration
-  ansible.builtin.template:
-    src: portainer.conf.j2
-    dest: /etc/nginx/sites-available/portainer.conf
-    owner: root
-    group: root
-    mode: "0644"
-  notify: Restart nginx
-
-- name: Enable nginx site
-  ansible.builtin.file:
-    src: /etc/nginx/sites-available/portainer.conf
-    dest: /etc/nginx/sites-enabled/portainer.conf
-    state: link
-  notify: Restart nginx
-
-- name: Deploy certbot renewal hook to reload nginx
-  ansible.builtin.copy:
-    dest: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
-    content: "#!/bin/bash\nsystemctl reload nginx\n"
-    mode: "0755"
-  when: portainer_tls_enabled
-
-- name: Ensure nginx is running
-  ansible.builtin.systemd:
-    name: nginx
-    state: started
-    enabled: true
+    purge: true
 
 - name: Check if Portainer container exists
   ansible.builtin.command:
@@ -266,6 +204,16 @@
   changed_when: false
   when: portainer_inspect.rc == 0
 
+- name: Read the running Portainer router rule
+  ansible.builtin.command:
+    cmd: >-
+      docker inspect --format
+      '{% raw %}{{index .Config.Labels "traefik.http.routers.portainer.rule"}}{% endraw %}'
+      portainer
+  register: portainer_running_rule
+  changed_when: false
+  when: portainer_inspect.rc == 0
+
 - name: Read the pulled Portainer image
   ansible.builtin.command:
     cmd: "docker image inspect --format '{% raw %}{{.Id}}{% endraw %}' portainer/portainer-ce:latest"
@@ -278,7 +226,8 @@
   ansible.builtin.set_fact:
     portainer_needs_recreate: >-
       {{ portainer_inspect.rc != 0 or
-         (portainer_running_image.stdout | default('')) != portainer_target_image.stdout }}
+         (portainer_running_image.stdout | default('')) != portainer_target_image.stdout or
+         (portainer_running_rule.stdout | default('')) != portainer_router_rule }}
 
 - name: Remove the old Portainer container
   ansible.builtin.command:
@@ -293,6 +242,9 @@
       --restart always
       -v /var/run/docker.sock:/var/run/docker.sock
       -v {{ portainer_data_volume }}:/data
+      --label traefik.enable=true
+      --label 'traefik.http.routers.portainer.rule={{ portainer_router_rule }}'
+      --label traefik.http.services.portainer.loadbalancer.server.port=9000
       -p 127.0.0.1:{{ portainer_internal_port }}:9000
       portainer/portainer-ce:latest
   when: portainer_needs_recreate
@@ -306,11 +258,3 @@
   retries: 18
   delay: 5
   when: portainer_needs_recreate
-
-# Repairs a certificate that already exists, which `certbot certonly` above cannot: it is
-# guarded on the file being there. Runs after the deploy hook, so a renewal reloads the
-# service.
-- name: Renew and verify the certificate
-  ansible.builtin.import_tasks: "{{ playbook_dir }}/../../shared/tasks/certbot-renew.yml"
-  vars:
-    certbot_domain: "{{ portainer_tls_domain }}"

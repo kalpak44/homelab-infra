@@ -8,6 +8,7 @@
 #
 #   1. TorrServer
 #      Streams torrent content directly and can expose media through DLNA.
+#      Served at https://torrserver.pavel-usanli.online by the traefik stack.
 #
 #   2. qBittorrent
 #      Downloads and manages torrent files through a browser-based interface.
@@ -15,10 +16,7 @@
 #   3. File Browser
 #      Provides browser-based access to downloaded files.
 #
-#   4. Jellyfin
-#      Indexes and streams downloaded media to TVs, browsers, phones, and apps.
-#
-#   5. Jackett
+#   4. Jackett
 #      Translates searches into tracker-specific queries and exposes them as a
 #      single Torznab feed.
 #
@@ -29,8 +27,6 @@
 #       /mnt/data/downloads
 #
 #   File Browser exposes the same directory for file management.
-#
-#   Jellyfin mounts the same directory read-only as its media library.
 #
 #   TorrServer uses its own configuration, logs, and torrent metadata directories.
 #
@@ -57,30 +53,25 @@
 #   mkdir -p /mnt/data/qbittorrent/config
 #   mkdir -p /mnt/data/downloads
 #   mkdir -p /mnt/data/filebrowser
-#   mkdir -p /mnt/data/jellyfin/config
-#   mkdir -p /mnt/data/jellyfin/cache
 #   mkdir -p /mnt/data/jackett/config
 #
 # Ensure UID 1000 and GID 1000 can read and write the relevant directories:
 #
 #   chown -R 1000:1000 /mnt/data/qbittorrent
 #   chown -R 1000:1000 /mnt/data/downloads
-#   chown -R 1000:1000 /mnt/data/jellyfin
 #   chown -R 1000:1000 /mnt/data/jackett
 #
 # Security notes
 # --------------
 #
 # - TorrServer HTTP authentication is disabled by TS_HTTPAUTH=0.
-# - qBittorrent, File Browser, Jellyfin, Jackett, and TorrServer should not be exposed
+# - qBittorrent, File Browser, Jackett, and TorrServer should not be exposed
 #   directly to the public internet without authentication, TLS, and firewalling.
-# - Consider placing browser-based services behind a reverse proxy such as
-#   Traefik, Caddy, or Nginx Proxy Manager.
+# - torrserver.pavel-usanli.online resolves to 192.168.1.7 and is LAN-only; host
+#   networking still leaves plain http://192.168.1.7:5665 open on the LAN.
 # - TorrServer uses host networking for DLNA and multicast discovery. This gives
 #   the container direct access to the host network namespace and should be used
 #   only on a trusted host.
-# - Jellyfin mounts the downloads directory as read-only to prevent accidental
-#   modification or deletion of media files.
 #
 # Image versioning
 # ----------------
@@ -151,6 +142,12 @@ services:
       # configuration, logs, and torrent data clearly separated.
       - /mnt/data/torrserver/torrents:/opt/torrserver/torrents
 
+    # Routed by the traefik stack, which reaches host-network containers at 127.0.0.1.
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.torrserver.rule: Host(`torrserver.pavel-usanli.online`)
+      traefik.http.services.torrserver.loadbalancer.server.port: "5665"
+
   # ============================================================================
   # qBittorrent
   # ============================================================================
@@ -192,8 +189,7 @@ services:
 
       # Shared download directory.
       #
-      # This directory is also exposed through File Browser and mounted read-only
-      # by Jellyfin.
+      # This directory is also exposed through File Browser.
       - /mnt/data/downloads:/downloads
 
   # ============================================================================
@@ -228,47 +224,6 @@ services:
     command:
       - "--database"
       - "/config/database.db"
-
-  # ============================================================================
-  # Jellyfin
-  # ============================================================================
-  #
-  # Jellyfin scans and organizes media files, retrieves metadata, and streams
-  # content to supported browsers, mobile devices, smart TVs, and media clients.
-  #
-  jellyfin:
-    image: jellyfin/jellyfin:latest
-    container_name: jellyfin
-    restart: unless-stopped
-
-    environment:
-      # Retained from the original stack.
-      #
-      # Note that behavior of PUID and PGID depends on the selected image. Verify
-      # directory permissions if Jellyfin cannot access configuration or media.
-      PUID: "1000"
-      PGID: "1000"
-
-      # Time zone used for logs, schedules, and displayed timestamps.
-      TZ: "Europe/Sofia"
-
-    ports:
-      # Jellyfin web interface and HTTP streaming:
-      #   http://<docker-host-ip>:8096
-      - "8096:8096"
-
-    volumes:
-      # Persistent Jellyfin configuration, users, libraries, and metadata.
-      - /mnt/data/jellyfin/config:/config
-
-      # Persistent transcoding and cache data.
-      - /mnt/data/jellyfin/cache:/cache
-
-      # Shared media library.
-      #
-      # The read-only flag protects downloaded files from accidental modification
-      # or deletion by Jellyfin.
-      - /mnt/data/downloads:/media:ro
 
   # ============================================================================
   # Jackett

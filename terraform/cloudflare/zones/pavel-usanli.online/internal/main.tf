@@ -44,6 +44,25 @@ resource "cloudflare_dns_record" "internal" {
   ttl     = 1
 }
 
+# LAN-only names directly under the zone, for hosts whose own Traefik serves them.
+# key = the label before .pavel-usanli.online, value = the host's LAN address.
+locals {
+  lan_records = {
+    "torrserver" = "192.168.1.7"
+  }
+}
+
+resource "cloudflare_dns_record" "lan" {
+  for_each = local.lan_records
+
+  zone_id = data.cloudflare_zone.this.id
+  name    = each.key
+  content = each.value
+  type    = "A"
+  proxied = false
+  ttl     = 1
+}
+
 moved {
   from = cloudflare_record.internal
   to   = cloudflare_dns_record.internal
