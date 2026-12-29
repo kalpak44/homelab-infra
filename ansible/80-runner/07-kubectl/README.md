@@ -1,8 +1,12 @@
 # Install kubectl
 
-Install kubectl.
+Install the official kubectl binary for the cluster minor.
 
 Prerequisites: 05-packages. Match K8S_MINOR to the cluster.
+
+The component downloads the stable patch release from `dl.k8s.io`, verifies it against the
+published SHA-256 checksum and installs it at `/usr/local/bin/kubectl`. It also removes the
+legacy Kubernetes APT source so package metadata updates do not depend on `pkgs.k8s.io`.
 
 From this directory:
 

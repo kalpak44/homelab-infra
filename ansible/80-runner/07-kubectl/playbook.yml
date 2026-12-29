@@ -9,20 +9,83 @@
     - name: Read this component’s connection credentials
       ansible.builtin.import_tasks: ../../shared/connection.yml
   tasks:
-    - name: Add Kubernetes apt keyring
-      ansible.builtin.shell:
-        cmd: "curl -fsSL https://pkgs.k8s.io/core:/stable:/{{ k8s_minor }}/deb/Release.key | gpg --dearmor -o /usr/share/keyrings/kubernetes-archive-keyring.gpg"
-      args:
-        creates: /usr/share/keyrings/kubernetes-archive-keyring.gpg
-    - name: Add Kubernetes apt repository
-      ansible.builtin.copy:
-        dest: /etc/apt/sources.list.d/kubernetes.list
-        content: |
-          deb [signed-by=/usr/share/keyrings/kubernetes-archive-keyring.gpg] https://pkgs.k8s.io/core:/stable:/{{ k8s_minor }}/deb/ /
-        mode: '0644'
-    - name: Install kubectl
+    - name: Resolve the stable kubectl release for the cluster minor
+      ansible.builtin.uri:
+        url: "https://dl.k8s.io/release/stable-{{ k8s_minor | regex_replace('^v', '') }}.txt"
+        return_content: true
+      register: kubectl_stable
+
+    - name: Require a valid kubectl release version
+      ansible.builtin.assert:
+        that:
+          - kubectl_stable.content | trim is match('^v[0-9]+\\.[0-9]+\\.[0-9]+$')
+        fail_msg: "Unexpected kubectl release: {{ kubectl_stable.content | trim }}"
+
+    - name: Set the kubectl release version
+      ansible.builtin.set_fact:
+        kubectl_version: "{{ kubectl_stable.content | trim }}"
+
+    - name: Read the kubectl binary checksum
+      ansible.builtin.uri:
+        url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl.sha256"
+        return_content: true
+      register: kubectl_checksum
+
+    - name: Require a valid kubectl binary checksum
+      ansible.builtin.assert:
+        that:
+          - kubectl_checksum.content | trim is match('^[0-9a-f]{64}$')
+        fail_msg: "Unexpected kubectl checksum: {{ kubectl_checksum.content | trim }}"
+
+    - name: Read the installed kubectl version
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/kubectl
+          - version
+          - --client
+          - -o
+          - json
+      register: kubectl_installed
+      changed_when: false
+      failed_when: false
+
+    - name: Record the installed kubectl version
+      ansible.builtin.set_fact:
+        installed_kubectl_version: >-
+          {{ (kubectl_installed.stdout | from_json).clientVersion.gitVersion
+             if kubectl_installed.rc == 0 else '' }}
+
+    - name: Install the verified kubectl binary
+      ansible.builtin.get_url:
+        url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl"
+        dest: /usr/local/bin/kubectl
+        checksum: "sha256:{{ kubectl_checksum.content | trim }}"
+        mode: '0755'
+      when: installed_kubectl_version != kubectl_version
+
+    - name: Remove the Kubernetes APT keyring and repository
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /usr/share/keyrings/kubernetes-archive-keyring.gpg
+        - /etc/apt/sources.list.d/kubernetes.list
+
+    - name: Remove the APT-managed kubectl package
       ansible.builtin.apt:
-        name:
-          - kubectl
-        state: present
-        update_cache: true
+        name: kubectl
+        state: absent
+
+    - name: Verify the installed kubectl version
+      ansible.builtin.command:
+        argv:
+          - /usr/local/bin/kubectl
+          - version
+          - --client
+          - -o
+          - json
+      register: kubectl_verified
+      changed_when: false
+      failed_when: >-
+        kubectl_verified.rc != 0 or
+        (kubectl_verified.stdout | from_json).clientVersion.gitVersion != kubectl_version
