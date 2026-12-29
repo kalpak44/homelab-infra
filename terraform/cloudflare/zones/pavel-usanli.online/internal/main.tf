@@ -48,7 +48,10 @@ resource "cloudflare_dns_record" "internal" {
 # key = the label before .pavel-usanli.online, value = the host's LAN address.
 locals {
   lan_records = {
-    "torrserver" = "192.168.1.7"
+    "acestream"   = "192.168.1.7"
+    "filebrowser" = "192.168.1.7"
+    "qbittorrent" = "192.168.1.7"
+    "torrserver"  = "192.168.1.7"
   }
 }
 

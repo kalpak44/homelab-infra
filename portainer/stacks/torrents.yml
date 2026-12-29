@@ -12,9 +12,11 @@
 #
 #   2. qBittorrent
 #      Downloads and manages torrent files through a browser-based interface.
+#      Served at https://qbittorrent.pavel-usanli.online by the traefik stack.
 #
 #   3. File Browser
 #      Provides browser-based access to downloaded files.
+#      Served at https://filebrowser.pavel-usanli.online by the traefik stack.
 #
 #   4. Jackett
 #      Translates searches into tracker-specific queries and exposes them as a
@@ -192,6 +194,12 @@ services:
       # This directory is also exposed through File Browser.
       - /mnt/data/downloads:/downloads
 
+    # Routed by the traefik stack.
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.qbittorrent.rule: Host(`qbittorrent.pavel-usanli.online`)
+      traefik.http.services.qbittorrent.loadbalancer.server.port: "8080"
+
   # ============================================================================
   # File Browser
   # ============================================================================
@@ -224,6 +232,12 @@ services:
     command:
       - "--database"
       - "/config/database.db"
+
+    # Routed by the traefik stack.
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.filebrowser.rule: Host(`filebrowser.pavel-usanli.online`)
+      traefik.http.services.filebrowser.loadbalancer.server.port: "80"
 
   # ============================================================================
   # Jackett

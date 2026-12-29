@@ -233,7 +233,13 @@ services:
       PORT: "8000"
       DATA_DIR: "/app/data"
 
-      # The service is currently accessed directly over HTTP on the LAN.
-      # Set both to true if it moves behind a TLS-terminating reverse proxy.
+      # The UI is served over HTTPS by the traefik stack and still over plain HTTP on
+      # port 6880, which secure cookies would lock out. Set both to true if 6880 closes.
       SESSION_COOKIE_SECURE: "false"
       TRUST_PROXY: "false"
+
+    # Routed by the traefik stack.
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.acestream.rule: Host(`acestream.pavel-usanli.online`)
+      traefik.http.services.acestream.loadbalancer.server.port: "8000"
