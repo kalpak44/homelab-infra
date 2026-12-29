@@ -4,9 +4,9 @@
 #
 # Purpose
 # -------
-# A self-hosted YouTube front end from kalpak44/couchtube, opened in the TV's
-# browser the way Lampa is: a D-pad UI, 4K and HDR10, dubbed audio tracks,
-# captions and SponsorBlock. Served at https://couchtube.pavel-usanli.online by
+# A self-hosted YouTube front end from kalpak44/couchtube. TVs get a D-pad app,
+# opened in the browser the way Lampa is; phones and computers get a web app at
+# the same address. Both play 4K and HDR10, dubbed audio and SponsorBlock. Served at https://couchtube.pavel-usanli.online by
 # the traefik stack.
 #
 # Data flow
@@ -50,7 +50,7 @@ version: "3.8"
 
 services:
   couchtube:
-    image: ghcr.io/kalpak44/couchtube:6118818
+    image: ghcr.io/kalpak44/couchtube:e4ca6dd
     container_name: couchtube
     restart: unless-stopped
 
