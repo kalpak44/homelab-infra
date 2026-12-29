@@ -51,7 +51,7 @@ version: "3.8"
 
 services:
   tv-launcher:
-    image: ghcr.io/kalpak44/tv-launcher:2543d69
+    image: ghcr.io/kalpak44/tv-launcher:3ca1b9b
     container_name: tv-launcher
     restart: unless-stopped
 
