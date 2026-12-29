@@ -92,13 +92,9 @@ jobs:
         run: go test -race ./...
 
   web:
-    name: Build the web app
+    name: Build the web apps
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
-    defaults:
-      run:
-        working-directory: web
 
     steps:
       - name: Checkout repository
@@ -108,14 +104,23 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+          cache-dependency-path: |
+            web/package-lock.json
+            webapp/package-lock.json
 
       # esbuild fails on syntax it cannot lower to Chrome 68, the oldest TV engine.
-      - name: Build
-        run: npm run build
+      - name: Build the TV app
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      # Imports web/src, so a change there that breaks it fails here too.
+      - name: Build the phone and desktop app
+        working-directory: webapp
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
 
   image:
     name: Build and publish image
@@ -167,14 +172,18 @@ jobs:
             sleep 1
           done
 
-          curl -fsS http://127.0.0.1:8080/ | grep -q 'main.js'
+          # One address, two apps: a TV browser gets the remote-control app,
+          # anything else the phone and desktop app.
+          curl -fsS -A 'Mozilla/5.0 (Web0S; Linux/SmartTV)' http://127.0.0.1:8080/ | grep -q 'src="/main.js"'
+          curl -fsS -A 'Mozilla/5.0 (iPhone)' http://127.0.0.1:8080/ | grep -q 'src="/web/main.js"'
           curl -fsS -o /dev/null http://127.0.0.1:8080/main.js
+          curl -fsS -o /dev/null http://127.0.0.1:8080/web/main.js
           curl -fsS -X PUT -d '{"autoplay":false}' http://127.0.0.1:8080/api/settings \
             | jq -e '.autoplay == false'
           curl -fsS http://127.0.0.1:8080/api/history | jq -e 'type == "array"'
           docker exec smoke /opt/yt-dlp/yt-dlp --version
           docker exec smoke deno --version
-          echo "Server, web app, state, yt-dlp and deno all answered."
+          echo "Server, both web apps, state, yt-dlp and deno all answered."
 
       - name: Show the container log
         if: failure()

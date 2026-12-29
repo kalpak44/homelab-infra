@@ -15,9 +15,18 @@ updates:
       timezone: Europe/Sofia
     open-pull-requests-limit: 10
 
-  # hls.js and the bundler.
+  # The TV app: hls.js and the bundler.
   - package-ecosystem: npm
     directory: /web
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Sofia
+    open-pull-requests-limit: 10
+
+  # The phone and desktop app: Preact, hls.js and the bundler.
+  - package-ecosystem: npm
+    directory: /webapp
     schedule:
       interval: daily
       time: "05:00"
