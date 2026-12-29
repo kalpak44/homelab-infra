@@ -1,0 +1,90 @@
+# ==============================================================================
+# Portainer Stack: TV Launcher (home screen for the TV's browser)
+# ==============================================================================
+#
+# Purpose
+# -------
+# The webOS counterpart of the Android launcher, from kalpak44/tv-launcher: a dock
+# of apps over rotating photos, a waiting screen, IPTV with a guide, and a media
+# browser for the media stack. Served at https://launcher.pavel-usanli.online by
+# the traefik stack.
+#
+# Data flow
+# ---------
+#
+#   TV browser ──► tv-launcher :8080 ──► IPTV provider (playlist, guide, streams)
+#        ▲               │
+#        │               └──► media-server :8090 (media stack), token added here
+#   phone /manage ──────┘
+#
+#   Apps, settings, the playlist address and the media token live in the
+#   tv-launcher-data volume. None of them is in this file: the playlist carries a
+#   subscriber token, so it is pasted on the manage page and never leaves the volume.
+#
+# Portainer deployment
+# --------------------
+#
+#   1. In Portainer, open "Stacks" and select "Add stack", named "tv-launcher".
+#   2. Paste or upload this file and deploy it.
+#   3. Open https://launcher.pavel-usanli.online on the TV, or
+#      http://192.168.1.7:8093 where the certificate is rejected.
+#   4. Press Up, scan the code, and paste the IPTV playlist and guide addresses.
+#
+# Security notes
+# --------------
+#
+# - No authentication: anyone on the LAN can change the apps, and rename or trash
+#   media through it. Do not publish it through the Cloudflare tunnel.
+# - The stream relay follows only URLs the server signed from its own playlist,
+#   so it is not an open proxy.
+#
+# Image versioning
+# ----------------
+#
+# Pinned to the short commit SHA that tv-launcher's pipeline publishes after the
+# image starts and answers for both pages, state and the relay's signature check.
+# Move the tag by hand to the SHA of a newer green run on main.
+#
+# ==============================================================================
+
+version: "3.8"
+
+services:
+  tv-launcher:
+    image: ghcr.io/kalpak44/tv-launcher:2543d69
+    container_name: tv-launcher
+    restart: unless-stopped
+
+    ports:
+      # Plain HTTP for TVs that reject the certificate:
+      #   http://<docker-host-ip>:8093
+      - "8093:8080"
+
+    volumes:
+      - tv-launcher-data:/data
+
+    environment:
+      TZ: "Europe/Sofia"
+      # The QR code points phones here even when the TV opened the plain-HTTP port.
+      PUBLIC_URL: "https://launcher.pavel-usanli.online"
+      # Read once, on the first start; the manage page owns the list after that.
+      SEED_APPS: "Lampa|https://lampa.pavel-usanli.online|https://lampa.pavel-usanli.online/img/logo-icon.svg;CouchTube|https://couchtube.pavel-usanli.online|https://couchtube.pavel-usanli.online/icon.svg"
+      # The media stack on the same host; also editable on the manage page.
+      MEDIA_URL: "http://192.168.1.7:8090"
+
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    # Idles near 10 MB; parsing the IPTV guide twice a day peaks near 150 MB.
+    mem_limit: 384m
+
+    # Routed by the traefik stack.
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.tv-launcher.rule: Host(`launcher.pavel-usanli.online`)
+      traefik.http.services.tv-launcher.loadbalancer.server.port: "8080"
+
+volumes:
+  tv-launcher-data:

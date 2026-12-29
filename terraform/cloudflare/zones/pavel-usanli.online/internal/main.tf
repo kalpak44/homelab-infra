@@ -52,6 +52,7 @@ locals {
     "couchtube"   = "192.168.1.7"
     "filebrowser" = "192.168.1.7"
     "lampa"       = "192.168.1.7"
+    "launcher"    = "192.168.1.7"
     "qbittorrent" = "192.168.1.7"
     "torrserver"  = "192.168.1.7"
   }

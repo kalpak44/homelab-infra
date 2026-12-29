@@ -123,7 +123,7 @@ same `http://192.168.1.5:80` — so `ownai.deepcraftstudio.com:8080` was this bo
 `CLOUDFLARE_API_TOKEN`, which the current token does not have.
 
 **Portainer** - Docker inside the VM, fronted by the `traefik` Portainer stack (`portainer/stacks/traefik.yml`),
-which also serves `torrserver`, `qbittorrent`, `filebrowser`, `lampa`, `acestream` and `couchtube` under `pavel-usanli.online`.
+which also serves `torrserver`, `qbittorrent`, `filebrowser`, `lampa`, `acestream`, `couchtube` and `launcher` under `pavel-usanli.online`.
 UI at `https://portainer.internal.pavel-usanli.online`. First visit shows a setup wizard – create the admin there within 5 minutes of the first launch (
 `sudo docker restart portainer` to re-open if it times out).
 
