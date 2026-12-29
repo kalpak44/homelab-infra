@@ -50,7 +50,7 @@ version: "3.8"
 
 services:
   couchtube:
-    image: ghcr.io/kalpak44/couchtube:1eb8adc
+    image: ghcr.io/kalpak44/couchtube:6118818
     container_name: couchtube
     restart: unless-stopped
 
