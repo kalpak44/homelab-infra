@@ -22,6 +22,10 @@
 #      Translates searches into tracker-specific queries and exposes them as a
 #      single Torznab feed.
 #
+#   5. Lampa
+#      Media catalogue for TVs and browsers that plays through TorrServer.
+#      Served at https://lampa.pavel-usanli.online by the traefik stack.
+#
 # Data flow
 # ---------
 #
@@ -67,7 +71,7 @@
 # --------------
 #
 # - TorrServer HTTP authentication is disabled by TS_HTTPAUTH=0.
-# - qBittorrent, File Browser, Jackett, and TorrServer should not be exposed
+# - qBittorrent, File Browser, Jackett, Lampa, and TorrServer should not be exposed
 #   directly to the public internet without authentication, TLS, and firewalling.
 # - torrserver.pavel-usanli.online resolves to 192.168.1.7 and is LAN-only; host
 #   networking still leaves plain http://192.168.1.7:5665 open on the LAN.
@@ -278,3 +282,51 @@ services:
       # This is the shared download directory, so a qBittorrent watch folder can
       # pick the files up without a second mount.
       - /mnt/data/downloads:/downloads
+
+  # ============================================================================
+  # Lampa
+  # ============================================================================
+  #
+  # The web build of Lampa, a static site; all settings live in each browser or TV.
+  # Point it at TorrServer under Settings → TorrServer:
+  #   https://torrserver.pavel-usanli.online
+  #
+  lampa:
+    image: nginx:1.31.11-alpine
+    container_name: lampa
+    restart: unless-stopped
+
+    environment:
+      # Commit of yumata/lampa to serve, which publishes no image or web release.
+      # Move it by hand to a newer commit on its main branch.
+      LAMPA_COMMIT: "c2dcdb39710a02d5434cdca0cf4e899f83ca833e"
+      LAMPA_DOMAIN: "lampa.pavel-usanli.online"
+
+    ports:
+      # Plain HTTP for TVs that reject the certificate, and for http:// sources such
+      # as Jackett, which browsers block from an HTTPS page:
+      #   http://<docker-host-ip>:8091
+      - "8091:80"
+
+    # Downloads once per container, so a restart works offline. `$$` is a literal `$`
+    # to Compose. A failed download exits, and the restart policy tries again.
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        root=/usr/share/nginx/html
+        if [ ! -f "$$root/app.min.js" ]; then
+          rm -rf /tmp/lampa /tmp/lampa.tgz && mkdir /tmp/lampa
+          curl -fsSL --retry 3 -o /tmp/lampa.tgz "https://codeload.github.com/yumata/lampa/tar.gz/$$LAMPA_COMMIT"
+          tar -xzf /tmp/lampa.tgz -C /tmp/lampa --strip-components=1
+          sed -i "s|{PREFIX}|https://|g; s|{domain}|$$LAMPA_DOMAIN|g" /tmp/lampa/msx/start.json
+          rm -rf "$$root" /tmp/lampa.tgz && mv /tmp/lampa "$$root"
+        fi
+        exec nginx -g 'daemon off;'
+
+    # Routed by the traefik stack.
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.lampa.rule: Host(`lampa.pavel-usanli.online`)
+      traefik.http.services.lampa.loadbalancer.server.port: "80"
