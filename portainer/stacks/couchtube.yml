@@ -39,10 +39,10 @@
 # Image versioning
 # ----------------
 #
-# Pinned to the short commit SHA that couchtube's pipeline publishes after the
-# image starts and answers for its web app, state, yt-dlp and deno. Move the tag
-# by hand to the SHA of a newer green run on main. yt-dlp is not pinned by the
-# tag: the server updates it at start and daily, since YouTube breaks old ones.
+# Tracks `latest`, which couchtube's pipeline moves on every green run on main,
+# after the image starts and answers for its web app, state, yt-dlp and deno. To
+# update, use "Pull and redeploy" with "Re-pull image" on. yt-dlp needs no new
+# image: the server updates it at start and daily, since YouTube breaks old ones.
 #
 # ==============================================================================
 
@@ -50,7 +50,7 @@ version: "3.8"
 
 services:
   couchtube:
-    image: ghcr.io/kalpak44/couchtube:79b04db
+    image: ghcr.io/kalpak44/couchtube:latest
     container_name: couchtube
     restart: unless-stopped
 
