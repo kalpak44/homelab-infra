@@ -348,5 +348,6 @@ list:
     @printf "  %-30s %s\n" "noco-google-connector-web-page" "kalpak44/noco-google-connector-web-page · same + publish.yml (PR check, GitHub Pages deploy)"
     @printf "  %-30s %s\n" "postgres-awscli"                "kalpak44/postgres-awscli · weekly AI version check + CVE scan → GHCR image + release (release.yml)"
     @printf "  %-30s %s\n" "song-radar"                     "kalpak44/song-radar · same + fmt/test/coverage/Sonar gate + publish.yml (PR check, GHCR publish, syft/grype report) + dependabot"
+    @printf "  %-30s %s\n" "trap-bears"                     "kalpak44/trap-bears · repo settings + publish.yml (PR check, format/lint/coverage gate, GHCR publish, syft/grype report, deploy) + dependabot"
     @printf "  %-30s %s\n" "tv-launcher"                    "kalpak44/tv-launcher · repo settings + publish.yml (PR check, Go tests, web build, container smoke test, GHCR publish, syft/grype report) + dependabot"
     @printf "  %-30s %s\n" "kewbi"                  "kalpak44/kewbi · same + fmt/test/80%-coverage/Sonar gate + publish.yml (PR check, GHCR publish of apps/api + apps/web + apps/site, syft/grype report, deploy) + dependabot"

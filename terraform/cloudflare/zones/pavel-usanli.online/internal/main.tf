@@ -10,6 +10,7 @@ locals {
   internal_records = {
     "acestream"     = "192.168.1.7"
     "adguard"       = "192.168.1.2"
+    "bears"         = "192.168.1.121"
     "cloudflared"   = "192.168.1.10"
     "crowdsec"      = "192.168.1.121"
     "github-runner" = "192.168.1.101"

@@ -27,7 +27,8 @@ gitops/clusters/homelab/
     │   └── kewbi/                  # own namespace; web app at the root, API under /api/v1/ (app.kewbi.ai), public site at kewbi.ai
     └── private/
         ├── private-home-page/               # Internal services dashboard
-        └── headlamp/                        # Kubernetes dashboard (+ Trivy plugin: CVE board)
+        ├── headlamp/                        # Kubernetes dashboard (+ Trivy plugin: CVE board)
+        └── trap-bears/                      # Мишки-ловушки party game (one replica: rooms live in memory)
 ```
 
 ## Required secrets in Vault

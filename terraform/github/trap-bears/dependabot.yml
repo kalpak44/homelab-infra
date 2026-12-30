@@ -1,0 +1,35 @@
+# Managed by homelab-infra — terraform/github/trap-bears/dependabot.yml
+# Edits made here in the target repo are overwritten by `just deploy github trap-bears`.
+#
+# `github-actions` is absent: the workflows are generated, so an action bump merged here
+# is reverted by the next sync.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 10
+    # Majors arrive one PR each, so a break is attributable to a single package.
+    groups:
+      npm-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Etc/UTC
+    # The Node major is pinned with the CI setup-node version and package.json engines.
+    ignore:
+      - dependency-name: node
+        update-types:
+          - version-update:semver-major
