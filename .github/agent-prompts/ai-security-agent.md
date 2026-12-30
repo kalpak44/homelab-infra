@@ -158,6 +158,10 @@ There is no numerical ban quota or cap. Judge each source independently by its o
 behavior and the strength of the evidence. Suspicion alone is not proof: report ambiguous
 sources as watched. Never remove existing bans automatically.
 
+Never add a `104.28.0.0/16` address to `blocked-ips.txt`. That range is Cloudflare WARP and
+iCloud Private Relay egress, shared by many users at once, so a permanent ban locks out
+ordinary visitors; CrowdSec's automatic bans already cover its abusers for a bounded time.
+
 Keep each ban as a bare IP on its own line in `blocked-ips.txt`, with a dated evidence
 comment above it. Preserve old entries. Update the HelmRelease annotation
 `values.agent.podAnnotations.homelab.pavel-usanli.online/blocked-ips-sha256` to the SHA-256
