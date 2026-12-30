@@ -549,6 +549,8 @@ jobs:
         timeout-minutes: 5
         run: |
           set -euo pipefail
+          # A killed job leaves its container behind on this runner, holding the name.
+          docker rm -f harness > /dev/null 2>&1 || true
           docker run -d --name harness --platform linux/amd64 --network none \
             --read-only --tmpfs /home/workspace:uid=1000,gid=1000 --tmpfs /tmp:exec \
             --cap-drop ALL --security-opt no-new-privileges \
@@ -646,6 +648,10 @@ jobs:
         run: |
           docker logs harness || true
           docker exec harness cat /home/workspace/.local/share/opencode/log/opencode.log || true
+
+      - name: Remove the smoke-test container
+        if: always()
+        run: docker rm -f harness > /dev/null 2>&1 || true
 
       - name: Log in to GHCR
         if: ${{ env.PUBLISH == 'true' }}
