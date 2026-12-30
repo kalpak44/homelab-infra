@@ -244,11 +244,11 @@ spec:
         config:
           existingClaim: crowdsec-config
 
-      # A full alert export OOM-killed 768Mi; idle use is about 100Mi, so keep headroom
-      # for the daily evidence query without raising the request.
+      # An unbounded alert export OOM-killed 1Gi; idle use is under 200Mi. The security
+      # prompt bounds its queries, and this limit is the headroom for one that slips.
       resources:
         limits:
-          memory: 1Gi
+          memory: 1536Mi
           cpu: 500m
         requests:
           cpu: 100m

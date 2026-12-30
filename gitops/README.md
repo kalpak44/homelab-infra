@@ -23,7 +23,7 @@ gitops/clusters/homelab/
     │   ├── personal-web-page/              # Personal website
     │   ├── mite-assistant-mcp/             # Mite time-tracking MCP server
     │   ├── capacity-planner/               # Capacity planner tool (Sablier scale-on-demand)
-    │   ├── bunker-game-app/                # Bunker party game (Sablier scale-on-demand)
+    │   ├── bunker-game-app/                # Bunker party game; not deployed, left out of kustomization.yaml
     │   └── kewbi/                  # own namespace; web app at the root, API under /api/v1/ (app.kewbi.ai), public site at kewbi.ai
     └── private/
         ├── private-home-page/               # Internal services dashboard

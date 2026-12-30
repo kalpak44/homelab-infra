@@ -100,7 +100,8 @@ Keep only time, ClientHost, RequestHost, RequestMethod, DownstreamStatus, entryP
 Duration, query-free RequestPath and bounded User-Agent in working evidence. Never report
 raw headers, query strings, credentials or sensitive request content.
 Use read-only `cscli alerts list`, `decisions list` and `metrics` through read-only kubectl exec in
-CrowdSec pods, according to existing RBAC. Query `$PROMETHEUS_URL` for
+CrowdSec pods, according to existing RBAC. Always pass `--since` and `--limit` to the two
+lists: LAPI holds up to 50,000 alerts, and an unbounded export OOM-kills it. Query `$PROMETHEUS_URL` for
 source totals and explicitly investigate refused/missing data. Do not claim an unavailable
 source was checked. Fetch current official CrowdSec releases and the configured chart index.
 
@@ -166,7 +167,7 @@ Do not place literal IP bans inside YAML expressions or Helm values.
 ## Review LAN DNS traffic
 
 AdGuard Home (192.168.1.2) answers every LAN DNS query and keeps a 24-hour query log.
-Prometheus job `adguard` holds its aggregates: `adguard_queries`, `adguard_blocked_filtered`,
+Prometheus job `adguard` holds its aggregates: `adguard_queries`, `adguard_queries_blocked`,
 `adguard_top_queried_domains`, `adguard_top_blocked_domains`, `adguard_top_clients`. Use them
 for totals and block rate, and to spot a domain whose volume jumped.
 
