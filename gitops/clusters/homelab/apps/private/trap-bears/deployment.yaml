@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: trap-bears
-          image: ghcr.io/kalpak44/trap-bears:20f0dda
+          image: ghcr.io/kalpak44/trap-bears:93a611f
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsNonRoot: true
