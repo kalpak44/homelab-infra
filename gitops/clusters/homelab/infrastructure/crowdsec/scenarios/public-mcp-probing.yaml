@@ -1,10 +1,11 @@
 # www is a static site: it does not serve MCP or JSON-RPC and rejects POSTs
-# with 405. A browser has no reason to retry those paths, so repeats are a
-# client or scanner looking for an API that is not there.
+# with 405 or 404 and MCP GET paths with 404. A browser has no reason to retry
+# those paths, so repeats are a client or scanner looking for an API that is
+# not there.
 type: leaky
 name: custom/public-mcp-probing
-description: "Repeated POSTs to MCP-shaped paths on the public site"
-filter: "evt.Meta.service == 'http' && evt.Meta.target_fqdn == 'www.pavel-usanli.online' && evt.Meta.http_verb == 'POST' && evt.Meta.http_status == '405' && evt.Meta.http_path in ['/', '/mcp', '/jsonrpc']"
+description: "Repeated MCP-shaped probes on the static public site"
+filter: "evt.Meta.service == 'http' && evt.Meta.target_fqdn == 'www.pavel-usanli.online' && ((evt.Meta.http_verb == 'POST' && evt.Meta.http_status == '405' && evt.Meta.http_path in ['/', '/mcp', '/jsonrpc']) || (evt.Meta.http_verb == 'POST' && evt.Meta.http_status == '404' && evt.Meta.http_path in ['/mcp', '/jsonrpc']) || (evt.Meta.http_verb == 'GET' && evt.Meta.http_status == '404' && evt.Meta.http_path == '/sse'))"
 groupby: evt.Meta.source_ip
 capacity: 1
 leakspeed: "5m"

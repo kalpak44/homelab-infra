@@ -34602,3 +34602,92 @@
 # 2026-12-28 unauthorized MerchantSecurityScanner/1.0 UA probed / on kewbi.ai;
 # 200 matched normal kewbi.ai root size
 35.88.38.4
+# 2026-12-29 254 requests across www, planner and mite-assistant in 8s; 246
+# distinct paths including 4 secret/VCS probes, source maps and API checks;
+# all 4 secret/VCS probes 403
+34.12.1.76
+# 2026-12-30 194 requests on app.kewbi.ai, kewbi.ai and agent.kewbi.ai in 1m24s;
+# 140 distinct paths including 15 secret/VCS probes; all 15 403 or 404
+34.175.254.138
+# 2026-12-29 163 requests on app.kewbi.ai and kewbi.ai in 2m7s; 120 distinct
+# paths including 11 secret/VCS probes; all 11 403
+34.79.216.164
+# 2026-12-30 146 requests on app.kewbi.ai and kewbi.ai in 14s; 136 distinct
+# paths including 10 secret/VCS probes; all 10 403
+136.79.184.151
+# 2026-12-30 138 requests on app.kewbi.ai and kewbi.ai in 3m6s; 112 distinct
+# paths including 8 secret/VCS probes; all 8 403
+34.130.10.231
+# 2026-12-30 130 requests on app.kewbi.ai, kewbi.ai and www.kewbi.ai in 18s;
+# 118 distinct paths including 10 secret/VCS probes; all 10 403
+136.124.34.129
+# 2026-12-29 118 requests on app.kewbi.ai, kewbi.ai and agent.kewbi.ai in 11m;
+# 89 distinct paths including 12 secret/VCS probes; 9 403 and 3 404
+34.78.153.84
+# 2026-12-29 automated WordPress discovery on www in 5s; 19 requests, 18
+# distinct wp-includes/xmlrpc paths; 17 403, root 200 twice
+35.237.92.23
+# 2026-12-30 automated WordPress discovery on www in 5s; 19 requests, 18
+# distinct wp-includes/xmlrpc paths; 17 403, root 200 twice
+34.44.21.43
+# 2026-12-30 automated WordPress discovery on www in 4s; 19 requests, 18
+# distinct wp-includes/xmlrpc paths; 17 403, root 200 twice
+35.243.194.229
+# 2026-12-30 automated WordPress discovery on www in 5s; 19 requests, 18
+# distinct wp-includes/xmlrpc paths; 17 403, root 200 twice
+35.221.20.236
+# 2026-12-30 coordinated /wp-login.php probe across bunker, planner and
+# mite-assistant in the same second; all 403; same /24 as 45.86.202.214
+45.86.202.62
+# 2026-12-30 coordinated /wp-login.php probe across bunker, planner and
+# mite-assistant in the same second; all 403; same /24 as 45.86.202.214
+45.86.202.79
+# 2026-12-30 coordinated /wp-login.php probe across bunker, planner and
+# mite-assistant in the same second; all 403; same /24 as 45.86.202.214
+45.86.202.93
+# 2026-12-29 unauthorized Palo Alto Networks scanner UA probed / on bunker;
+# 200 matched normal bunker root size
+147.185.132.147
+# 2026-12-29 unauthorized Palo Alto Networks scanner UA probed / on
+# mite-assistant; 403
+147.185.132.58
+# 2026-12-29 unauthorized Palo Alto Networks scanner UA probed / on bunker; 403
+147.185.133.225
+# 2026-12-29 unauthorized Palo Alto Networks scanner UA probed
+# /.well-known/security.txt on www; 403
+198.235.24.156
+# 2026-12-30 unauthorized CensysInspect scanner UA probed / on app.kewbi.ai; 403
+2602:80d:1008::53
+# 2026-12-30 unauthorized CensysInspect scanner UA probed / on kewbi.ai; 403
+2602:80d:1008::7a
+# 2026-12-30 unauthorized CensysInspect scanner UA probed / on app.kewbi.ai; 403
+66.132.195.51
+# 2026-12-30 unauthorized visionheight.com/scan UA probed / on agent.kewbi.ai;
+# 404
+2600:1f16:743:ac02::1:2
+# 2026-12-29 unauthorized CMS-Checker/1.0 UA probed / on bunker; 200 matched
+# normal bunker root size
+34.61.95.11
+# 2026-12-30 unauthorized ModatScanner/1.2 UA probed / on mite-assistant; 404
+85.217.149.59
+# 2026-12-29 6 secret/config probes on planner in 17s including .env.save,
+# .git/HEAD and config files; all 403
+104.28.225.14
+# 2026-12-29 4 secret/config probes on www in 6s including .aws/credentials,
+# .env and config.json; all 403
+104.28.204.164
+# 2026-12-29 4 secret probes on planner in 18s including .env, .env.bak,
+# .env.old and .netrc; all 403
+104.28.193.15
+# 2026-12-29 3 secret/VCS probes on planner in 6s including .env.local,
+# .dev.vars and .git/config; all 403
+104.28.193.14
+# 2026-12-29 2 secret/VCS probes on www in 7s including .env.bak and .git/config;
+# all 403
+104.28.236.165
+# 2026-12-29 2 secret/config probes on www in 4s including .env.save and
+# config.yaml; all 403
+104.28.236.164
+# 2026-12-29 16 requests across www and planner in 2s; 13 distinct paths
+# including .env, .git/config, config.json and JS source maps; secret/VCS 403
+34.7.161.18

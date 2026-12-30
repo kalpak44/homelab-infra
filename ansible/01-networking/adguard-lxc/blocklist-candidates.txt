@@ -93,6 +93,8 @@
 ||feedback-pa.googleapis.com^
 ! 2026-12-29 Google internal Waa telemetry RPC; known telemetry endpoint
 ||waa-pa.googleapis.com^
+! 2026-12-30 LG webOS app telemetry endpoint; sibling of RPiList LG TV tracker
+||eic-ngfts.lge.com^
 
 ! === malicious ===
 ! 2026-12-09 Newly registered phishing SSO lookalike; HaGeZi threat-intelligence exact-host match
