@@ -21,6 +21,8 @@ BOT_EMAIL = 'homelab-infra@users.noreply.github.com'
 AI_LABEL = 'ai-maintenance'
 # A PR whose branch already carries this many repair commits is left for a human.
 MAX_REPAIRS = 3
+# Each repository is its own repair session; the rest wait unmarked for the next sweep.
+MAX_REPAIR_REPOS = 3
 MARKER = '<!-- ai-repair-queued {} -->'
 FAILED = {'failure', 'timed_out', 'cancelled', 'action_required', 'startup_failure', 'stale'}
 REBASE_WAIT = 25 * 60
@@ -99,6 +101,13 @@ def mergeable(full, number):
 def already_queued(full, sha, what):
     comments = gh(f'repos/{full}/commits/{sha}/comments?per_page=100')
     return any(MARKER.format(what) in c['body'] for c in comments)
+
+
+def repair_slot(full, red, log, what):
+    if full in {item['repo'] for item in red} or len({item['repo'] for item in red}) < MAX_REPAIR_REPOS:
+        return True
+    log.append(f'- {what} red; repair deferred to the next sweep ({MAX_REPAIR_REPOS} repositories queued)')
+    return False
 
 
 def mark_queued(full, sha, what):
@@ -209,7 +218,7 @@ def sweep_repo(full, cfg, red, log, budget_end):
                 log.append(f'- #{pr["number"]} red; this commit was already handed to the repair agent')
             elif attempts >= MAX_REPAIRS:
                 log.append(f'- #{pr["number"]} NEEDS A HUMAN: still red after {attempts} repairs')
-            else:
+            elif repair_slot(full, red, log, f'#{pr["number"]}'):
                 red.append({'repo': full, 'kind': 'pull_request', 'number': pr['number'],
                             'title': pr['title'], 'branch': pr['head']['ref'],
                             'sha': pr['head']['sha'], 'failed_runs': failed,
@@ -255,6 +264,8 @@ def check_default_branch(full, default, check_workflow, red, log):
     if len(recent) >= MAX_REPAIRS or already_queued(full, run['head_sha'], check_workflow):
         log.append(f'- {default} NEEDS A HUMAN: red at {run["head_sha"][:7]} after '
                    f'{len(recent)} repair PRs in 24h')
+        return
+    if not repair_slot(full, red, log, default):
         return
     mark_queued(full, run['head_sha'], check_workflow)
     red.append({'repo': full, 'kind': 'default_branch', 'branch': default,

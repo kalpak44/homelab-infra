@@ -108,8 +108,8 @@ homelab-infra/
 │       ├── infrastructure/         # MetalLB, Traefik, cert-manager, NFS, External Secrets, CrowdSec
 │       └── apps/{public,private}/
 ├── .github/workflows/
-│   ├── ai-update-agent.yml         # daily 06:00 UTC; source pins and health
-│   ├── ai-security-agent.yml       # daily 22:00 UTC; CrowdSec traffic/rules
+│   ├── ai-update-agent.yml         # Monday 06:00 UTC; source pins and health
+│   ├── ai-security-agent.yml       # Sunday 22:00 UTC; CrowdSec traffic/rules
 │   ├── dependency-merger.yml       # hourly; merges green bot PRs across managed repos
 │   ├── secrets-sync.yml            # manual Vault-to-Actions credential synchronization
 │   └── gitops-bump-images.yml      # GitOps image updates (daily + dispatch)

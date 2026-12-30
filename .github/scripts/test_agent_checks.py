@@ -113,7 +113,7 @@ class Checks(unittest.TestCase):
         run = load('run_agent')
         for completed in [False, True, 'ATTENTION']:
             with tempfile.TemporaryDirectory() as folder:
-                def execute(args, instructions, env, directory):
+                def execute(args, instructions, env, directory, **_):
                     self.assertNotIn('CLOUDFLARE_API_TOKEN', env)
                     self.assertIn('direct access', instructions)
                     Path(folder, 'result.md').write_text('Verified assessment.')
@@ -126,6 +126,49 @@ class Checks(unittest.TestCase):
                      patch('check_credentials.secret_values', return_value=set()):
                     self.assertEqual(run.main(), 0 if completed else 1)
                 self.assertIn('Verified assessment.', Path(folder, 'summary.md').read_text())
+
+    def test_repair_runs_one_session_per_repository(self):
+        run = load('run_agent')
+        red = [{'repo': 'o/a', 'number': 1}, {'repo': 'o/b', 'number': 2}, {'repo': 'o/a', 'number': 3}]
+        seen = []
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, 'red.json').write_text(json.dumps(red))
+
+            def execute(args, instructions, env, directory, usage=None, **_):
+                items = json.loads(Path(directory, 'red.json').read_text())
+                seen.append(([i['number'] for i in items], env['AGENT_DIRECTORY'] == str(directory)))
+                usage['input_tokens'] = 100
+                Path(directory, 'result.md').write_text('Outcome: SUCCESS')
+                Path(directory, 'SUCCESS').write_text('ATTENTION' if items[0]['repo'] == 'o/b' else 'SUCCESS')
+                return 0
+            with patch.dict(os.environ, {'PATH': os.environ['PATH']}, clear=True), \
+                 patch('sys.argv', ['run_agent.py', 'dependency-repair', folder]), \
+                 patch.object(run, 'execute_codex', side_effect=execute), \
+                 patch('check_credentials.secret_values', return_value=set()):
+                self.assertEqual(run.main(), 0)
+            summary = Path(folder, 'summary.md').read_text()
+        self.assertEqual(seen, [([1, 3], True), ([2], True)])
+        self.assertIn('need a human', summary)
+        self.assertIn('### o/b', summary)
+        self.assertIn('input_tokens 100', summary)
+
+    def test_usage_sums_completed_turns_only(self):
+        run = load('run_agent')
+        usage = {}
+        run.add_usage(usage, {'type': 'turn.completed', 'usage': {'input_tokens': 5, 'output_tokens': 2}})
+        run.add_usage(usage, {'type': 'turn.completed', 'usage': {'input_tokens': 7, 'cached_input_tokens': 4}})
+        run.add_usage(usage, {'type': 'turn.failed', 'usage': {'input_tokens': 99}})
+        self.assertEqual((usage['input_tokens'], usage['cached_input_tokens'], usage['output_tokens']), (12, 4, 2))
+
+    def test_exhausted_balance_starts_no_session(self):
+        run = load('run_agent')
+        with tempfile.TemporaryDirectory() as folder, \
+             patch('sys.argv', ['run_agent.py', 'security', folder]), \
+             patch.object(run, 'deepseek_balance', return_value=(False, '-0.01', 'USD')), \
+             patch.object(run, 'execute_codex') as execute:
+            self.assertEqual(run.main(), 1)
+            self.assertIn('balance exhausted', Path(folder, 'summary.md').read_text())
+        execute.assert_not_called()
 
 
 if __name__ == '__main__':

@@ -76,5 +76,16 @@ class Candidates(unittest.TestCase):
         self.assertEqual([merger.is_candidate(p) for p in (human, bot, repair)], [False, True, True])
 
 
+class RepairCap(unittest.TestCase):
+    def test_a_queued_repository_always_fits_and_a_new_one_waits(self):
+        red = [{'repo': f'o/{n}'} for n in range(merger.MAX_REPAIR_REPOS)]
+        log = []
+        self.assertTrue(merger.repair_slot('o/0', red, log, '#1'))
+        self.assertFalse(merger.repair_slot('o/new', red, log, '#2'))
+        self.assertTrue(merger.repair_slot('o/new', red[:-1], log, '#3'))
+        self.assertEqual(len(log), 1)
+        self.assertIn('deferred', log[0])
+
+
 if __name__ == '__main__':
     unittest.main()

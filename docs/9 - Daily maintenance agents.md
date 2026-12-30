@@ -4,13 +4,13 @@ Codex runs directly on the homelab's self-hosted GitHub runner. Instructions liv
 `.github/agent-prompts/maintenance-contract.md` and the two task-specific Markdown files.
 There is no custom planner, proposal schema or migration controller.
 
-| Workflow | Daily UTC time | Responsibility |
+| Workflow | Schedule (UTC) | Responsibility |
 |----------|----------------|----------------|
-| AI Update Agent | 06:00 | Infrastructure health, upgrades and required host/configuration/data migrations |
-| AI Security Agent | 22:00 | Traffic-based CrowdSec defenses, CrowdSec upgrades, AdGuard blocklist candidates |
+| AI Update Agent | Monday 06:00 | Infrastructure health, upgrades and required host/configuration/data migrations |
+| AI Security Agent | Sunday 22:00 | Traffic-based CrowdSec defenses, CrowdSec upgrades, AdGuard blocklist candidates |
 | Dependency Merger | hourly at :20 | Merges green bot PRs in the managed repositories; hands red ones to a repair agent |
 
-The two daily agents support manual dispatch and share a concurrency group. The Dependency
+The two weekly agents support manual dispatch and share a concurrency group. The Dependency
 Merger is described in [Managed repositories](<11 - Managed repositories.md#dependency-merger>):
 its sweep is a plain script, and only its repair step runs Codex, with no Vault or SSH access. The security prompt is
 schedule-independent: it derives its evidence interval from actual UTC runtime and the
@@ -56,9 +56,19 @@ route classes without raw URLs as labels. These supplement exact request evidenc
 cannot recover the original path after logs expire. Counters start at rollout and reset
 when Vector restarts; the bot must report coverage/reset gaps and correlate with alerts.
 
+## Model usage
+
+Every session logs its DeepSeek token usage in the run summary, and the runner reads the
+account balance first: an exhausted balance fails the job as such and starts no session,
+rather than surfacing as a provider error. The agents run weekly because CrowdSec registers
+attacks every day, so a "run only when something happened" gate would never skip. The
+repair agent runs one session per repository, at most three per sweep, because a session
+resends its whole history on every turn. Codex runs at low reasoning effort; set the
+`CODEX_REASONING_EFFORT` Actions variable to `off` if DeepSeek ever rejects the setting.
+
 ## OS updates
 
-The daily update audit includes every inventory host's OS support, available security and
+The weekly update audit includes every inventory host's OS support, available security and
 package updates, apt metadata age, held packages, running kernel and pending reboot state.
 Guest patching uses `just --justfile ansible/Justfile os-update <host>` with checkpoints,
 the playbook's dependency order, reboot/reconnection waits and application health checks.

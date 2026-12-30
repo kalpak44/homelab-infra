@@ -15,8 +15,8 @@ wait for a scheduled hour or alter the workflow's schedule.
 
 Choose an explicit UTC evidence interval ending at collection time. Prefer the interval
 since the previous successful assessment when its timestamp is available from a sanitized
-workflow report; otherwise use a recent bounded window (normally 24 hours) and state that
-fallback. Deduplicate overlapping reruns against existing defenses/bans. If a prior run
+workflow report; otherwise use the last 7 days, the workflow's weekly cadence, and state that
+fallback. Access logs cover less than that; Prometheus counters cover the rest. Deduplicate overlapping reruns against existing defenses/bans. If a prior run
 was missed or failed, inspect the uncovered interval as far as retention permits and report
 gaps. Do not infer complete coverage from the nominal cron cadence.
 

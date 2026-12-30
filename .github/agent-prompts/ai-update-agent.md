@@ -7,8 +7,8 @@ with intermediate migrations when required. Brief downtime during major upgrades
 
 ## Understand this repository
 
-Read `ansible/README.md`, the numbered guides in `docs/`, and the current component source.
-The layout is:
+Read `ansible/README.md` and the source of the components you change. Open a numbered
+`docs/` guide only for a component this run touches. The layout is:
 
 - `ansible/00-bootstrap/`: Proxmox access and base images.
 - `01-networking/`: AdGuard; `02-platform/`: NFS and k3s.
@@ -110,15 +110,15 @@ migration. The goal is supported, secure and working infrastructure.
 If the security audit reports less than its requested traffic interval, distinguish a
 collector limitation from actual loss first. `kubectl logs` exposes only the current file;
 inspect retained rotated/compressed Traefik logs on every relevant node over read-only
-SSH before changing the infrastructure. Keep at least the required daily assessment
-window available with traffic headroom. Kubelet size/count limits do not guarantee a
+SSH before changing the infrastructure. Keep at least 24 hours of access logs available
+with traffic headroom; the weekly security run takes the rest of its window from Prometheus. Kubelet size/count limits do not guarantee a
 number of hours: measure event bytes/peak rates, disk space, rotation and pod/node moves.
 Only change maintained Ansible kubelet settings or GitOps archival configuration when
 evidence shows insufficient retention, and validate capacity, privacy, cleanup and recovery.
 Preserve CrowdSec/Vector stdout consumption; never disable access logs or route them away
 from existing consumers. Do not call a newer log timestamp proof the full window exists.
 
-## Operating-system maintenance is part of every daily audit
+## Operating-system maintenance is part of every audit
 
 Audit every host in `ansible/inventories/hosts.yml`, including VMs, LXCs, the runner and
 Proxmox. Use read-only SSH commands to inspect `/etc/os-release`, running kernel,

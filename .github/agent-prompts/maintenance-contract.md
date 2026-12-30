@@ -6,8 +6,9 @@ There is no proposal JSON, separate controller, approval gate or human-review st
 Target newest stable supported releases, including major versions and required intermediate
 migrations. Short service downtime during major upgrades is authorized.
 
-Read `AGENTS.md`, `.claude/rules/workflows.md`, the numbered `docs/` guides and component
-instructions. The task-specific prompt defines your ownership. Do not edit agent workflows,
+Read `AGENTS.md` first. Open a numbered `docs/` guide, a `.claude/rules/` file or a
+component README only when the stage you are on touches that component: every turn resends
+whatever you have already read. The task-specific prompt defines your ownership. Do not edit agent workflows,
 prompts, credential helpers, validators, RBAC, inventory or unrelated application source.
 Do not change permissions or disable safeguards to make a check pass.
 

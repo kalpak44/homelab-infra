@@ -34,7 +34,7 @@ just --justfile ansible/Justfile configure <resource>
 ```
 
 Bootstrap components have their own `.env.example`, ignored `.env`, and `just apply`.
-Current Terraform and service recipes load the ignored root `.env`. Routine infrastructure commands run locally. The dedicated daily Codex agents may execute
+Current Terraform and service recipes load the ignored root `.env`. Routine infrastructure commands run locally. The dedicated Codex agents may execute
 validated migrations automatically with Vault-backed credentials and recovery checkpoints.
 
 ## Automation
@@ -43,9 +43,9 @@ All workflows run on the self-hosted runner. Scheduled jobs also support manual 
 
 | Workflow | Schedule (UTC) |
 |----------|----------------|
-| AI Update Agent | Daily 06:00 |
+| AI Update Agent | Monday 06:00 |
 | GitOps image bumps | Daily 07:00 |
-| AI Security Agent | Daily 22:00 |
+| AI Security Agent | Sunday 22:00 |
 | Vault-to-Actions secret synchronization | Manual |
 
 Agents publish validated source changes; Flux applies GitOps changes. The AI prioritizes security fixes and performs validated migrations, including major

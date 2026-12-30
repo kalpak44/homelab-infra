@@ -6,8 +6,8 @@ These workflows run on the self-hosted runner:
 |------|---------|---------|
 | `gitops-bump-images.yml` | Daily 07:00 UTC and manual dispatch | `just bump-images <app> <sha>` in `gitops/` |
 | `secrets-sync.yml` | Manual dispatch on main | `just secrets-sync` in `ansible/` |
-| `ai-update-agent.yml` | Daily 06:00 UTC + manual | Direct Codex upgrades and verified migrations |
-| `ai-security-agent.yml` | Daily 22:00 UTC + manual | Direct Codex CrowdSec maintenance from traffic evidence |
+| `ai-update-agent.yml` | Monday 06:00 UTC + manual | Direct Codex upgrades and verified migrations |
+| `ai-security-agent.yml` | Sunday 22:00 UTC + manual | Direct Codex CrowdSec maintenance from traffic evidence |
 | `dependency-merger.yml` | Hourly at :20 + manual (dry run) | Merge green bot PRs in `.github/dependency-merger.json` repos, repair red ones |
 
 Routine infrastructure provisioning remains local; deploy/destroy dropdown workflows stay

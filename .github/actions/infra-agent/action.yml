@@ -1,4 +1,4 @@
-name: Daily infrastructure agent
+name: Infrastructure agent
 description: Run Codex directly with shared and task-specific Markdown instructions
 inputs:
   kind:
@@ -84,7 +84,7 @@ runs:
       env:
         AGENT_KIND: ${{ inputs.kind }}
       run: python3 .github/scripts/run_agent.py "$AGENT_KIND" "$AGENT_DIRECTORY"
-    - name: Publish daily report
+    - name: Publish report
       if: always()
       shell: bash
       run: |
