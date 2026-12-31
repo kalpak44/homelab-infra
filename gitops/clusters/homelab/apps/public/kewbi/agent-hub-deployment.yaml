@@ -50,7 +50,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: agent-hub
-          image: ghcr.io/kalpak44/kewbi-agent-hub:5b0b9d8
+          image: ghcr.io/kalpak44/kewbi-agent-hub:66a3762
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
