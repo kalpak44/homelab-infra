@@ -51,7 +51,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: vm-manager
-          image: ghcr.io/kalpak44/kewbi-vm-manager:536cbb1
+          image: ghcr.io/kalpak44/kewbi-vm-manager:3ee6cda
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -78,14 +78,14 @@ spec:
             # The supervisor release every VM installs, with the checksums it verifies the
             # download against; bumped with the images. An empty version offers none.
             - name: KEWBI_SUPERVISOR_VERSION
-              value: "536cbb1c3cc24c1fa40714c6ee3a4fdc8e32441d"
+              value: "3ee6cdafa60efb3c2e016d2b48dd417b40eca7e6"
             - name: KEWBI_SUPERVISOR_AMD64_SHA256
-              value: "6782c8ca76a445dca9c2521ffdff0e99e9fe3821a291a7f49e80d50bb16d3180"
+              value: "f2ae030c9e1aa815c59473cca6bbfee3c2a9b8f4b5e710b8b5454b5ee62cd5e8"
             - name: KEWBI_SUPERVISOR_ARM64_SHA256
-              value: "33749b1a4e525fccd343b45229e5797f1a84a06db7475f0159568902e5b264e9"
+              value: "f55f08da150833b79bc4b9538d9f1f9b2528d8dbcac7253f82c3fb9143342884"
             # What each VM's supervisor runs as the harness; bumped with the other images.
             - name: KEWBI_HARNESS_IMAGE
-              value: ghcr.io/kalpak44/kewbi-harness:536cbb1
+              value: ghcr.io/kalpak44/kewbi-harness:3ee6cda
           ports:
             - name: http
               containerPort: 8080
