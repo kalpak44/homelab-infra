@@ -528,6 +528,8 @@ jobs:
 
     env:
       PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+      # Each run names its own container, so one left behind by a killed job blocks nothing.
+      HARNESS: harness-${{ github.run_id }}-${{ github.run_attempt }}
 
     steps:
       - name: Checkout source
@@ -549,9 +551,7 @@ jobs:
         timeout-minutes: 5
         run: |
           set -euo pipefail
-          # A killed job leaves its container behind on this runner, holding the name.
-          docker rm -f harness > /dev/null 2>&1 || true
-          docker run -d --name harness --platform linux/amd64 --network none \
+          docker run -d --name "$HARNESS" --platform linux/amd64 --network none \
             --read-only --tmpfs /home/workspace:uid=1000,gid=1000 --tmpfs /tmp:exec \
             --cap-drop ALL --security-opt no-new-privileges \
             -e OPENCODE_SERVER_PASSWORD=smoke \
@@ -560,7 +560,7 @@ jobs:
             harness:candidate
 
           # From inside the container: with no network there is no port to reach it on.
-          api() { docker exec harness curl -sS --max-time 30 "$@"; }
+          api() { docker exec "$HARNESS" curl -sS --max-time 30 "$@"; }
           code() { api -o /dev/null -w '%{http_code}' "$@" || true; }
 
           # Every chat is scoped to the workspace project by this query parameter.
@@ -615,43 +615,43 @@ jobs:
 
           # Without tzdata a zone name reads as UTC with no error, so assert the offset itself.
           echo "The time tools show the UTC clock beside the user's"
-          docker exec harness now | grep -E 'Europe/Sofia .*\(UTC\+[23]\)'
+          docker exec "$HARNESS" now | grep -E 'Europe/Sofia .*\(UTC\+[23]\)'
 
           echo "task refuses a time without a clock and keeps a one-off on the user's"
-          if docker exec harness task add smoke --at 09:00 --prompt x; then
+          if docker exec "$HARNESS" task add smoke --at 09:00 --prompt x; then
             echo "::error::task accepted a time without a clock"
             exit 1
           fi
-          docker exec harness task add smoke --in 5m --prompt x | grep 'on Europe/Sofia'
-          docker exec harness task rm smoke
+          docker exec "$HARNESS" task add smoke --in 5m --prompt x | grep 'on Europe/Sofia'
+          docker exec "$HARNESS" task rm smoke
 
           echo "The firewall tool refuses a malformed request before asking the app"
-          if docker exec harness firewall open http; then
+          if docker exec "$HARNESS" firewall open http; then
             echo "::error::firewall accepted a port that is not a number"
             exit 1
           fi
-          docker exec harness test ! -e /home/workspace/.config/kewbi/firewall/request
+          docker exec "$HARNESS" test ! -e /home/workspace/.config/kewbi/firewall/request
 
           echo "domains says none reach the workspace yet, then lists what the app wrote"
-          docker exec harness domains | grep 'no domains reach this workspace yet'
-          docker exec harness sh -c 'mkdir -p ~/.config/kewbi && printf "example.com\n" > ~/.config/kewbi/domains'
-          docker exec harness domains | grep -x example.com
+          docker exec "$HARNESS" domains | grep 'no domains reach this workspace yet'
+          docker exec "$HARNESS" sh -c 'mkdir -p ~/.config/kewbi && printf "example.com\n" > ~/.config/kewbi/domains'
+          docker exec "$HARNESS" domains | grep -x example.com
 
           # The VM hands the agent a Docker of its own; these are what it drives it with.
           echo "The agent has the Docker CLI with buildx and compose"
-          docker exec harness docker --version
-          docker exec harness docker buildx version
-          docker exec harness docker compose version
+          docker exec "$HARNESS" docker --version
+          docker exec "$HARNESS" docker buildx version
+          docker exec "$HARNESS" docker compose version
 
       - name: Show the harness log
         if: failure()
         run: |
-          docker logs harness || true
-          docker exec harness cat /home/workspace/.local/share/opencode/log/opencode.log || true
+          docker logs "$HARNESS" || true
+          docker exec "$HARNESS" cat /home/workspace/.local/share/opencode/log/opencode.log || true
 
       - name: Remove the smoke-test container
         if: always()
-        run: docker rm -f harness > /dev/null 2>&1 || true
+        run: docker rm -f "$HARNESS" || true
 
       - name: Log in to GHCR
         if: ${{ env.PUBLISH == 'true' }}
