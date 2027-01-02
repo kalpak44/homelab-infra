@@ -7,7 +7,7 @@
 # Serves the torrents stack's downloads to the TV client in kalpak44/home-media-tv:
 # paged folder listings, streaming with Range requests (seeking), image
 # thumbnails, and from the TV's photo viewer: rotating and deleting photos.
-# One static Go binary on scratch; it idles at a few MB of memory.
+# One static Go binary on scratch; it idles at a few MB, the rest is page cache.
 #
 # Data flow
 # ---------
@@ -90,6 +90,8 @@ services:
     security_opt:
       - no-new-privileges:true
 
-    # Streaming is I/O, not CPU; these caps leave the host to qBittorrent.
-    mem_limit: 64m
+    # Streaming is I/O, not CPU; the CPU cap leaves the host to qBittorrent.
+    # The page cache of a streamed file counts against mem_limit, so a tight limit
+    # evicts the read-ahead mid-playback and the TV stalls on disk reads.
+    mem_limit: 512m
     cpus: 0.5
